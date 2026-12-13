@@ -985,6 +985,11 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         const dr = Math.floor((t * 24 + x * 0.7) % 16);
         ctx.fillStyle = 'rgba(200,225,255,0.22)';
         ctx.fillRect(x + 3 + (dr % 10), y + 3 + Math.min(10, dr >> 2), 1, 2);
+        // as luzes quentes do morro se espelham no chão molhado
+        ctx.fillStyle = 'rgba(255,210,63,0.10)';
+        for (let i = 0; i < 2; i++) {
+          ctx.fillRect(x + 1 + Math.floor(rnd() * 14), y + 3, 1, 3 + Math.floor(rnd() * 4));
+        }
       }
     }
     if (edges & 2) {
