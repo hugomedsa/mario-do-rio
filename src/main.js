@@ -624,6 +624,15 @@ function drawHUD() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff6c8';
   ctx.fillText(`PONTOS ${String(score).padStart(5, '0')}`, 6, 11);
+  // copinho de caipirinha ao lado do contador
+  const cwTxt = ctx.measureText(`CAIPIRINHAS ${String(coins).padStart(2, '0')}`).width;
+  const cupX = Math.round(VIEW_W / 2 - cwTxt / 2 - 8);
+  ctx.fillStyle = '#e8f4c8';
+  ctx.fillRect(cupX, 4, 5, 6);
+  ctx.fillStyle = '#b8d860';
+  ctx.fillRect(cupX + 1, 6, 3, 3);
+  ctx.fillStyle = '#e84a2a';
+  ctx.fillRect(cupX + 3, 2, 1, 3);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8fe070';
   ctx.fillText(`CAIPIRINHAS ${String(coins).padStart(2, '0')}`, VIEW_W / 2, 11);
