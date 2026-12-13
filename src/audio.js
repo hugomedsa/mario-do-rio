@@ -136,6 +136,7 @@ const hat = (bus, when, peak = 0.02) => noise(bus, when, 0.04, peak, 'highpass',
 const CHAINS = {
   coin:  [0, 2, 4, 7, 9],
   stomp: [0, 3, 5, 7, 10],
+  power: [0, 4, 7, 12, 16],
 };
 const chainIdx = {};
 const chainLast = {};
