@@ -1496,6 +1496,52 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
       }
     }
+    // cacistas de kitesurf cruzando o mar (velocidades e direções opostas)
+    const KITE_SPAN = VIEW_W + 140;
+    for (let i = 0; i < 2; i++) {
+      const dir = i === 0 ? 1 : -1;
+      const kx = dir > 0
+        ? Math.round(((t * (30 + i * 8) + i * 300) % KITE_SPAN) - 70)
+        : Math.round((VIEW_W + 70 - ((t * (24 + i * 6) + i * 300) % KITE_SPAN)));
+      const ky = i === 0 ? 168 : 181;
+      const bob = Math.round(Math.sin(t * 2.4 + i * 2) * 1);
+      // esteira branca na esteira da prancha
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillRect(kx - dir * 8, ky + 3, 6, 1);
+      ctx.fillRect(kx - dir * 14, ky + 3, 4, 1);
+      // prancha
+      ctx.fillStyle = '#1d2733';
+      ctx.fillRect(kx - 2, ky + 2 + bob, 6, 1);
+      // corpo
+      ctx.fillStyle = '#141a24';
+      ctx.fillRect(kx, ky - 2 + bob, 2, 4);
+      // mastro + vela
+      ctx.fillStyle = '#3a3f4a';
+      ctx.fillRect(kx + 1, ky - 8 + bob, 1, 6);
+      ctx.fillStyle = i === 0 ? '#e84a2a' : '#4a9fff';
+      ctx.fillRect(kx - 2, ky - 12 + bob, 6, 4);
+      ctx.fillRect(kx - 3, ky - 11 + bob, 1, 2);
+      // linha de força da vela até a prancha
+      ctx.fillStyle = 'rgba(240,240,240,0.5)';
+      ctx.fillRect(kx + 1, ky - 8 + bob, 1, 1);
+      ctx.fillRect(kx + 2, ky - 6 + bob, 1, 1);
+      ctx.fillRect(kx + 3, ky - 4 + bob, 1, 1);
+    }
+    // frequentadores caminhando na areia (faixa 198-215, atrás dos tiles)
+    const SHIRTS = ['#e84a2a', '#4a9fff', '#ffd23f', '#8fe070'];
+    for (let i = 0; i < 4; i++) {
+      const wx = Math.round(((t * (9 + i * 2) + i * 137) % (VIEW_W + 60)) - 30);
+      const step = Math.sin(t * 7 + i * 1.9) > 0 ? 1 : 0;
+      // cabeça + torso
+      ctx.fillStyle = '#d9a066';
+      ctx.fillRect(wx, 202, 2, 2);
+      ctx.fillStyle = SHIRTS[i];
+      ctx.fillRect(wx, 204, 2, 4);
+      // pernas alternadas
+      ctx.fillStyle = '#2a2f3a';
+      ctx.fillRect(wx - step, 208, 1, 3);
+      ctx.fillRect(wx + 1 + step, 208, 1, 3);
+    }
     // gaivotas com flap senoidal
     for (let i = 0; i < 2; i++) {
       const gx = Math.round(((t * (26 + i * 9) + i * 400) % (VIEW_W + 80)) - 40);

@@ -1,0 +1,49 @@
+// probe-zoom: faixa horizontal do mundo (mar + areia) em zoom, para ler detalhes de fundo
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.argv[2] || 8241);
+const Y0 = Number(process.argv[3] || 150); // topo da faixa em coordenadas de mundo
+const Y1 = Number(process.argv[4] || 216); // base da faixa
+
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
+  fs.readFile(p, (err, data) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    const ext = path.extname(p);
+    res.writeHead(200, { 'Content-Type': ext === '.html' ? 'text/html' : ext === '.js' ? 'text/javascript' : 'application/octet-stream' });
+    res.end(data);
+  });
+});
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+
+const browser = await chromium.launch({
+  executablePath: process.env.MDR_EXE,
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
+});
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(String(e)));
+
+await page.goto(`http://127.0.0.1:${PORT}/index.html`);
+await page.waitForTimeout(600);
+await page.keyboard.press('Enter');
+await page.waitForTimeout(300);
+await page.keyboard.press('1');
+await page.waitForTimeout(2600); // banner de intro fora do ar
+
+const box = await page.locator('canvas').boundingBox();
+const sc = box.width / 480;
+fs.mkdirSync(path.join(ROOT, 'shots'), { recursive: true });
+await page.screenshot({
+  path: path.join(ROOT, 'shots', 'zoom.png'),
+  clip: { x: box.x, y: box.y + Y0 * sc, width: box.width, height: (Y1 - Y0) * sc },
+});
+console.log('ERRORS', errors.length ? errors.join(' | ') : 'none');
+await browser.close();
+server.close();
