@@ -860,6 +860,18 @@ export function drawDeco(ctx, camX, theme, t) {
         ctx.fillStyle = '#8a5a30';
         ctx.fillRect(ddx + 2, base - 5, 2, 2);
       }
+      if (v > 0.5 && v < 0.62) {
+        // gato silhueta na calçada: cauda chicoteando
+        const ccx = x + 52;
+        ctx.fillStyle = '#2a2a34';
+        ctx.fillRect(ccx, base - 4, 6, 2);
+        ctx.fillRect(ccx + 5, base - 6, 2, 2);
+        ctx.fillRect(ccx + 6, base - 7, 1, 1);
+        ctx.fillRect(ccx + 1, base - 2, 1, 2);
+        ctx.fillRect(ccx + 4, base - 2, 1, 2);
+        const flick = Math.sin(t * 3 + i * 2) > 0.5 ? 1 : 0;
+        ctx.fillRect(ccx - 1, base - 4 - flick, 1, 3);
+      }
     } else if (theme === 'morro') {
       if (kind === 0) {
         // vendedor com cesta de frutas
