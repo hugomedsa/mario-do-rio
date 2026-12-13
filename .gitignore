@@ -1,0 +1,8 @@
+node_modules/
+nul
+.playwright-mcp/
+.pi-goal/
+/*.png
+shots/
+assets/
+gh-auth*.log

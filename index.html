@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mário do Rio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23101014'/%3E%3Crect y='11' width='16' height='5' fill='%231d9e57'/%3E%3Crect x='3' y='3' width='10' height='6' fill='%23ffd23f'/%3E%3Crect x='4' y='4' width='8' height='2' fill='%23101014'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --verde: #1d9e57;
+    --amarelo: #ffd23f;
+    --asfalto: #101014;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px;
+    font-family: "Courier New", ui-monospace, monospace;
+    color: #e9f7d8;
+    background:
+      repeating-linear-gradient(135deg, #0b0b10 0 14px, #101018 14px 28px),
+      radial-gradient(circle at 50% 0%, #1b3d2a 0%, #0b0b10 62%);
+  }
+  .marca {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .marca strong {
+    font-size: clamp(14px, 2.4vw, 20px);
+    color: var(--amarelo);
+    text-shadow: 2px 2px 0 #0b1b12;
+  }
+  .marca span {
+    font-size: 10px;
+    color: #8fe070;
+    opacity: 0.85;
+  }
+  canvas {
+    display: block;
+    width: min(94vw, 1280px, calc(74vh * 1.7778));
+    aspect-ratio: 16 / 9;
+    height: auto;
+    image-rendering: pixelated;
+    background: #0b0b10;
+    border: 4px solid #0f2a1d;
+    border-radius: 2px;
+    box-shadow:
+      0 0 0 3px rgba(255, 210, 63, 0.22),
+      0 18px 48px rgba(0, 0, 0, 0.65);
+  }
+  .dica {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+    color: #9fb8a8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .dica b { color: var(--amarelo); font-weight: bold; }
+  @media (max-width: 520px) {
+    .marca span { display: none; }
+    body { padding: 10px; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="marca">
+    <strong>Mário do Rio</strong>
+    <span>3 fases · pixel-art procedural</span>
+  </div>
+
+  <canvas id="game" width="1280" height="720" aria-label="Mário do Rio — jogo de plataforma"></canvas>
+
+  <p class="dica">
+    <b>Setas/WASD</b> andar · <b>Espaço/Z</b> pular · <b>Shift</b> correr ·
+    <b>X</b> atirar (↑/↓ mira) · <b>P</b> pausa · <b>M</b> som
+  </p>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

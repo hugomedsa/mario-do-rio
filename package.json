@@ -1,0 +1,26 @@
+{
+  "name": "mario-do-rio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@dimforge/rapier2d": "^0.21.0",
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@playwright/test": "^1.66.0",
+    "@react-three/fiber": "^9.8.2",
+    "phaser": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
