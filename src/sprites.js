@@ -1300,6 +1300,20 @@ function getBG(theme) {
         f.fillRect(hx + hw - 4, Math.round(yd) - hh - 2, 1, 5);
       }
     }
+    // varal com roupa pendurada na vertente (cache estático)
+    const shirts = ['#e84a2a', '#ffd23f', '#4a9fff', '#8fe070', '#f4f4f4'];
+    for (let i = 0; i < 6; i++) {
+      const x0 = 128 + i * 40;
+      const dx0 = x0 - 240;
+      const y0 = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dx0 * dx0))) - 5;
+      if (y0 > 196) continue;
+      f.fillStyle = 'rgba(10,12,18,0.55)';
+      f.fillRect(x0, y0, 30, 1);
+      for (let s = 0; s < 3; s++) {
+        f.fillStyle = shirts[(i + s) % 5];
+        f.fillRect(x0 + 4 + s * 9, y0 + 1, 3, 2);
+      }
+    }
     // postes + fios subindo a vertente
     let prevPole = null;
     for (let hx = 130; hx < 360; hx += 46) {
