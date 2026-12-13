@@ -946,6 +946,7 @@ const TT = {
 
 // edges: bitmask de faces expostas (1=cima 2=esq 3=dir 4=baixo) — sem vizinho
 // só então o tile desenha borda luminosa/sombra; interior vira massa sólida.
+const GRAFFITI = ['#e84a2a', '#4a9fff', '#8fe070', '#ffd23f'];
 export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
   const th = TT[theme] || TT.copacabana;
   if (ch === '#') {
@@ -991,6 +992,14 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
           ctx.fillRect(x + 1 + Math.floor(rnd() * 14), y + 3, 1, 3 + Math.floor(rnd() * 4));
         }
       }
+    }
+    if (theme === 'morro' && rnd() > 0.82) {
+      // grafite da vertente: marca colorida com escorrido
+      ctx.fillStyle = GRAFFITI[Math.floor(rnd() * 4)];
+      const gx = x + 3 + Math.floor(rnd() * 9);
+      const gy = y + 5 + Math.floor(rnd() * 6);
+      ctx.fillRect(gx, gy, 2, 2);
+      ctx.fillRect(gx + 1, gy + 2, 1, 2);
     }
     if (edges & 2) {
       ctx.fillStyle = 'rgba(0,0,0,0.26)';
