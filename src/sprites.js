@@ -353,37 +353,77 @@ const SPR_ITEM = {
   ], IPAL),
 };
 
-// ---------- explosão (6 frames procedurais) ----------
+// ---------- explosão (10 frames procedurais, estilo Metal Slug) ----------
+// Camadas: anel de choque expansivo, lobos de fogo branco→amarelo→laranja→
+// vermelho, fumaça subindo nos frames finais e escombros escuros.
 
 const EXPL_FRAMES = [];
-for (let k = 0; k < 6; k++) {
+for (let k = 0; k < 10; k++) {
   const c = document.createElement('canvas');
-  c.width = 48;
-  c.height = 48;
+  c.width = 64;
+  c.height = 64;
   const g = c.getContext('2d');
-  const cx = 24;
-  const cy = 24;
-  const r = 6 + k * 4;
-  const cols = ['#fff6c8', '#ffd23f', '#ff7a3d', '#e84a2a', '#8a8a92', '#5a5a62'];
-  g.fillStyle = cols[Math.min(k, 5)];
-  g.beginPath();
-  g.arc(cx, cy, r, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = cols[Math.max(0, k - 1)];
-  g.beginPath();
-  g.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
-  g.fill();
-  if (k < 3) {
-    g.fillStyle = '#fff6c8';
+  const rnd = seeded(k * 977 + 13);
+  const cx = 32;
+  const cy = 32;
+  const grow = k / 9;
+  const R = 9 + grow * 18;
+  // anel de choque: cresce e apaga
+  if (k < 6) {
+    g.globalAlpha = 0.55 - k * 0.08;
+    g.strokeStyle = '#fff6c8';
+    g.lineWidth = 2;
     g.beginPath();
-    g.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
-    g.fill();
+    g.arc(cx, cy, R + 4 + k * 3.5, 0, Math.PI * 2);
+    g.stroke();
+    g.globalAlpha = 1;
   }
-  // chamascas radiais
-  g.fillStyle = cols[Math.min(k, 5)];
+  // fumaça cinza subindo (segunda metade), atrás do fogo residual
+  if (k >= 4) {
+    const s = k - 3;
+    g.globalAlpha = Math.max(0.08, 0.5 - s * 0.06);
+    g.fillStyle = '#6a6068';
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + rnd() * 2;
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.35 - s * 2.5, R * 0.4, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  // fireball: camadas externa→interna com lobos seeded (silhueta irregular)
+  const layers = ['#e84a2a', '#ff7a3d', '#ffd23f', '#fff6c8'];
+  const shrink = k >= 7 ? 1 - (k - 6) * 0.16 : 1;
+  for (let L = 0; L < 4; L++) {
+    const lr = R * (1 - L * 0.24) * shrink;
+    if (lr <= 1) continue;
+    g.fillStyle = layers[L];
+    g.beginPath();
+    g.arc(cx, cy, lr * 0.55, 0, Math.PI * 2);
+    g.fill();
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + L * 0.7 + rnd() * 0.9;
+      const d = lr * (0.45 + rnd() * 0.3);
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, lr * (0.35 + rnd() * 0.2), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  // escombros escuros voando para fora
+  g.fillStyle = '#3a3038';
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + k;
-    g.fillRect(cx + Math.cos(a) * r * 1.1 - 1, cy + Math.sin(a) * r * 1.1 - 1, 3, 3);
+    const a = (i / 8) * Math.PI * 2 + rnd() * 1.5;
+    const d = R + 4 + grow * 10 + rnd() * 6;
+    g.fillRect(cx + Math.cos(a) * d - 1, cy + Math.sin(a) * d - 1 + grow * 4, 2, 2);
+  }
+  // flash branco de impacto no primeiro frame
+  if (k === 0) {
+    g.globalAlpha = 0.85;
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(cx, cy, R * 0.9, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
   }
   EXPL_FRAMES.push(c);
 }
@@ -430,12 +470,18 @@ export function drawItem(ctx, it, t) {
 
 export function drawBullet(ctx, b) {
   if (b.from === 'player') {
-    // pinga: tracer amarelo com cauda
-    ctx.fillStyle = '#fff6c8';
-    ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+    // pinga: tracer branco com cauda amarelo-gradiente (rastro de projétil)
+    const bx = Math.round(b.x);
+    const by = Math.round(b.y);
+    const d = b.vx > 0 ? -1 : 1;
+    ctx.fillStyle = 'rgba(255,210,63,0.35)';
+    ctx.fillRect(bx + d * 6, by + 1, 6, 1);
+    ctx.fillStyle = 'rgba(255,210,63,0.65)';
+    ctx.fillRect(bx + d * 3, by + 1, 3, 1);
     ctx.fillStyle = '#ffd23f';
-    const tx = b.vx > 0 ? -3 : b.w;
-    ctx.fillRect(Math.round(b.x + tx), Math.round(b.y) + 1, 3, 1);
+    ctx.fillRect(bx + (b.vx > 0 ? -1 : b.w - 1), by, 2, b.h);
+    ctx.fillStyle = '#fff6c8';
+    ctx.fillRect(bx + (b.vx > 0 ? b.w - 2 : 0), by, 2, b.h);
   } else if (b.kind === 'garrafa') {
     ctx.fillStyle = '#4faf3f';
     ctx.fillRect(Math.round(b.x), Math.round(b.y), 4, 5);
@@ -450,10 +496,11 @@ export function drawBullet(ctx, b) {
   }
 }
 
-export function drawExplosion(ctx, x, y, frame) {
+export function drawExplosion(ctx, x, y, frame, scale = 2) {
   const img = EXPL_FRAMES[Math.max(0, Math.min(EXPL_FRAMES.length - 1, frame))];
-  // 2x para impacto estilo Metal Slug (upscale pixelado, sem smoothing)
-  ctx.drawImage(img, Math.round(x - 48), Math.round(y - 48), 96, 96);
+  // upscale pixelado (sem smoothing) para impacto estilo Metal Slug
+  const s = 64 * scale;
+  ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - s / 2), s, s);
 }
 
 export function drawMuzzle(ctx, x, y, dir) {
@@ -694,29 +741,60 @@ const TT = {
   sambodromo: { top: '#a05a3a', hi: '#b86a44', body: '#6a3a26', lo: '#4a2818', spec: '#3a2010' },
 };
 
-export function drawTile(ctx, ch, x, y, theme, t) {
+// edges: bitmask de faces expostas (1=cima 2=esq 3=dir 4=baixo) — sem vizinho
+// só então o tile desenha borda luminosa/sombra; interior vira massa sólida.
+export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
   const th = TT[theme] || TT.copacabana;
   if (ch === '#') {
+    const rnd = seeded((x * 73 + y * 131 + 7) >>> 0);
     ctx.fillStyle = th.body;
     ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = th.top;
-    ctx.fillRect(x, y, TILE, 3);
-    ctx.fillStyle = th.hi;
-    ctx.fillRect(x, y, TILE, 1);
+    // granulado interno (textura de solo estilo Metal Slug)
     ctx.fillStyle = th.lo;
-    ctx.fillRect(x, y + 3, TILE, 1);
-    const rnd = seeded((x * 73 + y * 131 + 7) >>> 0);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(x + 1 + Math.floor(rnd() * 13), y + 4 + Math.floor(rnd() * 10), 2, 1);
+    }
     ctx.fillStyle = th.spec;
-    for (let i = 0; i < 5; i++) {
-      ctx.fillRect(x + 1 + Math.floor(rnd() * 14), y + 5 + Math.floor(rnd() * 10), 1, 1);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillRect(x + 1 + Math.floor(rnd() * 14), y + 5 + Math.floor(rnd() * 9), 1, 1);
+    }
+    if (edges & 1) {
+      // topo exposto: faixa clara com brilho e pedrinhas
+      ctx.fillStyle = th.top;
+      ctx.fillRect(x, y, TILE, 3);
+      ctx.fillStyle = th.hi;
+      ctx.fillRect(x, y, TILE, 1);
+      ctx.fillStyle = th.spec;
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(x + Math.floor(rnd() * 14), y + 1 + Math.floor(rnd() * 2), 1, 1);
+      }
+    }
+    if (edges & 2) {
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      ctx.fillRect(x, y, 1, TILE);
+    }
+    if (edges & 4) {
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      ctx.fillRect(x + TILE - 1, y, 1, TILE);
+    }
+    if (edges & 8) {
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.fillRect(x, y + TILE - 2, TILE, 2);
+    }
+    // rachadura ocasional descendo do topo
+    if (rnd() < 0.3) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      const cx0 = x + 3 + Math.floor(rnd() * 9);
+      ctx.fillRect(cx0, y + 3, 1, 5);
+      ctx.fillRect(cx0 + 1, y + 8, 1, 4);
     }
     return;
   }
   if (ch === 'B') {
+    const rnd = seeded((x * 41 + y * 97 + 3) >>> 0);
     ctx.fillStyle = '#c06a3a';
     ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = '#e08a52';
-    ctx.fillRect(x, y, TILE, 1);
+    // tijolos com tom variado e junta clara no topo de cada fiada
     ctx.fillStyle = '#8a4222';
     ctx.fillRect(x, y + 5, TILE, 1);
     ctx.fillRect(x, y + 10, TILE, 1);
@@ -724,6 +802,16 @@ export function drawTile(ctx, ch, x, y, theme, t) {
     ctx.fillRect(x + 5, y, 1, 5);
     ctx.fillRect(x + 11, y + 5, 1, 5);
     ctx.fillRect(x + 5, y + 10, 1, 5);
+    ctx.fillStyle = '#a8562c';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(x + Math.floor(rnd() * 14), y + Math.floor(rnd() * 15), 2, 1);
+    }
+    ctx.fillStyle = '#e08a52';
+    ctx.fillRect(x, y, TILE, 1);
+    if ((edges & 1) === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(x, y, TILE, 1);
+    }
     return;
   }
   if (ch === '?') {
@@ -838,9 +926,24 @@ function getBG(theme) {
     g.beginPath();
     g.arc(380, 52, 16, 0, Math.PI * 2);
     g.fill();
-    // espuma da horizonte (atrás dos morros: eles a ocluem corretamente)
-    f.fillStyle = '#eaf6ff';
-    for (let x = 0; x < W2; x += 5) f.fillRect(x, 146, 3, 2);
+    // nuvens brancas no céu (cache estático)
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i < 7; i++) {
+      const nx = 40 + i * 170 + Math.floor(rnd() * 60);
+      const ny = 24 + Math.floor(rnd() * 40);
+      const nw = 34 + Math.floor(rnd() * 30);
+      g.beginPath();
+      g.arc(nx, ny, nw * 0.32, 0, Math.PI * 2);
+      g.arc(nx + nw * 0.3, ny - 4, nw * 0.26, 0, Math.PI * 2);
+      g.arc(nx + nw * 0.6, ny, nw * 0.3, 0, Math.PI * 2);
+      g.fill();
+    }
+    // ondas estaticas no mar (faixas claras; o brilho animado vem em drawBackground)
+    f.fillStyle = 'rgba(255,255,255,0.16)';
+    for (let i = 0; i < 90; i++) {
+      const wx = Math.floor(rnd() * W2);
+      f.fillRect(wx, 156 + Math.floor(rnd() * 36), 6 + Math.floor(rnd() * 10), 1);
+    }
     // morros verde-oscuro ao fundo
     f.fillStyle = '#2a5f3a';
     f.beginPath();
@@ -850,16 +953,45 @@ function getBG(theme) {
     f.beginPath();
     f.arc(430, 156, 62, Math.PI, 0);
     f.fill();
-    // mar cobre a base dos morros (horizonte limpo)
+    // prédios brancos de Copacabana atrás da praia (janelas em grade)
+    let bx = 8;
+    while (bx < W2 - 60) {
+      const bw = 34 + Math.floor(rnd() * 26);
+      const bh = 46 + Math.floor(rnd() * 34);
+      const by = 150 - bh;
+      f.fillStyle = rnd() < 0.5 ? '#e8e4da' : '#d8d2c4';
+      f.fillRect(bx, by, bw, bh);
+      f.fillStyle = 'rgba(0,0,0,0.18)';
+      f.fillRect(bx + bw - 3, by, 3, bh);
+      f.fillStyle = '#5a6a7a';
+      for (let wy = by + 4; wy < by + bh - 6; wy += 7) {
+        for (let wx = bx + 4; wx < bx + bw - 6; wx += 6) {
+          f.fillStyle = rnd() < 0.25 ? '#ffd23f' : '#4a5a6a';
+          f.fillRect(wx, wy, 3, 3);
+        }
+      }
+      // ondulação da fachada (onda de Copacabana em azul)
+      f.fillStyle = '#2a6ab8';
+      for (let s = 0; s < bw; s += 4) {
+        f.fillRect(bx + s, by + bh - 14 + Math.round(Math.sin(s * 0.5) * 2), 3, 2);
+      }
+      bx += bw + 6 + Math.floor(rnd() * 14);
+    }
+    // mar cobre a base dos morros/prédios (horizonte limpo)
     f.fillStyle = '#1a6ab8';
     f.fillRect(0, 148, W2, 48);
     f.fillStyle = '#2a86d4';
     f.fillRect(0, 148, W2, 5);
+    // espuma da praia (encontro mar/areia)
+    f.fillStyle = '#eaf6ff';
+    for (let x = 0; x < W2; x += 6) f.fillRect(x, 193, 4, 2);
+    f.fillStyle = 'rgba(234,246,255,0.45)';
+    for (let x = 3; x < W2; x += 7) f.fillRect(x, 196, 3, 1);
     // faixa de areia até a linha do jogo
     f.fillStyle = '#e8d4a0';
-    f.fillRect(0, 196, W2, 44);
+    f.fillRect(0, 197, W2, 43);
     f.fillStyle = '#f7e7bc';
-    f.fillRect(0, 196, W2, 2);
+    f.fillRect(0, 197, W2, 2);
     // granulado/conchinhas na areia (textura de solo estilo Metal Slug)
     f.fillStyle = '#c9ae74';
     for (let i = 0; i < 260; i++) {
@@ -909,6 +1041,23 @@ function getBG(theme) {
     f.beginPath();
     f.arc(240, 210, 130, Math.PI, 0);
     f.fill();
+    // favela colada na vertente do morro (silhuetas com janelas acesas)
+    for (let hx = 118; hx < 366; hx += 9 + Math.floor(rnd() * 7)) {
+      const dx = hx - 240;
+      const yd = 210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
+      const hw = 8 + Math.floor(rnd() * 8);
+      const hh = 9 + Math.floor(rnd() * 10);
+      f.fillStyle = '#1c2540';
+      f.fillRect(hx, Math.round(yd) - hh + 3, hw, hh);
+      if (rnd() < 0.5) {
+        f.fillStyle = '#ffd23f';
+        f.fillRect(hx + 2, Math.round(yd) - hh + 5, 2, 2);
+      }
+      if (rnd() < 0.3) {
+        f.fillStyle = '#141b30';
+        f.fillRect(hx + hw - 4, Math.round(yd) - hh - 2, 1, 5);
+      }
+    }
     // casas do morro (2 níveis)
     const cols = ['#d89a6a', '#c07a4a', '#e0b080', '#b86a4a', '#d0a070'];
     let x = 0;
@@ -938,12 +1087,32 @@ function getBG(theme) {
           f.fillRect(x + w + 2 + c * 3, y + 7, 2, 3);
         }
       }
+      // antena de TV e caixa d'água no telhado (silhueta de morro)
+      if (rnd() < 0.6) {
+        f.fillStyle = '#1a1a22';
+        f.fillRect(x + 4 + Math.floor(rnd() * (w - 8)), y - 10, 1, 10);
+        f.fillRect(x + 2 + Math.floor(rnd() * (w - 8)), y - 8, 5, 1);
+      }
+      if (rnd() < 0.5) {
+        f.fillStyle = '#2a3a4a';
+        f.fillRect(x + w - 10, y - 6, 8, 6);
+        f.fillStyle = '#4a5a6a';
+        f.fillRect(x + w - 10, y - 6, 8, 1);
+      }
       x += w + 2 + Math.floor(rnd() * 8);
     }
     bgCache.set(theme, { sky, feat, lit });
     return bgCache.get(theme);
   } else {
-    // sambodromo: lua + arquibancada (público em pontos)
+    // sambodromo: estrelas + lua + arquibancada (público em pontos)
+    g.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < 90; i++) {
+      const sx = Math.floor(rnd() * VIEW_W);
+      const sy = Math.floor(rnd() * 130);
+      g.globalAlpha = 0.3 + rnd() * 0.7;
+      g.fillRect(sx, sy, rnd() < 0.2 ? 2 : 1, 1);
+    }
+    g.globalAlpha = 1;
     g.fillStyle = 'rgba(255,246,200,0.3)';
     g.beginPath();
     g.arc(400, 48, 22, 0, Math.PI * 2);
@@ -998,13 +1167,48 @@ export function drawBackground(ctx, camX, theme, t) {
       const x = (i * 53 + Math.round(t * 12)) % VIEW_W;
       ctx.fillRect(x, 154 + (i % 4) * 8, 4, 1);
     }
-  } else if (theme === 'morro' && bg.lit.length) {
+    // lanchas cruzando o mar (parallax lento)
+    for (let i = 0; i < 2; i++) {
+      const bxp = ((t * (9 + i * 4) + i * 330) % (VIEW_W + 120)) - 60;
+      const byp = 172 + i * 10 + Math.round(Math.sin(t * 2 + i) * 1.5);
+      ctx.fillStyle = '#7a2a1a';
+      ctx.fillRect(Math.round(bxp), byp, 16, 3);
+      ctx.fillStyle = '#f4f4f4';
+      ctx.beginPath();
+      ctx.moveTo(bxp + 8, byp);
+      ctx.lineTo(bxp + 8, byp - 9);
+      ctx.lineTo(bxp + 14, byp);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (theme === 'morro') {
+    // helicóptero cruzando o céu (referência Metal Slug) com rotor e luz
+    const hx = ((t * 46) % (VIEW_W + 240)) - 120;
+    const hy = 52 + Math.round(Math.sin(t * 1.3) * 5);
+    ctx.fillStyle = '#2a3038';
+    ctx.fillRect(Math.round(hx), hy, 20, 7);
+    ctx.fillRect(Math.round(hx) + 18, hy + 2, 10, 2);
+    ctx.fillRect(Math.round(hx) + 26, hy - 1, 2, 5);
+    ctx.fillStyle = '#8fd0f4';
+    ctx.fillRect(Math.round(hx) + 16, hy + 1, 4, 3);
+    // rotor: borrão oscilando
+    const rw = 12 + Math.abs(Math.sin(t * 26)) * 14;
+    ctx.fillStyle = 'rgba(200,210,220,0.7)';
+    ctx.fillRect(Math.round(hx) + 10 - rw / 2, hy - 3, rw, 1);
+    ctx.fillRect(Math.round(hx) + 9, hy - 2, 2, 2);
+    // luz de navegação piscando
+    if (Math.floor(t * 3) % 2 === 0) {
+      ctx.fillStyle = '#ff3a2a';
+      ctx.fillRect(Math.round(hx) + 26, hy - 2, 2, 2);
+    }
+    if (bg.lit.length) {
     // TV piscando em 2 janelas
     const k = Math.floor(t * 6) % 2;
     for (let i = 0; i < 2; i++) {
       const [wx, wy] = bg.lit[(Math.floor(t * 2) * 7 + i * 13) % bg.lit.length];
       ctx.fillStyle = k === i ? '#8fd0f4' : '#ffd23f';
       ctx.fillRect(wx - (Math.round((camX * 0.4) % W2) % W2), wy, 3, 4);
+    }
     }
   } else if (theme === 'sambodromo') {
     // holofotes balançando
@@ -1031,5 +1235,27 @@ export function drawBackground(ctx, camX, theme, t) {
     ctx.fillRect(band - 20, 150, 100, 48);
     ctx.fillStyle = 'rgba(255,255,255,0.05)';
     ctx.fillRect(band, 150, 60, 48);
+    // carro alegórico desfilando atrás da linha de jogo
+    const fx = ((t * 26) % (VIEW_W + 300)) - 150;
+    const fy = 198;
+    ctx.fillStyle = '#3a1a5a';
+    ctx.fillRect(Math.round(fx), fy, 96, 16);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(Math.round(fx), fy, 96, 2);
+    ctx.fillRect(Math.round(fx), fy + 14, 96, 2);
+    // cúpula + plumagem
+    ctx.fillStyle = '#e84a2a';
+    ctx.beginPath();
+    ctx.arc(Math.round(fx) + 48, fy, 18, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#8fe070';
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(Math.round(fx) + 12 + i * 18, fy - 20 - (i % 2) * 6, 3, 12);
+    }
+    // luzes do carro piscando em ciclo
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = Math.floor(t * 8 + i) % 2 ? '#fff6c8' : '#4a9fff';
+      ctx.fillRect(Math.round(fx) + 6 + i * 12, fy + 6, 3, 3);
+    }
   }
 }

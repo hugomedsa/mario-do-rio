@@ -57,6 +57,43 @@ let hitstop = 0;
 let explosions = [];
 let muzzles = [];
 let vignette = null;
+let flash = 0; // flash de tela (mortes do boss)
+const embers = []; // embers ambientais por fase
+let grading = null;
+
+function getGrading() {
+  if (grading) return grading;
+  grading = document.createElement('canvas');
+  grading.width = VIEW_W;
+  grading.height = VIEW_H;
+  const g = grading.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, VIEW_H);
+  grad.addColorStop(0, 'rgba(255,150,60,0.05)');
+  grad.addColorStop(0.6, 'rgba(255,110,40,0.06)');
+  grad.addColorStop(1, 'rgba(200,60,30,0.10)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, VIEW_W, VIEW_H);
+  return grading;
+}
+
+// mapeia vida restante -> frame 0..9 da explosão
+function explFrame(e) {
+  return Math.max(0, Math.min(9, Math.floor(((e.max - e.life) * 10) / e.max)));
+}
+
+function spawnAmbientEmbers() {
+  if (embers.length > 36) return;
+  if (Math.random() < 0.25) {
+    embers.push({
+      x: camX + Math.random() * VIEW_W,
+      y: 40 + Math.random() * (VIEW_H - 60),
+      vx: -4 + Math.random() * 8,
+      vy: -6 - Math.random() * 14,
+      life: 60 + Math.random() * 80,
+      max: 140,
+    });
+  }
+}
 
 function getVignette() {
   if (vignette) return vignette;
@@ -109,6 +146,9 @@ function loadLevel(i) {
   explosions.length = 0;
   muzzles.length = 0;
   hitstop = 0;
+  flash = 0;
+  embers.length = 0;
+  Sfx.setAmbience(level.theme);
   spawnPlayer();
   camX = Math.round(cameraFor(player.x + player.w / 2, grid));
 }
@@ -246,7 +286,8 @@ function updateBullets(world) {
 function onEnemyDeath(e) {
   popup(e.x, e.y - 4, e.type === 'bicheiro' ? '+500' : '+100');
   hitstop = e.type === 'bicheiro' ? 6 : 3;
-  explosions.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, life: 24 });
+  const ex = { x: e.x + e.w / 2, y: e.y + e.h / 2, life: 26, max: 26, scale: e.type === 'bicheiro' ? 3 : 2 };
+  explosions.push(ex);
   if (e.type === 'arrastao') {
     items.push({
       kind: 'celular',
@@ -255,6 +296,18 @@ function onEnemyDeath(e) {
       onGround: false, hitWall: false, hitCeil: false,
     });
   } else if (e.type === 'bicheiro') {
+    // cadeia de explosões + flash de tela (impacto Metal Slug)
+    flash = 1;
+    for (let k = 1; k <= 3; k++) {
+      explosions.push({
+        x: ex.x + k * 14 - 21,
+        y: ex.y - k * 6 + 8,
+        life: 26,
+        max: 26,
+        scale: 2.2,
+        delay: k * 7,
+      });
+    }
     Sfx.play('explode');
     particles.burst(e.x + e.w / 2, e.y + e.h / 2, 24, '#ff7a3d', 3.4);
     particles.burst(e.x + e.w / 2, e.y + e.h / 2, 16, '#ffd23f', 2.2);
@@ -296,6 +349,7 @@ function updatePlaying() {
         state = 'gameover';
         stateT = 0;
         Sfx.play('gameover');
+        Sfx.setAmbience(null);
       } else {
         spawnPlayer();
       }
@@ -408,7 +462,20 @@ function updatePlaying() {
   updatePopups();
 
   // FX: explosões e muzzle flash decaem junto com a simulação
+  flash = Math.max(0, flash - 0.05);
+  spawnAmbientEmbers();
+  for (let i = embers.length - 1; i >= 0; i--) {
+    const em = embers[i];
+    em.x += em.vx * 0.016;
+    em.y += em.vy * 0.016;
+    em.life -= 1;
+    if (em.life <= 0) embers.splice(i, 1);
+  }
   for (let i = explosions.length - 1; i >= 0; i--) {
+    if (explosions[i].delay > 0) {
+      explosions[i].delay -= 1;
+      continue;
+    }
     explosions[i].life -= 1;
     if (explosions[i].life <= 0) explosions.splice(i, 1);
   }
@@ -472,6 +539,7 @@ function step() {
     if (stateT > 180 || (stateT > 30 && input.press('start'))) {
       if (levelIndex + 1 >= LEVELS.length) {
         state = 'win';
+        Sfx.setAmbience(null);
         stateT = 0;
         Sfx.play('win');
         particles.burst(VIEW_W / 2, 120, 60, '#ffd23f', 5);
@@ -489,6 +557,7 @@ function step() {
     if (stateT > 45 && input.press('start')) {
       state = 'title';
       stateT = 0;
+      Sfx.setAmbience(null);
     }
   }
 }
@@ -502,7 +571,16 @@ function drawTiles() {
     for (let tx = tx0; tx <= tx1; tx++) {
       const ch = grid.at(tx, ty);
       if (ch === '.') continue;
-      drawTile(ctx, ch, tx * TILE - camX, ty * TILE, grid.theme, t);
+      // bitmask de faces expostas (1 topo, 2 esq, 4 dir, 8 baixo) p/ sombreamento por vizinhanca
+      let edges = 15;
+      if (ch === '#' || ch === 'B' || ch === 'X' || ch === '?') {
+        edges = 0;
+        if (!grid.solid(tx, ty - 1)) edges |= 1;
+        if (!grid.solid(tx - 1, ty)) edges |= 2;
+        if (!grid.solid(tx + 1, ty)) edges |= 4;
+        if (!grid.solid(tx, ty + 1)) edges |= 8;
+      }
+      drawTile(ctx, ch, tx * TILE - camX, ty * TILE, grid.theme, t, edges);
     }
   }
 }
@@ -609,7 +687,10 @@ function render() {
   for (const b of bullets) drawBullet(ctx, b);
   for (const e of enemies) drawEnemy(ctx, e, t);
   drawPlayer(ctx, player, t);
-  for (const ex of explosions) drawExplosion(ctx, ex.x, ex.y, Math.floor((24 - ex.life) / 4));
+  for (const ex of explosions) {
+    if (ex.delay > 0) continue;
+    drawExplosion(ctx, ex.x, ex.y, explFrame(ex), ex.scale || 2);
+  }
   for (const m of muzzles) drawMuzzle(ctx, m.x, m.y, m.dir);
   ctx.restore();
 
@@ -627,7 +708,19 @@ function render() {
   ctx.restore();
 
   particles.draw(ctx, camX, 0);
+  // embers ambientais (brasa subindo) em espaço de tela
+  for (const em of embers) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, em.life / em.max)) * 0.8;
+    ctx.fillStyle = '#ff9a3d';
+    ctx.fillRect(Math.round(em.x - camX), Math.round(em.y), 2, 2);
+  }
+  ctx.globalAlpha = 1;
   ctx.restore();
+  ctx.drawImage(getGrading(), 0, 0);
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255,240,210,${(flash * 0.45).toFixed(3)})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
   ctx.drawImage(getVignette(), 0, 0);
   drawHUD();
 

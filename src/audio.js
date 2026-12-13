@@ -95,19 +95,25 @@ const hat = (bus, when, peak = 0.02) => noise(bus, when, 0.04, peak, 'highpass',
 const SOUNDS = {
   jump:     [{ f0: 300, f1: 720, wave: 'square',   dur: 0.12, peak: 0.07, t: 0 }],
   coin:     [{ f0: 988, wave: 'square', dur: 0.07, peak: 0.07, t: 0 },
-             { f0: 1319, wave: 'square', dur: 0.12, peak: 0.07, t: 0.07 }],
+             { f0: 1319, wave: 'square', dur: 0.12, peak: 0.07, t: 0.07 },
+             { f0: 1568, wave: 'square', dur: 0.16, peak: 0.05, t: 0.14 }],
   stomp:    [{ f0: 420, f1: 110, wave: 'square',   dur: 0.10, peak: 0.08, t: 0 }],
-  shoot:    [{ f0: 920, f1: 240, wave: 'square',   dur: 0.07, peak: 0.06, t: 0 }],
+  shoot:    [{ f0: 920, f1: 240, wave: 'square',   dur: 0.07, peak: 0.06, t: 0 },
+             { n: { dur: 0.05, peak: 0.04, type: 'highpass', f0: 2500 }, t: 0 }],
   hit:      [{ f0: 240, f1: 90,  wave: 'square',   dur: 0.06, peak: 0.06, t: 0 }],
   land:     [{ f0: 140, f1: 60,  wave: 'triangle', dur: 0.05, peak: 0.05, t: 0 }],
-  hurt:     [{ f0: 320, f1: 70,  wave: 'sawtooth', dur: 0.22, peak: 0.07, t: 0 }],
+  hurt:     [{ f0: 260, f1: 60,  wave: 'sawtooth', dur: 0.25, peak: 0.07, t: 0 },
+             { n: { dur: 0.12, peak: 0.03, type: 'lowpass', f0: 800 }, t: 0 }],
   power:    [{ f0: 523, wave: 'triangle', dur: 0.06, peak: 0.07, t: 0 },
              { f0: 659, wave: 'triangle', dur: 0.06, peak: 0.07, t: 0.06 },
              { f0: 784, wave: 'triangle', dur: 0.06, peak: 0.07, t: 0.12 },
              { f0: 1047, wave: 'triangle', dur: 0.14, peak: 0.07, t: 0.18 }],
-  boss:     [{ f0: 110, f1: 55, wave: 'square',    dur: 0.25, peak: 0.08, t: 0 }],
-  explode:  [{ f0: 180, f1: 40, wave: 'sawtooth',  dur: 0.32, peak: 0.08, t: 0 },
-             { f0: 90,  f1: 30, wave: 'square',    dur: 0.34, peak: 0.08, t: 0.05 }],
+  boss:     [{ f0: 110, f1: 55, wave: 'square',    dur: 0.25, peak: 0.08, t: 0 },
+             { f0: 55,  f1: 40, wave: 'sine',      dur: 0.5,  peak: 0.07, t: 0 },
+             { n: { dur: 0.3, peak: 0.04, type: 'bandpass', f0: 300 }, t: 0 }],
+  explode:  [{ f0: 160, f1: 30, wave: 'sine',      dur: 0.5,  peak: 0.08, t: 0 },
+             { n: { dur: 0.4, peak: 0.07, type: 'lowpass', f0: 1400 }, t: 0 },
+             { f0: 70,  f1: 28, wave: 'sine',      dur: 0.6,  peak: 0.06, t: 0.06 }],
   busa:     [{ f0: 392, wave: 'square', dur: 0.18, peak: 0.08, t: 0 },
              { f0: 494, wave: 'square', dur: 0.22, peak: 0.08, t: 0.18 }],
   clear:    [{ f0: 659, wave: 'square', dur: 0.08, peak: 0.06, t: 0 },
@@ -124,6 +130,30 @@ const SOUNDS = {
   start:    [{ f0: 440, f1: 880, wave: 'square',   dur: 0.15, peak: 0.07, t: 0 }],
 };
 
+// Ambiência: uma camada ativa por vez; fade-out e desconexão ao parar.
+let amb = null;
+
+function stopAmbience() {
+  if (!amb) return;
+  const a = amb;
+  amb = null;
+  try {
+    if (!ctx || ctx.state === 'closed') return;
+    const now = ctx.currentTime;
+    a.gain.gain.cancelScheduledValues(now);
+    a.gain.gain.setValueAtTime(a.gain.gain.value, now);
+    a.gain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+    a.src.stop(now + 0.5);
+    a.lfo.stop(now + 0.5);
+    a.src.onended = () => {
+      try {
+        a.src.disconnect(); a.flt.disconnect(); a.gain.disconnect();
+        a.lfo.disconnect(); a.lfoGain.disconnect();
+      } catch { /* já desconectado */ }
+    };
+  } catch { /* já desconectado */ }
+}
+
 export const Sfx = {
   init() {
     if (!ensure()) return;
@@ -135,7 +165,11 @@ export const Sfx = {
       const segs = SOUNDS[name];
       if (!segs) return;
       let when = ctx.currentTime + 0.01;
-      for (const seg of segs) tone(sfxBus, when + (seg.t || 0), seg);
+      for (const seg of segs) {
+        const w = when + (seg.t || 0);
+        if (seg.n) noise(sfxBus, w, seg.n.dur, seg.n.peak, seg.n.type || 'lowpass', seg.n.f0 || 1000);
+        else tone(sfxBus, w, seg);
+      }
     } catch { /* áudio nunca derruba o jogo */ }
   },
   setMuted(bool) {
@@ -143,6 +177,41 @@ export const Sfx = {
     try { if (master) master.gain.value = _muted ? 0 : 0.9; } catch { /* ok */ }
   },
   get muted() { return _muted; },
+  // Ambiência por fase: ruído filtrado em loop (ondas/vento/murmúrio).
+  // Pico <= 0.03 (base + LFO). Nós desconectados no stop.
+  setAmbience(name) {
+    try {
+      stopAmbience();
+      if (!name) return;
+      if (!ensure()) return;
+      const cfg = {
+        copacabana: { type: 'lowpass', f: 420, q: 0.7, g: 0.022, lfoF: 0.13, lfoD: 0.008 },
+        morro: { type: 'bandpass', f: 620, q: 0.7, g: 0.018, lfoF: 0.07, lfoD: 0.006 },
+        sambodromo: { type: 'bandpass', f: 900, q: 0.9, g: 0.02, lfoF: 0.5, lfoD: 0.008 },
+      }[name];
+      if (!cfg) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      const flt = ctx.createBiquadFilter();
+      flt.type = cfg.type;
+      flt.frequency.value = cfg.f;
+      flt.Q.value = cfg.q;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(cfg.g, ctx.currentTime + 1.2);
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = cfg.lfoF;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = cfg.lfoD;
+      lfo.connect(lfoGain).connect(gain.gain);
+      src.connect(flt).connect(gain).connect(master);
+      src.start();
+      lfo.start();
+      amb = { src, flt, gain, lfo, lfoGain };
+    } catch { /* áudio nunca derruba o jogo */ }
+  },
 };
 // ---------------------------------------------------------------------------
 // Música: sequenciador por steps (16 por compasso) com lookahead 25ms/0.12s.
@@ -156,6 +225,8 @@ const P = (pairs) => {
   return o;
 };
 const ALT = [1, 3, 5, 7, 9, 11, 13, 15];
+const PAN = [2, 6, 10, 14]; // pandeiro: contratempo
+const ALL = Array.from({ length: 16 }, (_, i) => i);
 const QU = [0, 4, 8, 12];
 const EIG = [0, 2, 4, 6, 8, 10, 12, 14];
 
@@ -172,6 +243,11 @@ const TRACKS = {
       { k: S([0, 8]), s: S([8]), h: S(ALT), b: P([[0, 31], [8, 31]]), l: P([[0, 71], [4, 74], [8, 79], [12, 74]]), c: CH_C },
       { k: S([0, 8]), s: S([8]), h: S(ALT), b: P([[0, 45], [8, 45]]), l: P([[0, 72], [6, 76], [12, 81]]), c: CH_C },
       { k: S([0, 8, 14]), s: S([8]), h: S(ALT), b: P([[0, 41], [8, 41]]), l: P([[0, 77], [4, 76], [8, 72], [12, 69]]), c: CH_C },
+      // variação B
+      { k: S([0, 8]), s: S([8]), h: S(ALT), p: S(PAN), b: P([[0, 36], [6, 43], [8, 36]]), l: P([[0, 76], [4, 79], [8, 81], [12, 79]]), c: CH_C },
+      { k: S([0, 8]), s: S([8]), h: S(ALT), p: S(PAN), b: P([[0, 31], [6, 38], [8, 31]]), l: P([[0, 74], [4, 77], [8, 83], [12, 77]]), c: CH_C },
+      { k: S([0, 8]), s: S([8, 14]), h: S(ALT), p: S(PAN), b: P([[0, 45], [6, 52], [8, 45]]), l: P([[0, 81], [4, 79], [8, 76], [12, 72]]), c: CH_C },
+      { k: S([0, 8, 10, 12, 14]), s: S([8]), h: S(ALT), p: S(PAN), b: P([[0, 41], [8, 41]]), l: P([[0, 77], [8, 72], [12, 74]]), c: CH_C },
     ],
   },
   // Fase 1: pagode de praia — tantz em 0/10, contratempo no baixo.
@@ -182,6 +258,11 @@ const TRACKS = {
       { k: S([0, 10]), s: S([4, 12]), h: S(ALT), b: P([[0, 31], [3, 31], [6, 38], [8, 31], [11, 38], [14, 43]]), l: P([]), c: CH_C },
       { k: S([0, 10]), s: S([4, 12]), h: S(ALT), b: P([[0, 45], [3, 45], [6, 52], [8, 45], [11, 52], [14, 57]]), l: P([[0, 72], [2, 74], [4, 76], [8, 79], [12, 76]]), c: CH_C },
       { k: S([0, 10]), s: S([4, 12]), h: S(ALT), b: P([[0, 41], [3, 41], [6, 48], [8, 41], [11, 48], [14, 53]]), l: P([[4, 77], [8, 76], [12, 72]]), c: CH_C },
+      // variação B
+      { k: S([0, 10]), s: S([4, 12]), h: S(ALT), p: S(PAN), b: P([[0, 36], [3, 36], [6, 43], [8, 41], [11, 43], [14, 45]]), l: P([[0, 76], [6, 79], [10, 76]]), c: CH_C },
+      { k: S([0, 10]), s: S([4, 12, 15]), h: S(ALT), p: S(PAN), b: P([[0, 31], [3, 31], [6, 38], [8, 36], [11, 38], [14, 40]]), l: P([[2, 74], [6, 77], [12, 74]]), c: CH_C },
+      { k: S([0, 10]), s: S([4, 12]), h: S(ALT), p: S(PAN), b: P([[0, 45], [3, 45], [6, 52], [8, 50], [11, 52], [14, 55]]), l: P([[0, 79], [4, 81], [8, 84], [12, 79]]), c: CH_C },
+      { k: S([0, 6, 10]), s: S([4, 12]), h: S(ALT), p: S(PAN), b: P([[0, 41], [3, 41], [6, 48], [8, 46], [11, 48], [14, 50]]), l: P([[4, 81], [8, 79], [12, 76]]), c: CH_C },
     ],
   },
   // Fase 2: bandinha de morro — caixa marchando, baixo em colcheias.
@@ -192,6 +273,11 @@ const TRACKS = {
       { k: S(QU), s: S([4, 12]), h: S([2, 6, 10, 14]), b: P(EIG.map((i) => [i, 31])), l: P([]), c: CH_C },
       { k: S(QU), s: S([4, 12]), h: S([2, 6, 10, 14]), b: P(EIG.map((i) => [i, 33])), l: P([[0, 76], [4, 77], [8, 76], [12, 72]]), c: CH_C },
       { k: S([0, 4, 8, 12, 15]), s: S([4, 12]), h: S([2, 6, 10, 14]), b: P(EIG.map((i) => [i, 31])), l: P([[0, 72], [8, 74]]), c: CH_C },
+      // variação B
+      { k: S(QU), s: S([4, 12]), h: S([2, 6, 10, 14]), p: S(PAN), b: P(EIG.map((i) => [i, 36])), l: P([[0, 72], [4, 76], [8, 79], [12, 84]]), c: CH_C },
+      { k: S(QU), s: S([4, 12]), h: S([2, 6, 10, 14]), p: S(PAN), b: P(EIG.map((i) => [i, 31])), l: P([[0, 71], [4, 74], [8, 79], [12, 83]]), c: CH_C },
+      { k: S(QU), s: S([4, 12, 14]), h: S([2, 6, 10, 14]), p: S(PAN), b: P(EIG.map((i) => [i, 33])), l: P([[0, 76], [4, 80], [8, 84], [12, 80]]), c: CH_C },
+      { k: S([0, 4, 8, 10, 12, 14]), s: S([4, 12]), h: S([2, 6, 10, 14]), p: S(PAN), b: P(EIG.map((i) => [i, 31])), l: P([[0, 74], [8, 79], [12, 81]]), c: CH_C },
     ],
   },
   // Fase 3: samba-enredo — surdo em semínimas pontilhadas, cuíca no hat.
@@ -202,6 +288,11 @@ const TRACKS = {
       { k: S([0, 3, 8, 11]), s: S([4, 12]), h: S(EIG), b: P([[0, 31], [4, 31], [8, 38], [12, 31]]), l: P([]), c: CH_C },
       { k: S([0, 3, 8, 11]), s: S([4, 12]), h: S(EIG), b: P([[0, 45], [4, 45], [8, 52], [12, 45]]), l: P([[0, 72], [8, 76], [12, 79]]), c: CH_C },
       { k: S([0, 3, 8, 11, 14]), s: S([4, 12]), h: S(EIG), b: P([[0, 41], [4, 41], [8, 48], [12, 41]]), l: P([[4, 77], [12, 76]]), c: CH_C },
+      // variação B
+      { k: S([0, 3, 8, 11]), s: S([4, 12]), h: S(EIG), p: S(PAN), b: P([[0, 36], [4, 36], [6, 43], [8, 43], [12, 36]]), l: P([[0, 72], [4, 76], [8, 79], [12, 84]]), c: CH_C },
+      { k: S([0, 3, 8, 11]), s: S([4, 12]), h: S(EIG), p: S(PAN), b: P([[0, 31], [4, 31], [6, 38], [8, 38], [12, 31]]), l: P([[0, 71], [4, 74], [8, 79], [12, 83]]), c: CH_C },
+      { k: S([0, 3, 8, 11]), s: S([4, 12]), h: S(EIG), p: S(PAN), b: P([[0, 45], [4, 45], [6, 52], [8, 52], [12, 45]]), l: P([[0, 79], [4, 84], [8, 88], [12, 84]]), c: CH_C },
+      { k: S([0, 3, 8, 11, 13, 15]), s: S([4, 12]), h: S(EIG), p: S(PAN), b: P([[0, 41], [4, 41], [6, 48], [8, 48], [12, 43]]), l: P([[4, 81], [8, 79], [12, 76]]), c: CH_C },
     ],
   },
   // Boss: bicheiro — quatro forte, baixo cromático, lead menor tenso.
@@ -211,7 +302,12 @@ const TRACKS = {
       { k: S(QU), s: S([4, 12]), h: S(Array.from({ length: 16 }, (_, i) => i)), b: P(EIG.map((i) => [i, 33])), l: P([[0, 69], [3, 69], [6, 72], [8, 71], [11, 69]]), c: CH_M },
       { k: S(QU), s: S([4, 12]), h: S(Array.from({ length: 16 }, (_, i) => i)), b: P(EIG.map((i) => [i, 32])), l: P([[0, 68], [3, 68], [6, 71], [8, 69], [11, 68]]), c: CH_M },
       { k: S(QU), s: S([4, 12]), h: S(Array.from({ length: 16 }, (_, i) => i)), b: P(EIG.map((i) => [i, 33])), l: P([[0, 72], [4, 75], [8, 72], [12, 68]]), c: CH_M },
-      { k: S([0, 4, 8, 12, 14]), s: S([4, 12, 15]), h: S(Array.from({ length: 16 }, (_, i) => i)), b: P(EIG.map((i) => [i, 31])), l: P([[0, 69], [8, 67], [12, 64]]), c: CH_M },
+      { k: S([0, 4, 8, 12, 14]), s: S([4, 12, 15]), h: S(ALL), b: P(EIG.map((i) => [i, 31])), l: P([[0, 69], [8, 67], [12, 64]]), c: CH_M },
+      // variação B
+      { k: S(QU), s: S([4, 12]), h: S(ALL), b: P(EIG.map((i) => [i, 33])), l: P([[0, 72], [3, 72], [6, 75], [8, 74], [11, 72]]), c: CH_M },
+      { k: S(QU), s: S([4, 12]), h: S(ALL), b: P(EIG.map((i) => [i, 32])), l: P([[0, 71], [3, 71], [6, 74], [8, 72], [11, 71]]), c: CH_M },
+      { k: S(QU), s: S([4, 12, 15]), h: S(ALL), b: P(EIG.map((i) => [i, 35])), l: P([[0, 77], [4, 80], [8, 77], [12, 74]]), c: CH_M },
+      { k: S([0, 4, 8, 10, 12, 14]), s: S([4, 12, 15]), h: S(ALL), b: P(EIG.map((i) => [i, 31])), l: P([[0, 72], [6, 71], [10, 69], [12, 67]]), c: CH_M },
     ],
   },
 };
@@ -267,13 +363,19 @@ export const Music = {
     if (bar.k.includes(s)) kick(musicBus, when);
     if (bar.s.includes(s)) snare(musicBus, when);
     if (bar.h.includes(s)) hat(musicBus, when, s % 4 === 2 ? 0.035 : 0.02);
+    if (bar.p && bar.p.includes(s)) noise(musicBus, when, 0.05, 0.02, 'highpass', 5200); // pandeiro
     const bm = bar.b[s];
     if (bm) tone(musicBus, when, { f0: mtof(bm), wave: 'triangle', dur: stepDur * 1.8, peak: 0.07 });
     const lm = bar.l[s];
-    if (lm) tone(musicBus, when, { f0: mtof(lm), wave: 'square', dur: stepDur * 1.5, peak: 0.045 });
-    if (bar.c && s === 0) {
+    if (lm) {
+      tone(musicBus, when, { f0: mtof(lm), wave: 'square', dur: stepDur * 1.5, peak: 0.045 });
+      // delay de 2 taps: eco sutil que dá profundidade ao lead
+      tone(musicBus, when + stepDur * 2, { f0: mtof(lm), wave: 'square', dur: stepDur, peak: 0.016 });
+      tone(musicBus, when + stepDur * 4, { f0: mtof(lm), wave: 'square', dur: stepDur, peak: 0.007 });
+    }
+    if (bar.c && (s === 0 || s === 8)) {
       for (const m of bar.c[Math.floor(step / 16) % bar.c.length]) {
-        tone(musicBus, when, { f0: mtof(m), wave: 'triangle', dur: stepDur * 6, peak: 0.03 });
+        tone(musicBus, when, { f0: mtof(m), wave: 'triangle', dur: stepDur * 3.5, peak: 0.022 });
       }
     }
   },
