@@ -925,6 +925,16 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
       for (let i = 0; i < 4; i++) {
         ctx.fillRect(x + Math.floor(rnd() * 14), y + 1 + Math.floor(rnd() * 2), 1, 1);
       }
+      if (theme === 'morro') {
+        // brilho molhado da garoa: linha fria no topo + escorrido descendo
+        ctx.fillStyle = 'rgba(190,215,255,0.16)';
+        ctx.fillRect(x, y, TILE, 1);
+        ctx.fillStyle = 'rgba(220,240,255,0.10)';
+        ctx.fillRect(x + 2, y + 1, 5, 1);
+        const dr = Math.floor((t * 24 + x * 0.7) % 16);
+        ctx.fillStyle = 'rgba(200,225,255,0.22)';
+        ctx.fillRect(x + 3 + (dr % 10), y + 3 + Math.min(10, dr >> 2), 1, 2);
+      }
     }
     if (edges & 2) {
       ctx.fillStyle = 'rgba(0,0,0,0.26)';
