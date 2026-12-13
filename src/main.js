@@ -712,6 +712,35 @@ function drawTitle() {
   ctx.fillStyle = '#e9f7d8';
   ctx.fillText('COPACABANA · CANTAGALO · SAMBÓDROMO', VIEW_W / 2, 126);
 
+  // diorama rolante: palmeira, morro e carro alegórico em ciclo
+  const DW = VIEW_W + 160;
+  for (let i = 0; i < 4; i++) {
+    const dx = Math.round((((i * 160 - t * 30) % DW) + DW) % DW) - 80;
+    const kind = i % 3;
+    if (kind === 0) {
+      ctx.fillStyle = '#7a4a2a';
+      ctx.fillRect(dx, 204, 2, 10);
+      ctx.fillStyle = '#3a7a4a';
+      ctx.fillRect(dx - 4, 200, 10, 2);
+      ctx.fillRect(dx - 2, 198, 6, 2);
+    } else if (kind === 1) {
+      ctx.fillStyle = '#2a5f3a';
+      ctx.beginPath();
+      ctx.arc(dx + 8, 214, 12, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#c8a060';
+      ctx.fillRect(dx + 4, 206, 4, 4);
+      ctx.fillRect(dx + 10, 208, 4, 4);
+    } else {
+      ctx.fillStyle = '#c86a9a';
+      ctx.fillRect(dx, 206, 16, 6);
+      ctx.fillStyle = '#ffd23f';
+      ctx.fillRect(dx + 2, 204, 2, 2);
+      ctx.fillRect(dx + 8, 203, 2, 2);
+      ctx.fillRect(dx + 12, 204, 2, 2);
+    }
+  }
+
   ctx.font = 'bold 10px "Courier New", monospace';
   ctx.fillStyle = '#8fe070';
   if (Math.floor(t * 2) % 2 === 0) ctx.fillText('ENTER PRA JOGAR', VIEW_W / 2, 176);
