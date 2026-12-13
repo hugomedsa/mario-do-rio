@@ -947,6 +947,8 @@ const TT = {
 // edges: bitmask de faces expostas (1=cima 2=esq 3=dir 4=baixo) — sem vizinho
 // só então o tile desenha borda luminosa/sombra; interior vira massa sólida.
 const GRAFFITI = ['#e84a2a', '#4a9fff', '#8fe070', '#ffd23f'];
+const SWIM_SKIN = ['#c86a3a', '#8a5a30', '#e0a068'];
+const SWIM_CAP = '#ffd23f';
 export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
   const th = TT[theme] || TT.copacabana;
   if (ch === '#') {
@@ -1541,6 +1543,17 @@ export function drawBackground(ctx, camX, theme, t) {
         const gw = 2 + Math.round((Math.sin(t * 3 + i * 1.7) + 1) * 2);
         ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
       }
+    }
+    // banhistas boiando entre o glitter e a arrebentação
+    for (let i = 0; i < 3; i++) {
+      const bx = Math.round(((i * 173 + t * 5) % (VIEW_W + 60)) - 30);
+      const by = 185 + (i % 2) + Math.round(Math.sin(t * 2 + i * 2.1) * 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(bx - 2, by + 3, 5, 1);
+      ctx.fillStyle = SWIM_CAP;
+      ctx.fillRect(bx, by, 2, 1);
+      ctx.fillStyle = SWIM_SKIN[i];
+      ctx.fillRect(bx, by + 1, 2, 2);
     }
     // cacistas de kitesurf cruzando o mar (velocidades e direções opostas)
     const KITE_SPAN = VIEW_W + 140;
