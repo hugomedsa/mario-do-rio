@@ -255,10 +255,13 @@ function stopAmbience() {
     a.gain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
     a.src.stop(now + 0.5);
     a.lfo.stop(now + 0.5);
+    if (a.pLfo) a.pLfo.stop(now + 0.5);
     a.src.onended = () => {
       try {
         a.src.disconnect(); a.flt.disconnect(); a.gain.disconnect();
         a.lfo.disconnect(); a.lfoGain.disconnect();
+        if (a.pan) a.pan.disconnect();
+        if (a.pLfo) { a.pLfo.disconnect(); a.pLfoGain.disconnect(); }
       } catch { /* já desconectado */ }
     };
   } catch { /* já desconectado */ }
@@ -307,9 +310,9 @@ export const Sfx = {
       }
       if (!ensure()) return;
       const cfg = {
-        copacabana: { type: 'lowpass', f: 420, q: 0.7, g: 0.022, lfoF: 0.13, lfoD: 0.008 },
-        morro: { type: 'bandpass', f: 620, q: 0.7, g: 0.018, lfoF: 0.07, lfoD: 0.006 },
-        sambodromo: { type: 'bandpass', f: 900, q: 0.9, g: 0.02, lfoF: 0.5, lfoD: 0.008 },
+        copacabana: { type: 'lowpass', f: 420, q: 0.7, g: 0.022, lfoF: 0.13, lfoD: 0.008, panF: 0.06, panD: 0.6 },
+        morro: { type: 'bandpass', f: 620, q: 0.7, g: 0.018, lfoF: 0.07, lfoD: 0.006, panF: 0.04, panD: 0.45 },
+        sambodromo: { type: 'bandpass', f: 900, q: 0.9, g: 0.02, lfoF: 0.5, lfoD: 0.008, panF: 0.05, panD: 0.55 },
       }[name];
       if (!cfg) return;
       if (revGain && ctx) {
@@ -332,10 +335,18 @@ export const Sfx = {
       const lfoGain = ctx.createGain();
       lfoGain.gain.value = cfg.lfoD;
       lfo.connect(lfoGain).connect(gain.gain);
-      src.connect(flt).connect(gain).connect(master);
+      // deriva estéreo lenta: a ambiência desliza entre os ouvidos
+      const pan = ctx.createStereoPanner();
+      const pLfo = ctx.createOscillator();
+      pLfo.frequency.value = cfg.panF;
+      const pLfoGain = ctx.createGain();
+      pLfoGain.gain.value = cfg.panD;
+      pLfo.connect(pLfoGain).connect(pan.pan);
+      src.connect(flt).connect(gain).connect(pan).connect(master);
       src.start();
       lfo.start();
-      amb = { src, flt, gain, lfo, lfoGain };
+      pLfo.start();
+      amb = { src, flt, gain, lfo, lfoGain, pan, pLfo, pLfoGain };
       armAmbLife(name);
     } catch { /* áudio nunca derruba o jogo */ }
   },
