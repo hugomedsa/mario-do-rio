@@ -33,6 +33,7 @@ const particles = new Particles();
 
 let state = 'title';
 let stateT = 0;
+let introT = 0;
 let t = 0;
 let score = 0;
 let coins = 0;
@@ -149,6 +150,7 @@ function loadLevel(i) {
   muzzles.length = 0;
   hitstop = 0;
   flash = 0;
+  introT = 150;
   embers.length = 0;
   Sfx.setAmbience(level.theme);
   spawnPlayer();
@@ -325,6 +327,7 @@ function updatePlaying() {
     hitstop -= 1;
     return;
   }
+  if (introT > 0) introT--;
   stateT++;
   if (input.press('pause')) {
     state = 'paused';
@@ -762,6 +765,26 @@ function render() {
   }
   ctx.drawImage(getVignette(), 0, 0);
   drawHUD();
+
+  if (introT > 0 && stateT > 60 && state === 'playing') {
+    const fadeIn = Math.min(1, (150 - introT) / 15);
+    const a = Math.max(0, Math.min(fadeIn, introT / 30));
+    ctx.save();
+    ctx.globalAlpha = a;
+    const bw2 = 250, bh2 = 40;
+    const bx2 = Math.round((VIEW_W - bw2) / 2);
+    const by2 = Math.round(96 - (1 - fadeIn) * 12);
+    ctx.fillStyle = 'rgba(8,12,18,0.72)';
+    ctx.fillRect(bx2, by2, bw2, bh2);
+    ctx.fillStyle = { copacabana: '#4a9fff', morro: '#f0a060', sambodromo: '#c86a9a' }[level.theme] || '#ffd23f';
+    ctx.fillRect(bx2, by2, bw2, 2);
+    ctx.fillRect(bx2, by2 + bh2 - 2, bw2, 2);
+    ctx.fillStyle = '#fff6c8';
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(level.name, VIEW_W / 2, by2 + 24);
+    ctx.restore();
+  }
 
   if (state === 'paused') {
     drawOverlay('PAUSADO', 'P / Esc para voltar');
