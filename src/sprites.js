@@ -1470,6 +1470,22 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fill();
     }
   } else if (theme === 'morro') {
+    // garoa leve com respingos no chão (clima do morro)
+    ctx.fillStyle = 'rgba(200,220,255,0.30)';
+    for (let i = 0; i < 40; i++) {
+      const rx = (i * 61 + Math.round(t * 90)) % (VIEW_W + 20);
+      const ry = (i * 37 + Math.round(t * 160)) % VIEW_H;
+      ctx.fillRect(rx - 4, ry, 1, 4);
+    }
+    ctx.fillStyle = 'rgba(200,220,255,0.22)';
+    for (let i = 0; i < 8; i++) {
+      if (Math.sin(t * 5 + i * 2) > 0.6) ctx.fillRect((i * 67) % VIEW_W, 214, 2, 1);
+    }
+    // relâmpago distante suave a cada ~13s
+    if (t % 13 < 0.12) {
+      ctx.fillStyle = 'rgba(220,235,255,0.10)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
     // teleférico do Cantagalo: 2 cabos + cabines em movimento
     ctx.strokeStyle = 'rgba(16,20,30,0.5)';
     ctx.lineWidth = 1;
