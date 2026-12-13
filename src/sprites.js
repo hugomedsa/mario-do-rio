@@ -730,7 +730,136 @@ export function drawEnemy(ctx, e, t) {
   else if (e.type === 'arrastao' || e.type === 'pivete') img = frames[Math.floor(e.frame / 10) % 2];
   else if (e.type === 'pipa') img = frames[Math.floor(e.frame / 15) % 2];
   else if (e.type === 'motoqueiro') img = frames[Math.floor(e.frame / 4) % 2];
-  blit(ctx, img, e.x + e.w / 2, e.y + e.h + 1, e.dir < 0);
+  // squash & stretch + lean (transform barato, sem alocação por frame)
+  let sx = 1, sy = 1, rot = 0;
+  if (e.type === 'bola' && e.onGround) {
+    const ph = Math.abs(Math.sin(e.frame * 0.18));
+    sy = 0.86 + ph * 0.14;
+    sx = 2 - sy;
+  }
+  if (e.type === 'motoqueiro') rot = Math.sin(e.frame * 0.3) * 0.05 + (e.dir > 0 ? -0.04 : 0.04);
+  if (e.type === 'arrastao' || e.type === 'pivete') rot = e.dir * Math.min(0.1, Math.abs(e.vx) * 0.05);
+  const fcx = Math.round(e.x + e.w / 2), fcy = Math.round(e.y + e.h + 1);
+  if (sx !== 1 || sy !== 1 || rot !== 0) {
+    ctx.save();
+    ctx.translate(fcx, fcy);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    ctx.translate(-fcx, -fcy);
+    blit(ctx, img, fcx, fcy, e.dir < 0);
+    ctx.restore();
+  } else {
+    blit(ctx, img, fcx, fcy, e.dir < 0);
+  }
+}
+
+// ---------- camada midground (parallax 0.75, props seeded por célula) ----------
+export function drawDeco(ctx, camX, theme, t) {
+  const par = Math.round(camX * 0.75);
+  const cell = 96;
+  const i0 = Math.floor(par / cell) - 1;
+  const i1 = Math.floor((par + VIEW_W) / cell) + 1;
+  const base = 216;
+  const seed0 = theme === 'copacabana' ? 11 : theme === 'morro' ? 22 : 33;
+  for (let i = i0; i <= i1; i++) {
+    const rnd = seeded((i * 2654435761 + seed0) >>> 0);
+    if (rnd() < 0.3) continue;
+    const x = i * cell - par + Math.floor(rnd() * 48);
+    const kind = Math.floor(rnd() * 3);
+    const v = rnd();
+    if (theme === 'copacabana') {
+      if (kind === 0) {
+        // carrinho de baciana: balcão listrado + guarda-sol
+        ctx.fillStyle = '#8a6a40';
+        ctx.fillRect(x, base - 10, 22, 10);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x + 1, base - 8, 20, 5);
+        ctx.fillStyle = '#e84a2a';
+        for (let s = 0; s < 20; s += 5) ctx.fillRect(x + 1 + s, base - 8, 2, 5);
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(x + 11, base - 30, 1, 20);
+        ctx.fillStyle = v < 0.5 ? '#e84a2a' : '#4a9fff';
+        ctx.fillRect(x + 3, base - 34, 17, 4);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x + 7, base - 34, 3, 4);
+      } else if (kind === 1) {
+        // poste de luz com cabeça acesa
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(x, base - 30, 2, 30);
+        ctx.fillRect(x, base - 30, 8, 2);
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillRect(x + 6, base - 28, 3, 2);
+      } else {
+        // banco de praça
+        ctx.fillStyle = '#8a5a30';
+        ctx.fillRect(x, base - 6, 18, 2);
+        ctx.fillRect(x, base - 12, 18, 2);
+        ctx.fillStyle = '#4a3018';
+        ctx.fillRect(x + 1, base - 4, 2, 4);
+        ctx.fillRect(x + 15, base - 4, 2, 4);
+      }
+    } else if (theme === 'morro') {
+      if (kind === 0) {
+        // vendedor com cesta de frutas
+        ctx.fillStyle = '#c07a4a';
+        ctx.fillRect(x, base - 9, 12, 9);
+        ctx.fillStyle = '#e0b080';
+        ctx.fillRect(x + 2, base - 12, 8, 3);
+        ctx.fillStyle = '#8a6a40';
+        ctx.fillRect(x + 14, base - 7, 8, 7);
+        ctx.fillStyle = '#ffd23f';
+        ctx.fillRect(x + 15, base - 6, 6, 2);
+      } else if (kind === 1) {
+        // tablado de basquete de concreto
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(x + 6, base - 26, 2, 26);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x, base - 30, 10, 7);
+        ctx.fillStyle = '#e84a2a';
+        ctx.fillRect(x + 3, base - 24, 5, 1);
+      } else {
+        // hidrante
+        ctx.fillStyle = '#c03a2a';
+        ctx.fillRect(x + 2, base - 8, 4, 8);
+        ctx.fillRect(x, base - 6, 8, 2);
+        ctx.fillStyle = '#8a2a1a';
+        ctx.fillRect(x + 2, base - 9, 4, 1);
+      }
+    } else {
+      if (kind === 0) {
+        // stack de caixa de som; cones pulsam com a batida
+        const pulse = 1 + Math.sin(t * 5 + i) * 0.18;
+        ctx.fillStyle = '#1a1a22';
+        ctx.fillRect(x, base - 22, 14, 22);
+        ctx.fillStyle = '#3a3a4a';
+        ctx.fillRect(x + 2, base - 20, 10, 8);
+        ctx.fillRect(x + 2, base - 10, 10, 8);
+        ctx.fillStyle = '#8fe070';
+        const r = Math.max(1, Math.round(2 * pulse));
+        ctx.beginPath();
+        ctx.arc(x + 7, base - 16, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x + 7, base - 6, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 1) {
+        // surdo no ombro
+        ctx.fillStyle = '#8a2a1a';
+        ctx.fillRect(x, base - 10, 12, 10);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x, base - 11, 12, 2);
+        ctx.fillStyle = '#ffd23f';
+        ctx.fillRect(x + 12 + Math.round(Math.sin(t * 4 + i) * 2), base - 8, 4, 1);
+      } else {
+        // bandeirinha na ponta de lança
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(x, base - 24, 1, 24);
+        const wv = Math.round(Math.sin(t * 3 + i) * 1.5);
+        ctx.fillStyle = v < 0.5 ? '#8fe070' : '#ffd23f';
+        ctx.fillRect(x + 1, base - 24 + wv, 8, 5);
+      }
+    }
+  }
 }
 
 // ---------- tiles ----------

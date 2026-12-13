@@ -84,6 +84,10 @@ function step(e, dt, world) {
         e.bused = true; // buzinão só na primeira vez que vê o jogador
         world?.sfx?.('busa');
       }
+      if (near && !e.screeched) {
+        e.screeched = true; // patinada ao entrar em perseguição
+        world?.sfx?.('screech');
+      }
       break;
     }
     case 'bicheiro': {

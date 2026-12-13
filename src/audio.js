@@ -128,6 +128,8 @@ const SOUNDS = {
              { f0: 70,  f1: 28, wave: 'sine',      dur: 0.6,  peak: 0.06, t: 0.06 }],
   busa:     [{ f0: 392, wave: 'square', dur: 0.18, peak: 0.08, t: 0 },
              { f0: 494, wave: 'square', dur: 0.22, peak: 0.08, t: 0.18 }],
+  screech:  [{ n: { dur: 0.12, peak: 0.05, type: 'bandpass', f0: 1200 } },
+             { n: { dur: 0.14, peak: 0.04, type: 'bandpass', f0: 700, t: 0.1 } }],
   clear:    [{ f0: 659, wave: 'square', dur: 0.08, peak: 0.06, t: 0 },
              { f0: 784, wave: 'square', dur: 0.08, peak: 0.06, t: 0.08 },
              { f0: 988, wave: 'square', dur: 0.08, peak: 0.06, t: 0.16 },

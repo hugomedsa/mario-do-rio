@@ -8,7 +8,7 @@ import {
   createPlayer, updatePlayer, growPlayer, shrinkPlayer, killPlayer, knockback,
 } from './player.js';
 import { createEnemy } from './enemies.js';
-import { drawBackground, drawTile, drawPlayer, drawItem, drawEnemy, drawBullet, drawExplosion, drawMuzzle } from './sprites.js';
+import { drawBackground, drawDeco, drawTile, drawPlayer, drawItem, drawEnemy, drawBullet, drawExplosion, drawMuzzle } from './sprites.js';
 import { Sfx, Music } from './audio.js';
 import { LEVELS } from './levels.js';
 
@@ -679,6 +679,7 @@ function render() {
   ctx.translate(shx, shy);
 
   drawBackground(ctx, camX, level.theme, t);
+  drawDeco(ctx, camX, level.theme, t);
   drawTiles();
 
   ctx.save();
