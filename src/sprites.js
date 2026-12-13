@@ -1486,6 +1486,16 @@ export function drawBackground(ctx, camX, theme, t) {
       const y2 = 196 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
       ctx.fillRect(x, y2, 2, 1);
     }
+    // glitter do sol na água: coluna de reflexos pulsantes
+    const sunX = ((380 - off) % W2 + W2) % W2;
+    if (sunX < VIEW_W) {
+      ctx.fillStyle = 'rgba(255,246,200,0.30)';
+      for (let i = 0; i < 9; i++) {
+        const gy = 152 + i * 4;
+        const gw = 2 + Math.round((Math.sin(t * 3 + i * 1.7) + 1) * 2);
+        ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
+      }
+    }
     // gaivotas com flap senoidal
     for (let i = 0; i < 2; i++) {
       const gx = Math.round(((t * (26 + i * 9) + i * 400) % (VIEW_W + 80)) - 40);
