@@ -1705,6 +1705,20 @@ export function drawBackground(ctx, camX, theme, t) {
       if (fwT < 0.2) { ctx.fillStyle = '#fff6c8'; ctx.fillRect(fxw - 2, fyw - 2, 4, 4); }
       ctx.globalAlpha = 1;
     }
+    // laser do espelhinho: 3 feixes finos girando pelo céu da festa
+    for (let i = 0; i < 3; i++) {
+      const ang = t * 0.9 + i * 2.094;
+      const lx = Math.round(mbx + Math.cos(ang) * 84);
+      const ly = Math.round(mby + Math.sin(ang) * 42);
+      ctx.strokeStyle = FW_COLORS[i % 4];
+      ctx.globalAlpha = 0.10 + 0.05 * Math.sin(t * 3 + i);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mbx, mby);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     // holofotes balançando
     for (let i = 0; i < 3; i++) {
       const bx = 80 + i * 160 + Math.sin(t * 0.7 + i * 2) * 30;
