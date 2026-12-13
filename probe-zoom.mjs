@@ -10,6 +10,7 @@ const PORT = Number(process.argv[2] || 8241);
 const Y0 = Number(process.argv[3] || 150); // topo da faixa em coordenadas de mundo
 const Y1 = Number(process.argv[4] || 216); // base da faixa
 const FASE = process.argv[5] || '1';
+const SHOTS = Number(process.argv[6] || 1);
 
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
@@ -41,10 +42,13 @@ await page.waitForTimeout(2600); // banner de intro fora do ar
 const box = await page.locator('canvas').boundingBox();
 const sc = box.width / 480;
 fs.mkdirSync(path.join(ROOT, 'shots'), { recursive: true });
-await page.screenshot({
-  path: path.join(ROOT, 'shots', 'zoom.png'),
-  clip: { x: box.x, y: box.y + Y0 * sc, width: box.width, height: (Y1 - Y0) * sc },
-});
+for (let k = 0; k < SHOTS; k++) {
+  await page.screenshot({
+    path: path.join(ROOT, 'shots', SHOTS > 1 ? `zoom${k + 1}.png` : 'zoom.png'),
+    clip: { x: box.x, y: box.y + Y0 * sc, width: box.width, height: (Y1 - Y0) * sc },
+  });
+  if (k + 1 < SHOTS) await page.waitForTimeout(1100);
+}
 console.log('ERRORS', errors.length ? errors.join(' | ') : 'none');
 await browser.close();
 server.close();

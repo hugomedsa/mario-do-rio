@@ -1463,6 +1463,7 @@ function getBG(theme) {
 }
 
 const bgCache = new Map();
+const FW_COLORS = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070'];
 
 export function drawBackground(ctx, camX, theme, t) {
   const bg = getBG(theme);
@@ -1666,6 +1667,24 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillStyle = i % 3 === 0 ? '#fff6c8' : '#f4f4ff';
         ctx.fillRect(gx, gy, 2, 2);
       }
+    }
+    // fireworks sobre a arquibancada: um estouro por ciclo de 3.4s
+    const fwT = t % 3.4;
+    if (fwT < 1.1) {
+      const seed = Math.floor(t / 3.4);
+      const fxw = 60 + ((seed * 137) % 360);
+      const fyw = 46 + ((seed * 71) % 38);
+      const r = fwT * 26;
+      const fade = 1 - fwT / 1.1;
+      const col = FW_COLORS[seed % 4];
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = col;
+      for (let i = 0; i < 10; i++) {
+        const ang = i * 0.628 + seed;
+        ctx.fillRect(Math.round(fxw + Math.cos(ang) * r), Math.round(fyw + Math.sin(ang) * r * 0.8), 2, 2);
+      }
+      if (fwT < 0.2) { ctx.fillStyle = '#fff6c8'; ctx.fillRect(fxw - 2, fyw - 2, 4, 4); }
+      ctx.globalAlpha = 1;
     }
     // holofotes balançando
     for (let i = 0; i < 3; i++) {
