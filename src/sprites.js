@@ -1439,6 +1439,28 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fill();
     }
   } else if (theme === 'morro') {
+    // teleférico do Cantagalo: 2 cabos + cabines em movimento
+    ctx.strokeStyle = 'rgba(16,20,30,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 96.5);
+    ctx.lineTo(VIEW_W, 78.5);
+    ctx.moveTo(0, 103.5);
+    ctx.lineTo(VIEW_W, 85.5);
+    ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const u1 = ((t * 12 + k * 170) % (VIEW_W + 40)) - 20;
+      const u2 = VIEW_W - (((t * 12 + k * 170) % (VIEW_W + 40)) - 20);
+      const c1y = 96 - (18 * u1) / VIEW_W;
+      const c2y = 103 - (18 * u2) / VIEW_W;
+      ctx.fillStyle = '#10141f';
+      ctx.fillRect(Math.round(u1), Math.round(c1y), 1, 3);
+      ctx.fillRect(Math.round(u2), Math.round(c2y), 1, 3);
+      ctx.fillStyle = k % 2 ? '#e84a2a' : '#ffd23f';
+      ctx.fillRect(Math.round(u1) - 2, Math.round(c1y) + 3, 6, 5);
+      ctx.fillStyle = k % 2 ? '#ffd23f' : '#e84a2a';
+      ctx.fillRect(Math.round(u2) - 2, Math.round(c2y) + 3, 6, 5);
+    }
     // helicóptero cruzando o céu (referência Metal Slug) com rotor e luz
     const hx = ((t * 46) % (VIEW_W + 240)) - 120;
     const hy = 52 + Math.round(Math.sin(t * 1.3) * 5);
@@ -1539,6 +1561,16 @@ export function drawBackground(ctx, camX, theme, t) {
       const gy = 156 + (i % 3) * 14;
       ctx.fillStyle = ['#8fe070', '#ff6a9a', '#4a9fff'][i % 3];
       ctx.fillRect(gx + Math.round(Math.sin(t * 3 + i * 2) * 5), gy, 2, 2);
+    }
+    // público pulando em ondas (3 fileiras sobre a arquibancada)
+    const rows = [154, 170, 186];
+    for (let r = 0; r < 3; r++) {
+      for (let px = 0; px < VIEW_W; px += 9) {
+        const ph = Math.sin(t * 4 + px * 0.13 + r * 2.1);
+        if (ph < 0.55) continue;
+        ctx.fillStyle = ['#e84a2a', '#ffd23f', '#4a9fff', '#8fe070'][(px / 9 + r) % 4 | 0];
+        ctx.fillRect(px, rows[r] - (ph > 0.85 ? 2 : 0), 2, 2);
+      }
     }
   }
 }

@@ -189,6 +189,10 @@ function armAmbLife(name) {
           tone(master, w + 0.19, { f0: 1150, f1: 850, wave: 'sine', dur: 0.11, peak: 0.016 });
         } else if (name === 'sambodromo') {
           swell(master, w, 1.3, 0.028, 750);
+          // pulso de surdo: 4 batidas graves espaçadas (bateria de samba)
+          for (let k = 0; k < 4; k++) {
+            tone(master, w + 0.4 + k * 0.35, { f0: 75, f1: 45, wave: 'sine', dur: 0.16, peak: 0.026 });
+          }
         } else {
           tone(master, w, { f0: 660, wave: 'square', dur: 0.06, peak: 0.013 });
           tone(master, w + 0.09, { f0: 880, wave: 'square', dur: 0.06, peak: 0.013 });
