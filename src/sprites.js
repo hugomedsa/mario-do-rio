@@ -1747,6 +1747,14 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillStyle = '#ff3a2a';
       ctx.fillRect(Math.round(hx) + 26, hy - 2, 2, 2);
     }
+    // holofote do helicóptero varrendo o chão em cone translúcido
+    const sweep = Math.sin(t * 0.8) * 6;
+    for (let s = 0; s < 7; s++) {
+      ctx.globalAlpha = 0.10 - s * 0.012;
+      ctx.fillStyle = '#cfe8ff';
+      ctx.fillRect(Math.round(hx + 10 - (2 + s * 1.5) + sweep * s * 0.35), hy + 8 + s * 6, 4 + s * 3, 5);
+    }
+    ctx.globalAlpha = 1;
     if (bg.lit.length) {
     // TV piscando em 2 janelas
     const k = Math.floor(t * 6) % 2;
