@@ -1544,6 +1544,18 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
       }
     }
+    // caranguejo de lado na areia (passeio lateral + garra de gate)
+    const cbx = Math.round(120 + Math.sin(t * 0.5) * 46);
+    const cby = 208;
+    ctx.fillStyle = '#d84a3a';
+    ctx.fillRect(cbx, cby, 4, 2);
+    ctx.fillRect(cbx - 1, cby + 1, 1, 1);
+    ctx.fillRect(cbx + 4, cby + 1, 1, 1);
+    const claw = Math.sin(t * 3) > 0.6 ? -1 : 0;
+    ctx.fillRect(cbx + 3, cby + claw, 2, 1);
+    ctx.fillStyle = '#2a2a34';
+    ctx.fillRect(cbx + 1, cby, 1, 1);
+    ctx.fillRect(cbx + 3, cby, 1, 1);
     // golfinho saltando em arco a cada 7s (direção alterna)
     const dT = t % 7;
     if (dT < 1.4) {
