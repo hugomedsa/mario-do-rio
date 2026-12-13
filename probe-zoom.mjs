@@ -9,6 +9,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.argv[2] || 8241);
 const Y0 = Number(process.argv[3] || 150); // topo da faixa em coordenadas de mundo
 const Y1 = Number(process.argv[4] || 216); // base da faixa
+const FASE = process.argv[5] || '1';
 
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
@@ -34,7 +35,7 @@ await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForTimeout(600);
 await page.keyboard.press('Enter');
 await page.waitForTimeout(300);
-await page.keyboard.press('1');
+await page.keyboard.press(FASE);
 await page.waitForTimeout(2600); // banner de intro fora do ar
 
 const box = await page.locator('canvas').boundingBox();

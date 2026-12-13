@@ -1642,6 +1642,31 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     }
   } else if (theme === 'sambodromo') {
+    // espelhinho suspenso no centro: cabos + esfera com facetas girando
+    const mbx = 240;
+    const mby = 84;
+    ctx.fillStyle = '#1a1030';
+    ctx.fillRect(mbx - 24, 0, 1, mby - 6);
+    ctx.fillRect(mbx + 24, 0, 1, mby - 6);
+    ctx.fillRect(mbx - 24, mby - 6, 24, 1);
+    ctx.fillRect(mbx, mby - 6, 24, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath();
+    ctx.arc(mbx, mby, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#b8b8cc';
+    ctx.beginPath();
+    ctx.arc(mbx, mby, 9, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 10; i++) {
+      const ang = t * 1.6 + i * 0.628;
+      const gx = Math.round(mbx + Math.cos(ang) * 5);
+      const gy = Math.round(mby + Math.sin(ang) * 5);
+      if (Math.sin(ang * 2 + t) > -0.2) {
+        ctx.fillStyle = i % 3 === 0 ? '#fff6c8' : '#f4f4ff';
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+    }
     // holofotes balançando
     for (let i = 0; i < 3; i++) {
       const bx = 80 + i * 160 + Math.sin(t * 0.7 + i * 2) * 30;
