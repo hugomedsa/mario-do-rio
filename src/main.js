@@ -34,6 +34,8 @@ const particles = new Particles();
 let state = 'title';
 let stateT = 0;
 let introT = 0;
+let bossCardT = 0;
+let bossSeen = false;
 let t = 0;
 let score = 0;
 let coins = 0;
@@ -151,6 +153,8 @@ function loadLevel(i) {
   hitstop = 0;
   flash = 0;
   introT = 150;
+  bossCardT = 0;
+  bossSeen = false;
   embers.length = 0;
   Sfx.setAmbience(level.theme);
   spawnPlayer();
@@ -328,6 +332,13 @@ function updatePlaying() {
     return;
   }
   if (introT > 0) introT--;
+  if (bossCardT > 0) bossCardT--;
+  if (!bossSeen && introT <= 0 && enemies.some((e) => e.type === 'bicheiro' && e.alive
+      && e.x + e.w > camX - 24 && e.x < camX + VIEW_W - 40)) {
+    bossSeen = true;
+    bossCardT = 130;
+    Sfx.play('boss');
+  }
   stateT++;
   if (input.press('pause')) {
     state = 'paused';
@@ -807,6 +818,27 @@ function render() {
     ctx.restore();
   }
 
+  if (bossCardT > 0 && state === 'playing') {
+    const a = Math.max(0, Math.min(Math.min(1, (130 - bossCardT) / 12), bossCardT / 26));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(10,6,12,0.55)';
+    ctx.fillRect(0, 114, VIEW_W, 36);
+    ctx.fillStyle = 'rgba(232,74,42,0.55)';
+    ctx.fillRect(0, 114, VIEW_W, 2);
+    ctx.fillRect(0, 148, VIEW_W, 2);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 16px "Courier New", monospace';
+    ctx.fillStyle = '#12060a';
+    ctx.fillText('BICHEIRO', VIEW_W / 2 + 2, 133);
+    ctx.fillStyle = '#e84a2a';
+    ctx.fillText('BICHEIRO', VIEW_W / 2, 131);
+    ctx.font = 'bold 8px "Courier New", monospace';
+    ctx.fillStyle = '#fff6c8';
+    ctx.fillText('O CHEFE DO SAMBÓDROMO', VIEW_W / 2, 145);
+    ctx.restore();
+  }
+
   if (state === 'paused') {
     drawOverlay('PAUSADO', 'P / Esc para voltar');
   } else if (state === 'clear') {
@@ -876,6 +908,8 @@ window.__mdr = {
       player: player ? { x: Math.round(player.x), y: Math.round(player.y), dead: player.dead } : null,
       enemies: enemies.map((e) => ({ t: e.type, x: Math.round(e.x), y: Math.round(e.y), a: e.alive })),
       bullets: bullets.length,
+      bossCard: bossCardT,
+      bossSeen,
       explosions: explosions.length,
       hitstop,
     };
