@@ -1640,12 +1640,14 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // público pulando em ondas (3 fileiras sobre a arquibancada)
     const rows = [154, 170, 186];
+    const waveX = (t * 70) % (VIEW_W + 160) - 80;
     for (let r = 0; r < 3; r++) {
       for (let px = 0; px < VIEW_W; px += 9) {
+        const inWave = Math.abs(px - waveX) < 34;
         const ph = Math.sin(t * 4 + px * 0.13 + r * 2.1);
-        if (ph < 0.55) continue;
+        if (!inWave && ph < 0.55) continue;
         ctx.fillStyle = ['#e84a2a', '#ffd23f', '#4a9fff', '#8fe070'][(px / 9 + r) % 4 | 0];
-        ctx.fillRect(px, rows[r] - (ph > 0.85 ? 2 : 0), 2, 2);
+        ctx.fillRect(px, rows[r] - (inWave || ph > 0.85 ? 2 : 0), 2, 2);
       }
     }
     // flashes de câmera da plateia (12 pontos seeded piscando)
