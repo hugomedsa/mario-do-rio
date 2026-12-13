@@ -1720,6 +1720,15 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     }
   } else if (theme === 'sambodromo') {
+    // estrelas cintilantes no céu noturno do sambódromo
+    ctx.fillStyle = '#f4f4f4';
+    for (let i = 0; i < 24; i++) {
+      const a = Math.sin(t * 2 + i * 1.7);
+      if (a < 0.2) continue;
+      ctx.globalAlpha = 0.25 + a * 0.3;
+      ctx.fillRect((i * 97 + 31) % VIEW_W, 8 + ((i * 53) % 96), 1, 1);
+    }
+    ctx.globalAlpha = 1;
     // espelhinho suspenso no centro: cabos + esfera com facetas girando
     const mbx = 240;
     const mby = 84;
