@@ -1658,6 +1658,13 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillStyle = ['#8fe070', '#ff6a9a', '#4a9fff'][i % 3];
       ctx.fillRect(gx + Math.round(Math.sin(t * 3 + i * 2) * 5), gy, 2, 2);
     }
+    // confete caindo sobre a pista (40 pontos seeded, zero alloc)
+    for (let i = 0; i < 40; i++) {
+      const cx = (i * 97 + 13) % VIEW_W;
+      const cy = 118 + ((i * 53 + t * 40) % 92);
+      ctx.fillStyle = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070', '#fff6c8'][i % 5];
+      ctx.fillRect(cx + Math.round(Math.sin(t * 2 + i) * 3), cy, 2, 1);
+    }
     // público pulando em ondas (3 fileiras sobre a arquibancada)
     const rows = [154, 170, 186];
     const waveX = (t * 70) % (VIEW_W + 160) - 80;
