@@ -965,6 +965,11 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         ctx.fillRect(x, y, TILE, 1);
         ctx.fillStyle = 'rgba(220,240,255,0.10)';
         ctx.fillRect(x + 2, y + 1, 5, 1);
+        // relâmpago: o chão molhado espelha o flash como uma linha fria
+        if (t % 13 < 0.12) {
+          ctx.fillStyle = 'rgba(230,242,255,0.45)';
+          ctx.fillRect(x, y, TILE, 1);
+        }
         const dr = Math.floor((t * 24 + x * 0.7) % 16);
         ctx.fillStyle = 'rgba(200,225,255,0.22)';
         ctx.fillRect(x + 3 + (dr % 10), y + 3 + Math.min(10, dr >> 2), 1, 2);
