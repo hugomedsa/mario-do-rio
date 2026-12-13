@@ -465,7 +465,22 @@ export function drawPlayer(ctx, p, t) {
 
 export function drawItem(ctx, it, t) {
   const img = SPR_ITEM[it.kind] || SPR_ITEM.caipirinha;
-  ctx.drawImage(img, Math.round(it.x - 1), Math.round(it.y - 1) + (it.kind === 'caipirinha' ? Math.round(Math.sin(t * 4)) : 0));
+  const ix = Math.round(it.x - 1);
+  const iy = Math.round(it.y - 1) + (it.kind === 'caipirinha' ? Math.round(Math.sin(t * 4)) : 0);
+  ctx.drawImage(img, ix, iy);
+  if (it.kind === 'caipirinha') {
+    // glint ocasional no canto do copo
+    if (Math.sin(t * 3 + it.x * 0.7) > 0.85) {
+      ctx.fillStyle = '#fff6c8';
+      ctx.fillRect(ix + 4, iy + 1, 1, 1);
+    }
+  } else {
+    // anel pulsante no power-up
+    const a = 0.18 + Math.abs(Math.sin(t * 4)) * 0.14;
+    ctx.strokeStyle = `rgba(255,246,200,${a.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ix - 2.5, iy - 2.5, img.width + 4, img.height + 4);
+  }
 }
 
 export function drawBullet(ctx, b) {
@@ -696,6 +711,14 @@ function drawBoss(ctx, e, t) {
   // corrente de ouro
   R(-6, -33 + bob, 12, 2, '#ffd23f');
   ctx.restore();
+  // fumaça do charuto: 3 puffes subindo com alpha decrescente
+  for (let k = 0; k < 3; k++) {
+    const ph = ((t * 8 + k * 6) % 16) / 16;
+    ctx.globalAlpha = (1 - ph) * 0.35;
+    ctx.fillStyle = '#c8c8d0';
+    ctx.fillRect(cx + (e.dir < 0 ? -8 : 7) + Math.round(Math.sin(t * 2 + k) * 2), feet - 36 - Math.round(ph * 14), 2, 2);
+  }
+  ctx.globalAlpha = 1;
   // barra de HP
   const bw = 36;
   const bx = Math.round(cx - bw / 2);

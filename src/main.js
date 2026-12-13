@@ -591,6 +591,9 @@ function drawHUD() {
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.fillRect(0, 0, VIEW_W, 16);
+  // faixa de acento na cor do tema (amarra o HUD à fase)
+  ctx.fillStyle = { copacabana: '#4a9fff', morro: '#f0a060', sambodromo: '#c86a9a' }[level.theme] || '#ffd23f';
+  ctx.fillRect(0, 16, VIEW_W, 2);
   ctx.font = 'bold 9px "Courier New", monospace';
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
