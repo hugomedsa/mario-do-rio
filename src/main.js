@@ -699,6 +699,29 @@ function render() {
 
   ctx.save();
   ctx.translate(-camX, 0);
+  // sombras de contato (grounding estilo MS) sob entidades
+  const shadowAt = (x, feetY, w) => {
+    let ty = Math.floor(feetY / TILE) + 1;
+    let gy = -1;
+    const tx0 = Math.floor(x / TILE);
+    const tx1 = Math.floor((x + w - 1) / TILE);
+    for (let i = 0; i < 6 && gy < 0; i++, ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        if (grid.solid(tx, ty)) { gy = ty * TILE; break; }
+      }
+    }
+    if (gy < 0) return;
+    const dy = gy - feetY;
+    if (dy > 72) return;
+    const k = 1 - dy / 72;
+    ctx.fillStyle = `rgba(10,14,20,${(0.3 * k).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(Math.round(x + w / 2), gy + 2, Math.max(2, Math.round(w * 0.45 * (0.5 + 0.5 * k))), 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (const it of items) shadowAt(it.x, it.y + it.h, it.w);
+  for (const e of enemies) if (e.state !== 'dead') shadowAt(e.x, e.y + e.h, e.w);
+  if (!player.dead) shadowAt(player.x, player.y + player.h, player.w);
   for (const it of items) drawItem(ctx, it, t);
   for (const b of bullets) drawBullet(ctx, b);
   for (const e of enemies) drawEnemy(ctx, e, t);
