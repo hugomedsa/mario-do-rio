@@ -1025,6 +1025,15 @@ function getBG(theme) {
     f.fillRect(0, 148, W2, 48);
     f.fillStyle = '#2a86d4';
     f.fillRect(0, 148, W2, 5);
+    // reflexos fatiados dos prédios no mar (ondulação de 1px)
+    for (const [rbx, rbw, rby] of roofs) {
+      const rh = Math.min(26, 148 - rby);
+      for (let s = 0; s < rh; s += 3) {
+        const off = Math.round(Math.sin(s * 0.6 + rbx) * 1.5);
+        f.fillStyle = s % 6 === 0 ? 'rgba(240,236,226,0.10)' : 'rgba(240,236,226,0.05)';
+        f.fillRect(rbx + off, 149 + s, rbw, 2);
+      }
+    }
     // espuma da praia (encontro mar/areia)
     f.fillStyle = '#eaf6ff';
     for (let x = 0; x < W2; x += 6) f.fillRect(x, 193, 4, 2);

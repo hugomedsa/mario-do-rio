@@ -27,6 +27,18 @@ function ensure() {
     sfxBus = ctx.createGain();
     sfxBus.gain.value = 0.9;
     sfxBus.connect(master);
+    // profundidade dos SFX: send de delay com feedback (criado 1x no ensure)
+    const send = ctx.createGain();
+    send.gain.value = 0.16;
+    const dly = ctx.createDelay(0.5);
+    dly.delayTime.value = 0.11;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.22;
+    sfxBus.connect(dly);
+    dly.connect(fb);
+    fb.connect(dly);
+    dly.connect(send);
+    send.connect(master);
     musicBus = ctx.createGain();
     musicBus.gain.value = 0.8;
     musicBus.connect(master);
