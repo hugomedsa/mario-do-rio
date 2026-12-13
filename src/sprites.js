@@ -1592,6 +1592,25 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillStyle = 'rgba(220,235,255,0.10)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
+    // fumaça de chaminé subindo da vertente (2 chaminés em espaço do cache)
+    for (let c = 0; c < 2; c++) {
+      const cx = c === 0 ? 300 : 170;
+      const dxc = cx - 240;
+      const cy = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dxc * dxc))) - 18;
+      let sx = cx - off;
+      if (sx > VIEW_W) sx -= W2;
+      if (sx < -8 || sx > VIEW_W) continue;
+      ctx.fillStyle = '#141b30';
+      ctx.fillRect(sx, cy, 2, 6);
+      for (let p = 0; p < 3; p++) {
+        const ph = (t * 0.35 + p / 3 + c * 0.17) % 1;
+        ctx.globalAlpha = (1 - ph) * 0.35;
+        ctx.fillStyle = '#c8d0e0';
+        const pw = 3 + Math.round(ph * 3);
+        ctx.fillRect(sx + 1 - (pw >> 1) + Math.round(Math.sin(t + p * 2 + c) * 2), cy - 2 - ph * 24, pw, pw);
+      }
+      ctx.globalAlpha = 1;
+    }
     // teleférico do Cantagalo: 2 cabos + cabines em movimento
     ctx.strokeStyle = 'rgba(16,20,30,0.5)';
     ctx.lineWidth = 1;
