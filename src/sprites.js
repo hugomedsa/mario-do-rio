@@ -1774,6 +1774,22 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect((i * 97 + 31) % VIEW_W, 8 + ((i * 53) % 96), 1, 1);
     }
     ctx.globalAlpha = 1;
+    // cordão de bandeirinhas sobre a avenida (catenária senoidal + cores em ciclo)
+    for (let i = 0; i < 24; i++) {
+      const fx = 8 + i * 20;
+      const fy = 112 + Math.round(Math.sin(i * 0.55) * 5);
+      ctx.fillStyle = FW_COLORS[i % FW_COLORS.length];
+      ctx.fillRect(fx, fy, 3, 4);
+    }
+    ctx.strokeStyle = 'rgba(240,240,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const fx = 8 + i * 20;
+      const fy = 112 + Math.round(Math.sin(i * 0.55) * 5);
+      if (i === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
+    }
+    ctx.stroke();
     // espelhinho suspenso no centro: cabos + esfera com facetas girando
     const mbx = 240;
     const mby = 84;
