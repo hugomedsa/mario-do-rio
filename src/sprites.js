@@ -437,11 +437,12 @@ const MUZZLE = bake([
 // ---------- API de desenho ----------
 
 // desenha frame centralizado em (cx, feetY), flip se dir=-1
-function blit(ctx, img, cx, feetY, flip) {
+function blit(ctx, img, cx, feetY, flip, sx = 1, sy = 1) {
   const w = img.width;
   const h = img.height;
   ctx.save();
   ctx.translate(Math.round(cx), Math.round(feetY));
+  if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
   if (flip) ctx.scale(-1, 1);
   ctx.drawImage(img, -Math.floor(w / 2), -h + 1);
   ctx.restore();
@@ -460,7 +461,11 @@ export function drawPlayer(ctx, p, t) {
   } else {
     pose = Math.floor(t * 2) % 2 === 0 ? set.idle : set.w2;
   }
-  blit(ctx, pose, p.x + p.w / 2, p.y + p.h, p.dir < 0);
+  let sx = 1, sy = 1;
+  if (!p.dead && !p.onGround) {
+    if (p.vy < -1) { sx = 0.92; sy = 1.08; } else if (p.vy > 3) { sx = 1.06; sy = 0.94; }
+  }
+  blit(ctx, pose, p.x + p.w / 2, p.y + p.h, p.dir < 0, sx, sy);
 }
 
 export function drawItem(ctx, it, t) {
