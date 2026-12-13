@@ -1624,5 +1624,16 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(px, rows[r] - (ph > 0.85 ? 2 : 0), 2, 2);
       }
     }
+    // flashes de câmera da plateia (12 pontos seeded piscando)
+    for (let i = 0; i < 12; i++) {
+      if (Math.sin(t * 6 + i * 2.7) < 0.94) continue;
+      const fx = (i * 83 + 41) % VIEW_W;
+      const fy = rows[i % 3] - 3;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(fx, fy, 2, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.30)';
+      ctx.fillRect(fx - 1, fy, 4, 2);
+      ctx.fillRect(fx, fy - 1, 2, 4);
+    }
   }
 }
