@@ -132,9 +132,13 @@ const snare = (bus, when) => noise(bus, when, 0.09, 0.05, 'bandpass', 1800);
 const hat = (bus, when, peak = 0.02) => noise(bus, when, 0.04, peak, 'highpass', 6500);
 
 // SFX: blips curtos sintetizados, sem arquivos, sem rede.
-const COIN_STEP = [0, 2, 4, 7, 9];
-let coinChain = 0;
-let coinLast = -9;
+// Cadeias pentatônicas: eventos repetidos em <1.1s sobem a escala.
+const CHAINS = {
+  coin:  [0, 2, 4, 7, 9],
+  stomp: [0, 3, 5, 7, 10],
+};
+const chainIdx = {};
+const chainLast = {};
 const SOUNDS = {
   jump:     [{ f0: 300, f1: 720, wave: 'square',   dur: 0.12, peak: 0.07, t: 0 }],
   coin:     [{ f0: 988, wave: 'square', dur: 0.07, peak: 0.07, t: 0 },
@@ -270,13 +274,14 @@ export const Sfx = {
       if (_muted || !ctx || ctx.state === 'closed') return;
       let segs = SOUNDS[name];
       if (!segs) return;
-      if (name === 'coin') {
-        // cadeia de caipirinhas sobe a escala (pentatônica), zera após 1.1s
+      const step = CHAINS[name];
+      if (step) {
+        // cadeia de repetições sobe a escala, zera após 1.1s
         const now = ctx.currentTime;
-        coinChain = now - coinLast < 1.1 ? Math.min(coinChain + 1, 4) : 0;
-        coinLast = now;
-        const r = Math.pow(2, COIN_STEP[coinChain] / 12);
-        segs = segs.map((s) => ({ ...s, f0: s.f0 * r }));
+        chainIdx[name] = now - (chainLast[name] ?? -9) < 1.1 ? Math.min((chainIdx[name] ?? 0) + 1, 4) : 0;
+        chainLast[name] = now;
+        const r = Math.pow(2, step[chainIdx[name]] / 12);
+        segs = segs.map((s) => (s.f1 ? { ...s, f0: s.f0 * r, f1: s.f1 * r } : { ...s, f0: s.f0 * r }));
       }
       let when = ctx.currentTime + 0.01;
       for (const seg of segs) {
