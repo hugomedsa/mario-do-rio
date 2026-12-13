@@ -1648,6 +1648,17 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fill();
     }
   } else if (theme === 'morro') {
+    // aves em círculo lento sobre o morro (orbita + flap senoidal)
+    ctx.fillStyle = '#2a2a34';
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.45 + i * 2.1;
+      const bx = Math.round(240 + Math.cos(a) * (70 + i * 22));
+      const by = Math.round(52 + Math.sin(a) * (10 + i * 4) + i * 6);
+      const flap = Math.sin(t * 7 + i * 2) > 0 ? -1 : 0;
+      ctx.fillRect(bx, by, 2, 1);
+      ctx.fillRect(bx - 2, by + flap, 2, 1);
+      ctx.fillRect(bx + 2, by + flap, 2, 1);
+    }
     // garoa leve com respingos no chão (clima do morro)
     ctx.fillStyle = 'rgba(200,220,255,0.30)';
     for (let i = 0; i < 40; i++) {
