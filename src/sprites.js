@@ -954,11 +954,13 @@ function getBG(theme) {
     f.arc(430, 156, 62, Math.PI, 0);
     f.fill();
     // prédios brancos de Copacabana atrás da praia (janelas em grade)
+    const roofs = [];
     let bx = 8;
     while (bx < W2 - 60) {
       const bw = 34 + Math.floor(rnd() * 26);
       const bh = 46 + Math.floor(rnd() * 34);
       const by = 150 - bh;
+      roofs.push([bx, bw, by]);
       f.fillStyle = rnd() < 0.5 ? '#e8e4da' : '#d8d2c4';
       f.fillRect(bx, by, bw, bh);
       f.fillStyle = 'rgba(0,0,0,0.18)';
@@ -970,12 +972,53 @@ function getBG(theme) {
           f.fillRect(wx, wy, 3, 3);
         }
       }
+      // andares escuros (banda horizontal) p/ quebrar a grade
+      if (rnd() < 0.3) {
+        f.fillStyle = 'rgba(20,26,34,0.30)';
+        f.fillRect(bx, by + 6 + Math.floor(rnd() * Math.max(4, bh - 16)), bw, 4);
+      }
+      // clutter de telhado: caixa d'água / AC / antena / infiltração
+      if (rnd() < 0.65) {
+        const tw = 5 + Math.floor(rnd() * 3);
+        const tx0 = bx + 2 + Math.floor(rnd() * Math.max(1, bw - tw - 4));
+        f.fillStyle = '#7a8490';
+        f.fillRect(tx0, by - 5, tw, 5);
+        f.fillStyle = '#4a5460';
+        f.fillRect(tx0, by - 5, tw, 1);
+      }
+      if (rnd() < 0.5) {
+        f.fillStyle = '#9aa4b0';
+        f.fillRect(bx + bw - 8, by - 3, 5, 3);
+      }
+      if (rnd() < 0.55) {
+        f.fillStyle = '#2a3038';
+        const ax = bx + 4 + Math.floor(rnd() * Math.max(1, bw - 8));
+        f.fillRect(ax, by - 9, 1, 9);
+        f.fillRect(ax - 2, by - 7, 5, 1);
+      }
+      if (rnd() < 0.4) {
+        f.fillStyle = 'rgba(60,60,50,0.25)';
+        f.fillRect(bx + 2 + Math.floor(rnd() * Math.max(1, bw - 6)), by + 2, 2, 6 + Math.floor(rnd() * 10));
+      }
       // ondulação da fachada (onda de Copacabana em azul)
       f.fillStyle = '#2a6ab8';
       for (let s = 0; s < bw; s += 4) {
         f.fillRect(bx + s, by + bh - 14 + Math.round(Math.sin(s * 0.5) * 2), 3, 2);
       }
       bx += bw + 6 + Math.floor(rnd() * 14);
+    }
+    // fios de força entre telhados (catenária aproximada por segmentos)
+    f.fillStyle = 'rgba(20,24,30,0.55)';
+    for (let i = 1; i < roofs.length; i++) {
+      const a = roofs[i - 1], b = roofs[i];
+      const x0 = a[0] + a[1] - 4, y0 = a[2] - 2;
+      const x1 = b[0] + 4, y1 = b[2] - 2;
+      for (let s = 0; s <= 10; s++) {
+        const tt = s / 10;
+        const px = Math.round(x0 + (x1 - x0) * tt);
+        const py = Math.round(y0 + (y1 - y0) * tt + Math.sin(tt * Math.PI) * 5);
+        f.fillRect(px, py, 1, 1);
+      }
     }
     // mar cobre a base dos morros/prédios (horizonte limpo)
     f.fillStyle = '#1a6ab8';
@@ -1016,6 +1059,20 @@ function getBG(theme) {
       f.fillStyle = 'rgba(255,255,255,0.55)';
       f.fillRect(ux - 6, 200, 4, 8);
     }
+    // quiosque de praia (toldo listrado + balcão)
+    {
+      const kx = 250 + Math.floor(rnd() * 60);
+      f.fillStyle = '#8a6a40';
+      f.fillRect(kx, 214, 34, 22);
+      f.fillStyle = '#f4f4f4';
+      f.fillRect(kx + 2, 218, 30, 8);
+      f.fillStyle = '#e84a2a';
+      for (let s = 0; s < 30; s += 6) f.fillRect(kx + 2 + s, 218, 3, 8);
+      f.fillStyle = '#4a9fff';
+      f.fillRect(kx - 2, 208, 38, 6);
+      f.fillStyle = '#ffd23f';
+      f.fillRect(kx - 2, 208, 38, 2);
+    }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
     f.fillRect(138, 66, 4, 16);
@@ -1041,6 +1098,25 @@ function getBG(theme) {
     f.beginPath();
     f.arc(240, 210, 130, Math.PI, 0);
     f.fill();
+    // face do morro pontilhada de luzes (evita semicírculo liso)
+    for (let i = 0; i < 150; i++) {
+      const ang = Math.PI + rnd() * Math.PI;
+      const rr = 20 + rnd() * 105;
+      const px = Math.round(240 + Math.cos(ang) * rr);
+      const py = Math.round(210 + Math.sin(ang) * rr);
+      if (py > 200) continue;
+      f.fillStyle = rnd() < 0.35 ? 'rgba(255,210,63,0.45)' : 'rgba(10,14,26,0.5)';
+      f.fillRect(px, py, 2, 2);
+    }
+    // favela distante na vertente (camada escura e menor)
+    for (let hx = 112; hx < 372; hx += 6 + Math.floor(rnd() * 5)) {
+      const dx = hx - 240;
+      const yd = 210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
+      const hw = 6 + Math.floor(rnd() * 6);
+      const hh = 6 + Math.floor(rnd() * 7);
+      f.fillStyle = '#161d33';
+      f.fillRect(hx, Math.round(yd) - hh + 2, hw, hh);
+    }
     // favela colada na vertente do morro (silhuetas com janelas acesas)
     for (let hx = 118; hx < 366; hx += 9 + Math.floor(rnd() * 7)) {
       const dx = hx - 240;
@@ -1057,6 +1133,25 @@ function getBG(theme) {
         f.fillStyle = '#141b30';
         f.fillRect(hx + hw - 4, Math.round(yd) - hh - 2, 1, 5);
       }
+    }
+    // postes + fios subindo a vertente
+    let prevPole = null;
+    for (let hx = 130; hx < 360; hx += 46) {
+      const dx = hx - 240;
+      const yd = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx)));
+      f.fillStyle = '#10141f';
+      f.fillRect(hx, yd - 14, 1, 14);
+      f.fillRect(hx - 3, yd - 13, 7, 1);
+      if (prevPole) {
+        f.fillStyle = 'rgba(10,12,18,0.6)';
+        for (let s = 0; s <= 8; s++) {
+          const tt = s / 8;
+          const px = Math.round(prevPole[0] + (hx - prevPole[0]) * tt);
+          const py = Math.round(prevPole[1] + (yd - 13 - prevPole[1]) * tt + Math.sin(tt * Math.PI) * 3);
+          f.fillRect(px, py, 1, 1);
+        }
+      }
+      prevPole = [hx, yd - 13];
     }
     // casas do morro (2 níveis)
     const cols = ['#d89a6a', '#c07a4a', '#e0b080', '#b86a4a', '#d0a070'];
@@ -1101,6 +1196,12 @@ function getBG(theme) {
       }
       x += w + 2 + Math.floor(rnd() * 8);
     }
+    // neblina urbana na base do morro (luz da cidade subindo)
+    const mist = f.createLinearGradient(0, 172, 0, 200);
+    mist.addColorStop(0, 'rgba(240,160,96,0)');
+    mist.addColorStop(1, 'rgba(240,160,96,0.20)');
+    f.fillStyle = mist;
+    f.fillRect(0, 172, W2, 28);
     bgCache.set(theme, { sky, feat, lit });
     return bgCache.get(theme);
   } else {
@@ -1166,6 +1267,24 @@ export function drawBackground(ctx, camX, theme, t) {
     for (let i = 0; i < 10; i++) {
       const x = (i * 53 + Math.round(t * 12)) % VIEW_W;
       ctx.fillRect(x, 154 + (i % 4) * 8, 4, 1);
+    }
+    // espuma da arrebentação: 2 linhas senoides animadas
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let x = 0; x < VIEW_W; x += 4) {
+      const y1 = 192 + Math.round(Math.sin(x * 0.05 + t * 2.2) * 1.5);
+      ctx.fillRect(x, y1, 3, 1);
+      const y2 = 196 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
+      ctx.fillRect(x, y2, 2, 1);
+    }
+    // gaivotas com flap senoidal
+    for (let i = 0; i < 2; i++) {
+      const gx = Math.round(((t * (26 + i * 9) + i * 400) % (VIEW_W + 80)) - 40);
+      const gy = 40 + i * 16 + Math.round(Math.sin(t * 1.1 + i * 2) * 4);
+      const flap = Math.sin(t * 9 + i * 3) > 0 ? -2 : 0;
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(gx, gy, 2, 1);
+      ctx.fillRect(gx - 2, gy + flap, 2, 1);
+      ctx.fillRect(gx + 2, gy + flap, 2, 1);
     }
     // lanchas cruzando o mar (parallax lento)
     for (let i = 0; i < 2; i++) {
@@ -1256,6 +1375,32 @@ export function drawBackground(ctx, camX, theme, t) {
     for (let i = 0; i < 8; i++) {
       ctx.fillStyle = Math.floor(t * 8 + i) % 2 ? '#fff6c8' : '#4a9fff';
       ctx.fillRect(Math.round(fx) + 6 + i * 12, fy + 6, 3, 3);
+    }
+    // 2º carro alegórico (mais lento, fase deslocada)
+    const fx2 = ((t * 18 + 500) % (VIEW_W + 340)) - 170;
+    const fy2 = 202;
+    ctx.fillStyle = '#1a3a5a';
+    ctx.fillRect(Math.round(fx2), fy2, 72, 12);
+    ctx.fillStyle = '#4a9fff';
+    ctx.fillRect(Math.round(fx2), fy2, 72, 2);
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath();
+    ctx.arc(Math.round(fx2) + 36, fy2, 12, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#e84a2a';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(Math.round(fx2) + 10 + i * 16, fy2 - 14 - (i % 2) * 4, 3, 9);
+    }
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = Math.floor(t * 6 + i) % 2 ? '#8fe070' : '#fff6c8';
+      ctx.fillRect(Math.round(fx2) + 5 + i * 11, fy2 + 5, 2, 2);
+    }
+    // glow sticks na arquibancada
+    for (let i = 0; i < 12; i++) {
+      const gx = (i * 107) % VIEW_W;
+      const gy = 156 + (i % 3) * 14;
+      ctx.fillStyle = ['#8fe070', '#ff6a9a', '#4a9fff'][i % 3];
+      ctx.fillRect(gx + Math.round(Math.sin(t * 3 + i * 2) * 5), gy, 2, 2);
     }
   }
 }

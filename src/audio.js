@@ -132,8 +132,62 @@ const SOUNDS = {
 
 // Ambiência: uma camada ativa por vez; fade-out e desconexão ao parar.
 let amb = null;
+let ambLifeTimer = null;
+
+// swell de ruído com ataque longo (galera do sambódromo)
+function swell(bus, when, dur, peak, freq) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  src.loop = true;
+  const flt = ctx.createBiquadFilter();
+  flt.type = 'bandpass';
+  flt.frequency.value = freq;
+  flt.Q.value = 1.1;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.linearRampToValueAtTime(peak, when + dur * 0.45);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  src.connect(flt).connect(gain).connect(bus);
+  src.start(when);
+  src.stop(when + dur + 0.02);
+  src.onended = () => {
+    try { src.disconnect(); flt.disconnect(); gain.disconnect(); } catch { /* ok */ }
+  };
+}
+
+function clearAmbLife() {
+  if (ambLifeTimer) { clearTimeout(ambLifeTimer); ambLifeTimer = null; }
+}
+
+// vida agendada da ambiência: gaivota / rádio / galera, picos <= 0.028
+function armAmbLife(name) {
+  clearAmbLife();
+  if (!name) return;
+  const wait = ({ copacabana: 6, morro: 10, sambodromo: 8 }[name] || 8) * 1000 +
+    Math.random() * 4000;
+  ambLifeTimer = setTimeout(() => {
+    ambLifeTimer = null;
+    try {
+      if (ctx && ctx.state !== 'closed' && amb) {
+        const w = ctx.currentTime + 0.02;
+        if (name === 'copacabana') {
+          tone(master, w, { f0: 1250, f1: 950, wave: 'sine', dur: 0.13, peak: 0.02 });
+          tone(master, w + 0.19, { f0: 1150, f1: 850, wave: 'sine', dur: 0.11, peak: 0.016 });
+        } else if (name === 'sambodromo') {
+          swell(master, w, 1.3, 0.028, 750);
+        } else {
+          tone(master, w, { f0: 660, wave: 'square', dur: 0.06, peak: 0.013 });
+          tone(master, w + 0.09, { f0: 880, wave: 'square', dur: 0.06, peak: 0.013 });
+          tone(master, w + 0.18, { f0: 520, wave: 'square', dur: 0.1, peak: 0.011 });
+        }
+      }
+    } catch { /* áudio nunca derruba o jogo */ }
+    armAmbLife(name);
+  }, wait);
+}
 
 function stopAmbience() {
+  clearAmbLife();
   if (!amb) return;
   const a = amb;
   amb = null;
@@ -210,6 +264,7 @@ export const Sfx = {
       src.start();
       lfo.start();
       amb = { src, flt, gain, lfo, lfoGain };
+      armAmbLife(name);
     } catch { /* áudio nunca derruba o jogo */ }
   },
 };
