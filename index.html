@@ -11,6 +11,7 @@
     --verde: #1d9e57;
     --amarelo: #ffd23f;
     --asfalto: #101014;
+    --stage: #0b0b10;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -48,11 +49,9 @@
   }
   canvas {
     display: block;
-    width: min(94vw, 1280px, calc(74vh * 1.7778));
-    aspect-ratio: 16 / 9;
-    height: auto;
+    /* tamanho em px inteiros definido por applyScale() em src/main.js */
     image-rendering: pixelated;
-    background: #0b0b10;
+    background: var(--stage);
     border: 4px solid #0f2a1d;
     border-radius: 2px;
     box-shadow:

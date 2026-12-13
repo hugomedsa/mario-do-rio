@@ -12,16 +12,33 @@ import { drawBackground, drawDeco, drawTile, drawPlayer, drawItem, drawEnemy, dr
 import { Sfx, Music } from './audio.js';
 import { LEVELS } from './levels.js';
 
-// Renderiza em 720p (1280×720). O jogo continua em unidades de 480×272.
-const RENDER_W = 1280;
-const RENDER_H = 720;
+// Pixel-perfect: escala inteira do mundo 480x272; letterbox pelo flex-center do body.
+const MAX_K = 4;
 
 const canvas = document.getElementById('game');
-canvas.width = RENDER_W;
-canvas.height = RENDER_H;
 const ctx = canvas.getContext('2d', { alpha: false });
 ctx.imageSmoothingEnabled = false;
-ctx.scale(RENDER_W / VIEW_W, RENDER_H / VIEW_H);
+
+function applyScale() {
+  const availW = Math.max(240, window.innerWidth - 24);
+  const availH = Math.max(200, window.innerHeight * 0.86);
+  const k = Math.max(1, Math.min(MAX_K, Math.floor(Math.min(availW / VIEW_W, availH / VIEW_H))));
+  canvas.width = VIEW_W * k;
+  canvas.height = VIEW_H * k;
+  // em telas menores que o mundo, encolhe com graça (proporcional, pixelated)
+  const cw = Math.min(VIEW_W * k, availW);
+  canvas.style.width = `${cw}px`;
+  canvas.style.height = `${Math.round(cw * VIEW_H / VIEW_W)}px`;
+  ctx.setTransform(canvas.width / VIEW_W, 0, 0, canvas.height / VIEW_H, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
+applyScale();
+let scaleQueued = false;
+window.addEventListener('resize', () => {
+  if (scaleQueued) return;
+  scaleQueued = true;
+  requestAnimationFrame(() => { scaleQueued = false; applyScale(); });
+});
 
 const STEP = 1000 / 60;
 const SPAWN_X = 32;
