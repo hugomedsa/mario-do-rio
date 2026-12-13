@@ -290,7 +290,7 @@ export const Sfx = {
         segs = segs.map((s) => (s.f1 ? { ...s, f0: s.f0 * r, f1: s.f1 * r } : { ...s, f0: s.f0 * r }));
       }
       // sons grandes abrem espaço: ambiência faz duck e volta a subir
-      if (amb && (name === 'explode' || name === 'boss' || name === 'clear')) {
+      if (amb && (name === 'explode' || name === 'boss' || name === 'clear' || name === 'hurt')) {
         const a = amb;
         const nowD = ctx.currentTime;
         a.gain.gain.setTargetAtTime(a.baseG * 0.35, nowD, 0.05);
