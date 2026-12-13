@@ -352,6 +352,10 @@ function updatePlaying() {
   if (!wasOnGround && player.onGround && !player.dead) {
     particles.dust(player.x + player.w / 2, player.y + player.h, 5);
     Sfx.play('land');
+    if (grid.theme === 'morro') {
+      // pouso na garoa levanta respingo frio
+      particles.burst(player.x + player.w / 2, player.y + player.h, 6, '#9fc8ff', 1.6);
+    }
   }
   if (player.onGround && !player.dead && Math.abs(player.vx) > 2.4 && player.frame % 7 === 0) {
     particles.dust(player.x + player.w / 2 - player.dir * 5, player.y + player.h, 2);
