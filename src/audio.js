@@ -4,7 +4,7 @@
 
 let ctx = null;
 let _muted = false;
-let master = null, sfxBus = null, musicBus = null;
+let master = null, sfxBus = null, musicBus = null, revGain = null;
 let noiseBuf = null;
 let visHooked = false;
 
@@ -39,6 +39,20 @@ function ensure() {
     fb.connect(dly);
     dly.connect(send);
     send.connect(master);
+    // reverb procedural (convolver com IR gerada): wet varia por tema
+    revGain = ctx.createGain();
+    revGain.gain.value = 0.08;
+    const conv = ctx.createConvolver();
+    const irLen = Math.floor(ctx.sampleRate * 1.1);
+    const ir = ctx.createBuffer(2, irLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const c = ir.getChannelData(ch);
+      for (let i = 0; i < irLen; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.8);
+    }
+    conv.buffer = ir;
+    sfxBus.connect(revGain);
+    revGain.connect(conv);
+    conv.connect(master);
     musicBus = ctx.createGain();
     musicBus.gain.value = 0.8;
     musicBus.connect(master);
@@ -268,7 +282,10 @@ export const Sfx = {
   setAmbience(name) {
     try {
       stopAmbience();
-      if (!name) return;
+      if (!name) {
+        if (revGain && ctx) revGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+        return;
+      }
       if (!ensure()) return;
       const cfg = {
         copacabana: { type: 'lowpass', f: 420, q: 0.7, g: 0.022, lfoF: 0.13, lfoD: 0.008 },
@@ -276,6 +293,10 @@ export const Sfx = {
         sambodromo: { type: 'bandpass', f: 900, q: 0.9, g: 0.02, lfoF: 0.5, lfoD: 0.008 },
       }[name];
       if (!cfg) return;
+      if (revGain && ctx) {
+        const wet = { copacabana: 0.05, morro: 0.08, sambodromo: 0.22 }[name] || 0.08;
+        revGain.gain.setTargetAtTime(wet, ctx.currentTime, 0.2);
+      }
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
