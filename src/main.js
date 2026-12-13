@@ -559,6 +559,13 @@ function step() {
 
   if (state === 'gameover' || state === 'win') {
     particles.update();
+    if (state === 'win' && stateT > 30 && stateT % 42 === 0) {
+      const cols = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070', '#fff6c8'];
+      particles.burst(
+        camX + 60 + Math.random() * (VIEW_W - 120),
+        36 + Math.random() * 90,
+        26, cols[(stateT / 42) % 5], 2.6);
+    }
     if (stateT > 45 && input.press('start')) {
       state = 'title';
       stateT = 0;
