@@ -670,6 +670,20 @@ function drawTitle() {
   ctx.fillStyle = '#ffd23f';
   ctx.fillText('MÁRIO DO RIO', VIEW_W / 2, 100);
 
+  // marquise de lâmpadas em chase ao redor do logo
+  const mx = VIEW_W / 2 - 150, my = 70, mw = 300, mh = 40;
+  ctx.strokeStyle = 'rgba(11,27,18,0.8)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(mx, my, mw, mh);
+  const chase = Math.floor(t * 6);
+  for (let i = 0; i < 12; i++) {
+    const bx = mx + 8 + i * 25;
+    ctx.fillStyle = (i + chase) % 3 !== 0 ? '#ffd23f' : '#5a4a20';
+    ctx.fillRect(bx, my - 2, 3, 3);
+    ctx.fillStyle = (i + chase) % 3 === 1 ? '#fff6c8' : '#5a4a20';
+    ctx.fillRect(bx, my + mh - 1, 3, 3);
+  }
+
   ctx.font = 'bold 11px "Courier New", monospace';
   ctx.fillStyle = '#e9f7d8';
   ctx.fillText('COPACABANA · CANTAGALO · SAMBÓDROMO', VIEW_W / 2, 126);
