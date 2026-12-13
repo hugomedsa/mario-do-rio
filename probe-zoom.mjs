@@ -13,6 +13,7 @@ const FASE = process.argv[5] || '1';
 const SHOTS = Number(process.argv[6] || 1);
 const GAP = Number(process.argv[7] || 1100);
 const FLASH = process.argv[8] === '1';
+const DOLPHIN = process.argv[8] === '2';
 
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
@@ -63,6 +64,33 @@ if (FLASH) {
     tick();
   }));
   console.log('FLASHLUM', lum);
+  await page.screenshot({ path: path.join(ROOT, 'shots', 'zoom.png'), clip: { x: box.x, y: box.y + Y0 * sc, width: box.width, height: (Y1 - Y0) * sc } });
+  console.log('ERRORS', errors.length ? errors.join(' | ') : 'none');
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
+if (DOLPHIN) {
+  // espera o quadro em que o golfinho (#7a8ca0 exato) aparece na faixa e fotografa
+  const hit = await page.evaluate(() => new Promise((res) => {
+    const c = document.querySelector('canvas');
+    const x = c.getContext('2d');
+    const k = c.width / 480;
+    const t0 = Date.now();
+    const tick = () => {
+      try {
+        const d = x.getImageData(0, Math.round(160 * k), c.width, Math.round(32 * k)).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (Math.abs(d[i] - 122) <= 4 && Math.abs(d[i + 1] - 140) <= 4 && Math.abs(d[i + 2] - 160) <= 4) n++;
+        }
+        if (n > 20 || Date.now() - t0 > 20000) { res(n); return; }
+      } catch { res(-1); return; }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }));
+  console.log('DOLPHINPX', hit);
   await page.screenshot({ path: path.join(ROOT, 'shots', 'zoom.png'), clip: { x: box.x, y: box.y + Y0 * sc, width: box.width, height: (Y1 - Y0) * sc } });
   console.log('ERRORS', errors.length ? errors.join(' | ') : 'none');
   await browser.close();

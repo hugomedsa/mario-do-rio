@@ -1544,6 +1544,20 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
       }
     }
+    // golfinho saltando em arco a cada 7s (direção alterna)
+    const dT = t % 7;
+    if (dT < 1.4) {
+      const dir = Math.floor(t / 7) % 2 ? -1 : 1;
+      const p = dT / 1.4;
+      const dx = Math.round(dir > 0 ? 60 + p * 340 : 400 - p * 340);
+      const dy = Math.round(188 - Math.sin(p * Math.PI) * 26);
+      ctx.fillStyle = '#7a8ca0';
+      ctx.fillRect(dx, dy, 5, 2);
+      ctx.fillRect(dx + (dir > 0 ? 5 : -1), dy - 1, 1, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.fillRect(dx - dir * 6, 190, 3, 1);
+      ctx.fillRect(dx + dir * 6, 190, 3, 1);
+    }
     // banhistas boiando entre o glitter e a arrebentação
     for (let i = 0; i < 3; i++) {
       const bx = Math.round(((i * 173 + t * 5) % (VIEW_W + 60)) - 30);
