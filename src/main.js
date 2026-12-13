@@ -36,6 +36,8 @@ let stateT = 0;
 let introT = 0;
 let bossCardT = 0;
 let bossSeen = false;
+let checkpoints = [];
+let cpIndex = -1;
 let t = 0;
 let score = 0;
 let coins = 0;
@@ -142,6 +144,23 @@ function loadLevel(i) {
   levelIndex = i;
   level = LEVELS[i];
   grid = new Grid(level.map, level.theme);
+  // checkpoints: 3 por fase, em terreno livre a 35%/62%/85% da largura
+  checkpoints = [];
+  cpIndex = -1;
+  for (const r of [0.35, 0.62, 0.85]) {
+    const from = Math.floor(grid.w * r);
+    for (let tx = from; tx < Math.min(grid.w, from + 30); tx++) {
+      let placed = false;
+      for (let ty = 3; ty < grid.h - 1; ty++) {
+        if (grid.solid(tx, ty) && !grid.solid(tx, ty - 1) && !grid.solid(tx, ty - 2)) {
+          checkpoints.push({ x: tx * TILE + 8, y: ty * TILE });
+          placed = true;
+          break;
+        }
+      }
+      if (placed) break;
+    }
+  }
   enemies = level.enemies.map((e) => createEnemy(e.type, e.tx * TILE, e.ty * TILE));
   items = [];
   bullets = [];
@@ -361,6 +380,16 @@ function updatePlaying() {
     particles.dust(player.x + player.w / 2 - player.dir * 5, player.y + player.h, 2);
   }
 
+  // ativa checkpoints ao passar deles (do último para o primeiro)
+  for (let i = checkpoints.length - 1; i > cpIndex; i--) {
+    if (player.x + player.w / 2 > checkpoints[i].x - 4) {
+      cpIndex = i;
+      Sfx.play('power');
+      particles.burst(checkpoints[i].x, checkpoints[i].y - 8, 10, '#ffd23f', 2.0);
+      break;
+    }
+  }
+
   if (player.dead) {
     if (!deathDone && player.deadTimer > 90) {
       deathDone = true;
@@ -371,7 +400,20 @@ function updatePlaying() {
         Sfx.play('gameover');
         Sfx.setAmbience(null);
       } else {
-        spawnPlayer();
+        // respawn no último checkpoint ativado (ou no início da fase)
+        const cp = cpIndex >= 0 ? checkpoints[cpIndex] : null;
+        if (cp) {
+          player.x = cp.x - player.w / 2;
+          player.y = cp.y - player.h - 1;
+          player.vx = 0;
+          player.vy = 0;
+          player.dead = false;
+          player.invuln = 90;
+          deathDone = false;
+          camX = Math.round(cameraFor(player.x + player.w / 2, grid));
+        } else {
+          spawnPlayer();
+        }
       }
     }
     return;
@@ -754,6 +796,7 @@ function drawTitle() {
   ctx.fillText('Cuidado com o arrastão. Beba sua caipirinha. Suba o morro.', VIEW_W / 2, 258);
 }
 
+let lastFlagDrawn = -1;
 function render() {
   if (state === 'title') {
     drawTitle();
@@ -809,6 +852,27 @@ function render() {
   }
   for (const m of muzzles) drawMuzzle(ctx, m.x, m.y, m.dir);
   ctx.restore();
+
+  // bandeirinhas de checkpoint (cinza = inativo, verde = ativado), acima das entidades
+  for (let i = 0; i < checkpoints.length; i++) {
+    const cp = checkpoints[i];
+    const sx = cp.x - camX;
+    if (sx < -16 || sx > VIEW_W + 16) continue;
+    const on = i <= cpIndex;
+    lastFlagDrawn = i;
+    const fx2 = sx - 12;
+    if (on) {
+      ctx.fillStyle = 'rgba(143,224,112,0.14)';
+      ctx.fillRect(fx2 - 3, cp.y - 17, 12, 17);
+    }
+    ctx.fillStyle = '#6a6a72';
+    ctx.fillRect(fx2, cp.y - 14, 1, 14);
+    const wave = Math.round(Math.sin(t * 6 + i));
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(fx2 + 1, cp.y - 9 + wave, 7, 1);
+    ctx.fillStyle = on ? '#8fe070' : '#f4f4f4';
+    ctx.fillRect(fx2 + 1, cp.y - 14 + wave, 7, 5);
+  }
 
   // popups meme flutuantes (seguem o mundo, não a câmera)
   ctx.save();
@@ -952,6 +1016,11 @@ window.__mdr = {
       bullets: bullets.length,
       bossCard: bossCardT,
       bossSeen,
+      cp: cpIndex,
+      fd: lastFlagDrawn,
+      fxs: checkpoints.length ? Math.round(checkpoints[0].x - camX) : -1,
+      fys: checkpoints.length ? checkpoints[0].y : -1,
+      cps: checkpoints.map((c) => Math.round(c.x)),
       explosions: explosions.length,
       hitstop,
     };
