@@ -846,6 +846,20 @@ export function drawDeco(ctx, camX, theme, t) {
         ctx.fillRect(x + 1, base - 4, 2, 4);
         ctx.fillRect(x + 15, base - 4, 2, 4);
       }
+      if (v > 0.78) {
+        // cachorro na areia: cauda abanando, mancha marrom
+        const ddx = x + 34;
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(ddx, base - 5, 7, 3);
+        ctx.fillRect(ddx + 6, base - 8, 3, 3);
+        ctx.fillRect(ddx + 6, base - 9, 1, 1);
+        ctx.fillRect(ddx + 1, base - 2, 1, 2);
+        ctx.fillRect(ddx + 5, base - 2, 1, 2);
+        const wag = Math.sin(t * 7 + i) > 0 ? 1 : 0;
+        ctx.fillRect(ddx - 2, base - 6 - wag, 2, 1);
+        ctx.fillStyle = '#8a5a30';
+        ctx.fillRect(ddx + 2, base - 5, 2, 2);
+      }
     } else if (theme === 'morro') {
       if (kind === 0) {
         // vendedor com cesta de frutas
