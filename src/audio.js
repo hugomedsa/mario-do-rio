@@ -137,6 +137,7 @@ const CHAINS = {
   coin:  [0, 2, 4, 7, 9],
   stomp: [0, 3, 5, 7, 10],
   power: [0, 4, 7, 12, 16],
+  shoot: [0, 3, 7, 10, 14],
 };
 const chainIdx = {};
 const chainLast = {};
