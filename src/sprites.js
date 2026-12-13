@@ -448,6 +448,11 @@ function blit(ctx, img, cx, feetY, flip, sx = 1, sy = 1) {
   ctx.restore();
 }
 
+const TRAIL_N = 4;
+const trail = Array.from({ length: TRAIL_N }, () => ({ x: 0, y: 0, f: false, on: false }));
+let trailI = 0;
+let trailTick = 0;
+
 export function drawPlayer(ctx, p, t) {
   if (p.invuln > 0 && Math.floor(t * 20) % 2 === 0) return; // blink
   const set = p.big ? SET_BIG : SET_SMALL;
@@ -464,6 +469,21 @@ export function drawPlayer(ctx, p, t) {
   let sx = 1, sy = 1;
   if (!p.dead && !p.onGround) {
     if (p.vy < -1) { sx = 0.92; sy = 1.08; } else if (p.vy > 3) { sx = 1.06; sy = 0.94; }
+  }
+  // afterimage estilo Metal Slug: ring buffer de 4 poses (zero alloc por frame)
+  if (!p.dead && Math.abs(p.vx) > 2.4) {
+    trailTick++;
+    if (trailTick % 3 === 0) {
+      const s = trail[trailI];
+      s.x = p.x + p.w / 2; s.y = p.y + p.h; s.f = p.dir < 0; s.on = true;
+      trailI = (trailI + 1) % TRAIL_N;
+    }
+    ctx.globalAlpha = 0.10;
+    for (let i = 0; i < TRAIL_N; i++) {
+      const s = trail[i];
+      if (s.on) blit(ctx, pose, s.x, s.y, s.f);
+    }
+    ctx.globalAlpha = 1;
   }
   blit(ctx, pose, p.x + p.w / 2, p.y + p.h, p.dir < 0, sx, sy);
 }
