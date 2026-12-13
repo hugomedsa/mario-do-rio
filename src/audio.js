@@ -286,6 +286,13 @@ export const Sfx = {
         const r = Math.pow(2, step[chainIdx[name]] / 12);
         segs = segs.map((s) => (s.f1 ? { ...s, f0: s.f0 * r, f1: s.f1 * r } : { ...s, f0: s.f0 * r }));
       }
+      // sons grandes abrem espaço: ambiência faz duck e volta a subir
+      if (amb && (name === 'explode' || name === 'boss' || name === 'clear')) {
+        const a = amb;
+        const nowD = ctx.currentTime;
+        a.gain.gain.setTargetAtTime(a.baseG * 0.35, nowD, 0.05);
+        a.gain.gain.setTargetAtTime(a.baseG, nowD + 0.7, 0.35);
+      }
       let when = ctx.currentTime + 0.01;
       for (const seg of segs) {
         const w = when + (seg.t || 0);
@@ -346,7 +353,7 @@ export const Sfx = {
       src.start();
       lfo.start();
       pLfo.start();
-      amb = { src, flt, gain, lfo, lfoGain, pan, pLfo, pLfoGain };
+      amb = { src, flt, gain, lfo, lfoGain, pan, pLfo, pLfoGain, baseG: cfg.g };
       armAmbLife(name);
     } catch { /* áudio nunca derruba o jogo */ }
   },
