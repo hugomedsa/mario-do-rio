@@ -62,7 +62,7 @@ function ensure() {
   }
 }
 
-function tone(bus, when, seg) {
+function tone(bus, when, seg, pan = 0) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   const t1 = when + seg.dur;
@@ -72,7 +72,14 @@ function tone(bus, when, seg) {
   gain.gain.setValueAtTime(0.0001, when);
   gain.gain.linearRampToValueAtTime(seg.peak, when + Math.min(0.01, seg.dur * 0.3));
   gain.gain.exponentialRampToValueAtTime(0.0001, t1);
-  osc.connect(gain).connect(bus);
+  if (pan) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    osc.connect(gain);
+    gain.connect(p).connect(bus);
+  } else {
+    osc.connect(gain).connect(bus);
+  }
   osc.start(when);
   osc.stop(t1 + 0.02);
   osc.onended = () => {
@@ -80,7 +87,7 @@ function tone(bus, when, seg) {
   };
 }
 
-function noise(bus, when, dur, peak, filterType, freq) {
+function noise(bus, when, dur, peak, filterType, freq, pan = 0) {
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
   const flt = ctx.createBiquadFilter();
@@ -90,7 +97,14 @@ function noise(bus, when, dur, peak, filterType, freq) {
   gain.gain.setValueAtTime(0.0001, when);
   gain.gain.linearRampToValueAtTime(peak, when + 0.005);
   gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-  src.connect(flt).connect(gain).connect(bus);
+  src.connect(flt).connect(gain);
+  if (pan) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    gain.connect(p).connect(bus);
+  } else {
+    gain.connect(bus);
+  }
   src.start(when);
   src.stop(when + dur + 0.02);
   src.onended = () => {
@@ -231,7 +245,7 @@ export const Sfx = {
     if (!ensure()) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   },
-  play(name) {
+  play(name, pan = 0) {
     try {
       if (_muted || !ctx || ctx.state === 'closed') return;
       const segs = SOUNDS[name];
@@ -239,8 +253,8 @@ export const Sfx = {
       let when = ctx.currentTime + 0.01;
       for (const seg of segs) {
         const w = when + (seg.t || 0);
-        if (seg.n) noise(sfxBus, w, seg.n.dur, seg.n.peak, seg.n.type || 'lowpass', seg.n.f0 || 1000);
-        else tone(sfxBus, w, seg);
+        if (seg.n) noise(sfxBus, w, seg.n.dur, seg.n.peak, seg.n.type || 'lowpass', seg.n.f0 || 1000, pan);
+        else tone(sfxBus, w, seg, pan);
       }
     } catch { /* áudio nunca derruba o jogo */ }
   },

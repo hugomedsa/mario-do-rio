@@ -1424,6 +1424,14 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(gx - 2, gy + flap, 2, 1);
       ctx.fillRect(gx + 2, gy + flap, 2, 1);
     }
+    // sombras de nuvens deslizando sobre a areia
+    for (let i = 0; i < 3; i++) {
+      const shx = ((t * (6 + i * 2) + i * 200) % (VIEW_W + 160)) - 80;
+      ctx.fillStyle = 'rgba(20,30,50,0.07)';
+      ctx.beginPath();
+      ctx.ellipse(Math.round(shx), 204 + i * 4, 46, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // lanchas cruzando o mar (parallax lento)
     for (let i = 0; i < 2; i++) {
       const bxp = ((t * (9 + i * 4) + i * 330) % (VIEW_W + 120)) - 60;

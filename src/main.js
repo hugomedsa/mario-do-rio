@@ -45,6 +45,8 @@ let enemies = [];
 let items = [];
 let bullets = [];
 let camX = 0;
+// pan estéreo de SFX pela posição na tela (-0.8..0.8)
+const panAt = (x) => Math.max(-0.8, Math.min(0.8, (x - camX - VIEW_W / 2) / (VIEW_W / 2)));
 let cleared = false;
 let deathDone = false;
 
@@ -263,12 +265,12 @@ function updateBullets(world) {
           const res = e.hurt(world, Math.sign(b.vx) || 1);
           if (res === 'dead') {
             score += e.type === 'bicheiro' ? 500 : 100;
-            Sfx.play('stomp');
+            Sfx.play('stomp', panAt(e.x));
             particles.burst(e.x + e.w / 2, e.y + e.h / 2, 12, '#ffd23f', 2.6);
             onEnemyDeath(e);
           } else {
             score += 50;
-            Sfx.play('hit');
+            Sfx.play('hit', panAt(e.x));
             hitstop = 2;
             particles.burst(cx, cy, 5, '#ffffff', 1.6);
           }
@@ -308,7 +310,7 @@ function onEnemyDeath(e) {
         delay: k * 7,
       });
     }
-    Sfx.play('explode');
+    Sfx.play('explode', panAt(e.x));
     particles.burst(e.x + e.w / 2, e.y + e.h / 2, 24, '#ff7a3d', 3.4);
     particles.burst(e.x + e.w / 2, e.y + e.h / 2, 16, '#ffd23f', 2.2);
     particles.burstRing(e.x + e.w / 2, e.y + e.h / 2, 16, '#fff6c8', 2.6);
@@ -449,7 +451,7 @@ function updatePlaying() {
       player.y = e.y - player.h;
       player.vy = -4.4;
       player.onGround = false;
-      Sfx.play('stomp');
+      Sfx.play('stomp', panAt(e.x));
       particles.burst(e.x + e.w / 2, e.y + 4, 8, '#ffd23f', 2.2);
       if (res === 'dead') onEnemyDeath(e);
     } else {
@@ -619,7 +621,17 @@ function drawOverlay(title, sub) {
   ctx.fillStyle = 'rgba(8,6,14,0.62)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.textAlign = 'center';
+  ctx.save();
+  ctx.translate(VIEW_W / 2, VIEW_H / 2 - 8);
+  ctx.rotate(-0.05);
+  ctx.fillStyle = 'rgba(255,210,63,0.12)';
+  ctx.fillRect(-220, -30, 440, 10);
+  ctx.fillStyle = 'rgba(232,74,42,0.12)';
+  ctx.fillRect(-220, 14, 440, 8);
+  ctx.restore();
   ctx.font = 'bold 26px "Courier New", monospace';
+  ctx.fillStyle = '#0b1b12';
+  ctx.fillText(title, VIEW_W / 2 + 2, VIEW_H / 2 - 6);
   ctx.fillStyle = '#ffd23f';
   ctx.fillText(title, VIEW_W / 2, VIEW_H / 2 - 8);
   ctx.font = 'bold 10px "Courier New", monospace';
