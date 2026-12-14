@@ -1,9 +1,8 @@
 // probe-zoom: faixa horizontal do mundo (mar + areia) em zoom, para ler detalhes de fundo
-import { chromium } from 'playwright-core';
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serve, launch, trackErrors } from './verify/lib/probe-lib.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.argv[2] || 8241);
@@ -15,25 +14,10 @@ const GAP = Number(process.argv[7] || 1100);
 const FLASH = process.argv[8] === '1';
 const DOLPHIN = process.argv[8] === '2';
 
-const server = http.createServer((req, res) => {
-  const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
-  fs.readFile(p, (err, data) => {
-    if (err) { res.writeHead(404); res.end(); return; }
-    const ext = path.extname(p);
-    res.writeHead(200, { 'Content-Type': ext === '.html' ? 'text/html' : ext === '.js' ? 'text/javascript' : 'application/octet-stream' });
-    res.end(data);
-  });
-});
-await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
-
-const browser = await chromium.launch({
-  executablePath: process.env.MDR_EXE,
-  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
-});
+const server = await serve(ROOT, PORT);
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-const errors = [];
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-page.on('pageerror', (e) => errors.push(String(e)));
+const errors = trackErrors(page);
 
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForTimeout(600);

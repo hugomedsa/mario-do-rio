@@ -1,26 +1,13 @@
 // probe-scale: integer-scaling + letterbox em 3 viewports (porta 8242)
-import http from 'node:http';
-import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
-
 import { fileURLToPath } from 'node:url';
+import { serve, launch } from './verify/lib/probe-lib.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.argv[2] || 8242);
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.css': 'text/css' };
 
-const server = http.createServer((req, res) => {
-  const p = path.join(ROOT, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
-  fs.readFile(p, (err, data) => {
-    if (err) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
-    res.end(data);
-  });
-});
-await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
-
-const browser = await chromium.launch({ executablePath: process.env.MDR_EXE });
+const server = await serve(ROOT, PORT);
+const browser = await launch();
 const errors = [];
 const VIEWS = [[360, 640], [1024, 768], [1920, 1080]];
 for (const [vw, vh] of VIEWS) {

@@ -1,40 +1,17 @@
 // Verificação visual/ runtime: serve o repo, joga as 3 fases via hooks __mdr,
 // tira screenshot por fase + title e falha se houver console error / pageerror.
 // Uso: node verify-visual.mjs [porta]
-import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-let chromium;
-try {
-  ({ chromium } = await import('playwright'));
-} catch {
-  ({ chromium } = await import('playwright-core'));
-}
-const LAUNCH = process.env.MDR_EXE ? { executablePath: process.env.MDR_EXE } : {};
+import { serve, launch, trackErrors } from './verify/lib/probe-lib.mjs';
 
 const PORT = Number(process.argv[2] || 8234);
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 
-const server = createServer(async (req, res) => {
-  try {
-    const path = join(ROOT, decodeURIComponent(req.url.split('?')[0]) === '/' ? 'index.html' : req.url.split('?')[0]);
-    const body = await readFile(path);
-    res.writeHead(200, { 'Content-Type': MIME[extname(path)] || 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404);
-    res.end('nope');
-  }
-});
-await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
-
-const errors = [];
-const browser = await chromium.launch(LAUNCH);
+const server = await serve(ROOT, PORT);
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+const errors = trackErrors(page);
 
 await mkdir('shots', { recursive: true });
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
