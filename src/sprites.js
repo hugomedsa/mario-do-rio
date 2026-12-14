@@ -1113,6 +1113,14 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         } else if (cr < 0.78) {
           ctx.fillStyle = 'rgba(150,115,65,0.22)';
           ctx.fillRect(x + Math.floor(rnd() * 6), y, 6 + Math.floor(rnd() * 8), 1);
+        } else if (cr < 0.84) {
+          // rachadura na calçada portuguesa
+          const kx0 = x + 3 + Math.floor(rnd() * 9);
+          ctx.fillStyle = 'rgba(20,24,32,0.35)';
+          ctx.fillRect(kx0, y + 2, 1, 2);
+          ctx.fillRect(kx0 + 1, y + 4, 1, 2);
+          ctx.fillRect(kx0, y + 6, 1, 2);
+          ctx.fillRect(kx0 + 2, y + 5, 1, 1);
         } else if (cr < 0.88) {
           // castelo de areia com balde
           const sx0 = x + 3 + Math.floor(rnd() * 8);
@@ -1661,6 +1669,18 @@ function getBG(theme) {
       f.fillRect(kx - 2, 416, 38, 6);
       f.fillStyle = '#ffd23f';
       f.fillRect(kx - 2, 416, 38, 2);
+      // vendedor atrás do balcão + dois clientes na fila
+      f.fillStyle = '#d9a066';
+      f.fillRect(kx + 8, 420, 2, 2);
+      f.fillStyle = '#f0f0e0';
+      f.fillRect(kx + 8, 422, 2, 3);
+      f.fillStyle = '#d9a066';
+      f.fillRect(kx + 38, 424, 2, 2);
+      f.fillRect(kx + 43, 423, 2, 2);
+      f.fillStyle = '#2980b9';
+      f.fillRect(kx + 38, 426, 2, 4);
+      f.fillStyle = '#27ae60';
+      f.fillRect(kx + 43, 425, 2, 4);
     }
     // rede de vôlei de praia montada na areia (postos + malha)
     let netX = 0;
@@ -1694,6 +1714,8 @@ function getBG(theme) {
       f.fillRect(vx + 1, 408, 1, 1);
       f.fillStyle = '#ffd23f';
       f.fillRect(vx + 2, 409, 1, 1);
+      f.fillStyle = 'rgba(0,0,0,0.10)';
+      f.fillRect(vx - 4, 429, 72, 1);
     }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
@@ -1712,6 +1734,8 @@ function getBG(theme) {
       f.fillRect(px + 1, 448 - ph + 2, 1, 1);
       f.fillRect(px + 3, 448 - ph + 3, 1, 1);
       f.fillRect(px - 1, 448 - ph + 3, 1, 1);
+      f.fillStyle = 'rgba(0,0,0,0.10)';
+      f.fillRect(px - 12, 428, 26, 2);
       palms.push([px, ph]);
     }
     bgMeta.set(theme, { palms, netX });
