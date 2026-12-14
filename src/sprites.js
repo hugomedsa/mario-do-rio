@@ -2326,6 +2326,9 @@ export function drawBackground(ctx, camX, theme, t) {
       else if (du < 0.5) { dgx = 440; dgy = 396; }
       else { const v = (du - 0.5) / 0.1; dgx = 440 + Math.round(v * 260); dgy = 396 - Math.round(v * v * 200); }
       const dflap = Math.sin(t * 9) > 0 ? -2 : 0;
+      // sublinhado escuro: gaivota branca leria invisível nas fachadas brancas
+      ctx.fillStyle = 'rgba(20,30,50,0.35)';
+      ctx.fillRect(dgx - 1, dgy + 1, 4, 1);
       ctx.fillStyle = '#f4f4f4';
       ctx.fillRect(dgx, dgy, 2, 1);
       ctx.fillRect(dgx - 2, dgy + dflap, 2, 1);
