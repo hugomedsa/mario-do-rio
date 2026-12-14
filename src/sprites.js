@@ -2509,6 +2509,9 @@ export function drawBackground(ctx, camX, theme, t) {
     for (let i = 0; i < 2; i++) {
       const sx2 = wrapX(i * 400 + t * 4 - camX * 0.4, VIEW_W + 60, 30);
       const sy2 = 360 + i * 6;
+      // esteira curta (mesmo tratamento do cargueiro); veleiro segue para a direita
+      ctx.fillStyle = 'rgba(240,250,255,0.5)';
+      ctx.fillRect(sx2 - 4, sy2 + 1, 4, 1);
       ctx.fillStyle = '#2a3038';
       ctx.fillRect(sx2, sy2, 6, 2);
       ctx.fillStyle = '#f4f4f4';
