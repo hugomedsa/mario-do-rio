@@ -1687,6 +1687,21 @@ function getBG(theme) {
       f.fillStyle = '#e84a2a';
       f.fillRect(chx + 16, 400, 2, 2);
     }
+    // torre de guarda-vidas na areia (marco do lado esquerdo, vista do spawn)
+    f.fillStyle = 'rgba(0,0,0,0.10)';
+    f.fillRect(58, 428, 26, 2);
+    f.fillStyle = '#8a5a34';
+    f.fillRect(62, 404, 2, 24);
+    f.fillRect(78, 404, 2, 24);
+    f.fillStyle = '#a06a3a';
+    f.fillRect(60, 396, 22, 10);
+    f.fillStyle = '#c0392b';
+    f.fillRect(58, 392, 26, 4);
+    f.fillStyle = '#f0f0e0';
+    f.fillRect(66, 398, 6, 5);
+    f.fillStyle = '#e84a2a';
+    f.fillRect(82, 386, 1, 6);
+    f.fillRect(83, 386, 4, 3);
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
