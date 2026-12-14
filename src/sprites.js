@@ -1182,16 +1182,16 @@ function getBG(theme) {
     f.fillStyle = 'rgba(255,255,255,0.16)';
     for (let i = 0; i < 90; i++) {
       const wx = Math.floor(rnd() * W2);
-      f.fillRect(wx, 156 + Math.floor(rnd() * 36), 6 + Math.floor(rnd() * 10), 1);
+      f.fillRect(wx, 364 + Math.floor(rnd() * 36), 6 + Math.floor(rnd() * 10), 1);
     }
     // morros verde-oscuro ao fundo
     f.fillStyle = '#2a5f3a';
     f.beginPath();
-    f.arc(140, 152, 70, Math.PI, 0);
+    f.arc(140, 360, 70, Math.PI, 0);
     f.fill();
     f.fillStyle = '#3a7a4a';
     f.beginPath();
-    f.arc(430, 156, 62, Math.PI, 0);
+    f.arc(430, 364, 62, Math.PI, 0);
     f.fill();
     // prédios brancos de Copacabana atrás da praia (janelas em grade)
     const roofs = [];
@@ -1199,7 +1199,7 @@ function getBG(theme) {
     while (bx < W2 - 60) {
       const bw = 34 + Math.floor(rnd() * 26);
       const bh = 46 + Math.floor(rnd() * 34);
-      const by = 150 - bh;
+      const by = 358 - bh;
       roofs.push([bx, bw, by]);
       f.fillStyle = rnd() < 0.5 ? '#e8e4da' : '#d8d2c4';
       f.fillRect(bx, by, bw, bh);
@@ -1262,83 +1262,83 @@ function getBG(theme) {
     }
     // mar cobre a base dos morros/prédios (horizonte limpo)
     f.fillStyle = '#1a6ab8';
-    f.fillRect(0, 148, W2, 48);
+    f.fillRect(0, 356, W2, 48);
     f.fillStyle = '#2a86d4';
-    f.fillRect(0, 148, W2, 5);
+    f.fillRect(0, 356, W2, 5);
     // reflexos fatiados dos prédios no mar (ondulação de 1px)
     for (const [rbx, rbw, rby] of roofs) {
-      const rh = Math.min(26, 148 - rby);
+      const rh = Math.min(26, 356 - rby);
       for (let s = 0; s < rh; s += 3) {
         const off = Math.round(Math.sin(s * 0.6 + rbx) * 1.5);
         f.fillStyle = s % 6 === 0 ? 'rgba(240,236,226,0.10)' : 'rgba(240,236,226,0.05)';
-        f.fillRect(rbx + off, 149 + s, rbw, 2);
+        f.fillRect(rbx + off, 357 + s, rbw, 2);
       }
     }
     // espuma da praia (encontro mar/areia)
     f.fillStyle = '#eaf6ff';
-    for (let x = 0; x < W2; x += 6) f.fillRect(x, 193, 4, 2);
+    for (let x = 0; x < W2; x += 6) f.fillRect(x, 401, 4, 2);
     f.fillStyle = 'rgba(234,246,255,0.45)';
-    for (let x = 3; x < W2; x += 7) f.fillRect(x, 196, 3, 1);
+    for (let x = 3; x < W2; x += 7) f.fillRect(x, 404, 3, 1);
     // faixa de areia até a linha do jogo
     f.fillStyle = '#e8d4a0';
-    f.fillRect(0, 197, W2, 43);
+    f.fillRect(0, 405, W2, 43);
     f.fillStyle = '#f7e7bc';
-    f.fillRect(0, 197, W2, 2);
+    f.fillRect(0, 405, W2, 2);
     // granulado/conchinhas na areia (textura de solo estilo Metal Slug)
     f.fillStyle = '#c9ae74';
     for (let i = 0; i < 260; i++) {
-      f.fillRect(Math.floor(rnd() * W2), 200 + Math.floor(rnd() * 38), 2, 1);
+      f.fillRect(Math.floor(rnd() * W2), 408 + Math.floor(rnd() * 38), 2, 1);
     }
     f.fillStyle = '#fff2cc';
     for (let i = 0; i < 60; i++) {
-      f.fillRect(Math.floor(rnd() * W2), 198 + Math.floor(rnd() * 40), 1, 1);
+      f.fillRect(Math.floor(rnd() * W2), 406 + Math.floor(rnd() * 40), 1, 1);
     }
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
       f.fillStyle = '#8a6a40';
-      f.fillRect(ux, 206, 2, 34);
+      f.fillRect(ux, 414, 2, 34);
       f.fillStyle = ['#e84a2a', '#4a9fff', '#ffd23f'][i];
       f.beginPath();
-      f.moveTo(ux - 16, 208);
-      f.lineTo(ux + 18, 208);
-      f.lineTo(ux + 1, 194);
+      f.moveTo(ux - 16, 416);
+      f.lineTo(ux + 18, 416);
+      f.lineTo(ux + 1, 402);
       f.closePath();
       f.fill();
       f.fillStyle = 'rgba(255,255,255,0.55)';
-      f.fillRect(ux - 6, 200, 4, 8);
+      f.fillRect(ux - 6, 408, 4, 8);
     }
     // quiosque de praia (toldo listrado + balcão)
     {
       const kx = 250 + Math.floor(rnd() * 60);
       f.fillStyle = '#8a6a40';
-      f.fillRect(kx, 214, 34, 22);
+      f.fillRect(kx, 422, 34, 22);
       f.fillStyle = '#f4f4f4';
-      f.fillRect(kx + 2, 218, 30, 8);
+      f.fillRect(kx + 2, 426, 30, 8);
       f.fillStyle = '#e84a2a';
-      for (let s = 0; s < 30; s += 6) f.fillRect(kx + 2 + s, 218, 3, 8);
+      for (let s = 0; s < 30; s += 6) f.fillRect(kx + 2 + s, 426, 3, 8);
       f.fillStyle = '#4a9fff';
-      f.fillRect(kx - 2, 208, 38, 6);
+      f.fillRect(kx - 2, 416, 38, 6);
       f.fillStyle = '#ffd23f';
-      f.fillRect(kx - 2, 208, 38, 2);
+      f.fillRect(kx - 2, 416, 38, 2);
     }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
-    f.fillRect(138, 66, 4, 16);
-    f.fillRect(132, 70, 16, 3);
+    f.fillRect(138, 274, 4, 16);
+    f.fillRect(132, 278, 16, 3);
     // palmeiras na areia (base escondida pelos tiles do chão)
     for (let i = 0; i < 6; i++) {
       const px = 60 + i * 160 + Math.floor(rnd() * 40);
       const ph = 62 + Math.floor(rnd() * 14);
       f.fillStyle = '#7a5a34';
       for (let s = 0; s < ph; s += 4) {
-        f.fillRect(px + Math.round(Math.sin(s * 0.12) * 3), 240 - s, 3, 4);
+        f.fillRect(px + Math.round(Math.sin(s * 0.12) * 3), 448 - s, 3, 4);
       }
       f.fillStyle = '#2a7a3a';
       for (let a = 0; a < 6; a++) {
         const ang = (a / 6) * Math.PI * 2;
-        f.fillRect(px + 1 + Math.cos(ang) * 9 - 1, 240 - ph + Math.sin(ang) * 4 - 1, 8, 3);
-        f.fillRect(px + 1 + Math.cos(ang) * 4 - 1, 240 - ph + Math.sin(ang) * 2 - 1, 5, 2);
+        f.fillRect(px + 1 + Math.cos(ang) * 9 - 1, 448 - ph + Math.sin(ang) * 4 - 1, 8, 3);
+        f.fillRect(px + 1 + Math.cos(ang) * 4 - 1, 448 - ph + Math.sin(ang) * 2 - 1, 5, 2);
       }
     }
   } else if (theme === 'morro') {
@@ -1530,14 +1530,14 @@ export function drawBackground(ctx, camX, theme, t) {
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     for (let i = 0; i < 10; i++) {
       const x = (i * 53 + Math.round(t * 12)) % VIEW_W;
-      ctx.fillRect(x, 154 + (i % 4) * 8, 4, 1);
+      ctx.fillRect(x, 362 + (i % 4) * 8, 4, 1);
     }
     // espuma da arrebentação: 2 linhas senoides animadas
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     for (let x = 0; x < VIEW_W; x += 4) {
-      const y1 = 192 + Math.round(Math.sin(x * 0.05 + t * 2.2) * 1.5);
+      const y1 = 400 + Math.round(Math.sin(x * 0.05 + t * 2.2) * 1.5);
       ctx.fillRect(x, y1, 3, 1);
-      const y2 = 196 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
+      const y2 = 404 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
       ctx.fillRect(x, y2, 2, 1);
     }
     // glitter do sol na água: coluna de reflexos pulsantes
@@ -1545,14 +1545,14 @@ export function drawBackground(ctx, camX, theme, t) {
     if (sunX < VIEW_W) {
       ctx.fillStyle = 'rgba(255,246,200,0.30)';
       for (let i = 0; i < 9; i++) {
-        const gy = 152 + i * 4;
+        const gy = 360 + i * 4;
         const gw = 2 + Math.round((Math.sin(t * 3 + i * 1.7) + 1) * 2);
         ctx.fillRect(Math.round(sunX - gw / 2 + Math.sin(t * 2 + i) * 2), gy, gw, 1);
       }
     }
     // caranguejo de lado na areia (passeio lateral + garra de gate)
     const cbx = Math.round(120 + Math.sin(t * 0.5) * 46);
-    const cby = 208;
+    const cby = 416;
     ctx.fillStyle = '#d84a3a';
     ctx.fillRect(cbx, cby, 4, 2);
     ctx.fillRect(cbx - 1, cby + 1, 1, 1);
@@ -1568,18 +1568,18 @@ export function drawBackground(ctx, camX, theme, t) {
       const dir = Math.floor(t / 7) % 2 ? -1 : 1;
       const p = dT / 1.4;
       const dx = Math.round(dir > 0 ? 60 + p * 340 : 400 - p * 340);
-      const dy = Math.round(188 - Math.sin(p * Math.PI) * 26);
+      const dy = Math.round(396 - Math.sin(p * Math.PI) * 26);
       ctx.fillStyle = '#7a8ca0';
       ctx.fillRect(dx, dy, 5, 2);
       ctx.fillRect(dx + (dir > 0 ? 5 : -1), dy - 1, 1, 1);
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.fillRect(dx - dir * 6, 190, 3, 1);
-      ctx.fillRect(dx + dir * 6, 190, 3, 1);
+      ctx.fillRect(dx - dir * 6, 398, 3, 1);
+      ctx.fillRect(dx + dir * 6, 398, 3, 1);
     }
     // banhistas boiando entre o glitter e a arrebentação
     for (let i = 0; i < 3; i++) {
       const bx = Math.round(((i * 173 + t * 5) % (VIEW_W + 60)) - 30);
-      const by = 185 + (i % 2) + Math.round(Math.sin(t * 2 + i * 2.1) * 1);
+      const by = 393 + (i % 2) + Math.round(Math.sin(t * 2 + i * 2.1) * 1);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.fillRect(bx - 2, by + 3, 5, 1);
       ctx.fillStyle = SWIM_CAP;
@@ -1594,7 +1594,7 @@ export function drawBackground(ctx, camX, theme, t) {
       const kx = dir > 0
         ? Math.round(((t * (30 + i * 8) + i * 300) % KITE_SPAN) - 70)
         : Math.round((VIEW_W + 70 - ((t * (24 + i * 6) + i * 300) % KITE_SPAN)));
-      const ky = i === 0 ? 168 : 181;
+      const ky = i === 0 ? 376 : 389;
       const bob = Math.round(Math.sin(t * 2.4 + i * 2) * 1);
       // esteira branca na esteira da prancha
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -1625,13 +1625,13 @@ export function drawBackground(ctx, camX, theme, t) {
       const step = Math.sin(t * 7 + i * 1.9) > 0 ? 1 : 0;
       // cabeça + torso
       ctx.fillStyle = '#d9a066';
-      ctx.fillRect(wx, 202, 2, 2);
+      ctx.fillRect(wx, 410, 2, 2);
       ctx.fillStyle = SHIRTS[i];
-      ctx.fillRect(wx, 204, 2, 4);
+      ctx.fillRect(wx, 412, 2, 4);
       // pernas alternadas
       ctx.fillStyle = '#2a2f3a';
-      ctx.fillRect(wx - step, 208, 1, 3);
-      ctx.fillRect(wx + 1 + step, 208, 1, 3);
+      ctx.fillRect(wx - step, 416, 1, 3);
+      ctx.fillRect(wx + 1 + step, 416, 1, 3);
     }
     // gaivotas com flap senoidal
     for (let i = 0; i < 2; i++) {
@@ -1648,13 +1648,13 @@ export function drawBackground(ctx, camX, theme, t) {
       const shx = ((t * (6 + i * 2) + i * 200) % (VIEW_W + 160)) - 80;
       ctx.fillStyle = 'rgba(20,30,50,0.07)';
       ctx.beginPath();
-      ctx.ellipse(Math.round(shx), 204 + i * 4, 46, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(Math.round(shx), 412 + i * 4, 46, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     // lanchas cruzando o mar (parallax lento)
     for (let i = 0; i < 2; i++) {
       const bxp = ((t * (9 + i * 4) + i * 330) % (VIEW_W + 120)) - 60;
-      const byp = 172 + i * 10 + Math.round(Math.sin(t * 2 + i) * 1.5);
+      const byp = 380 + i * 10 + Math.round(Math.sin(t * 2 + i) * 1.5);
       ctx.fillStyle = '#7a2a1a';
       ctx.fillRect(Math.round(bxp), byp, 16, 3);
       // linha d'água branca no bordo inferior do casco
