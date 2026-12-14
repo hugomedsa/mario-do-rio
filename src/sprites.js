@@ -1532,26 +1532,6 @@ function getBG(theme) {
         f.fillRect(acx + 1, rby - 2, 2, 1);
       }
     }
-    // carros estacionados na orla (midground veicular estilo Metal Slug)
-    {
-      const CAR = ['#c0392b', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12'];
-      let cx = 8;
-      while (cx < W2 - 20) {
-        if (rnd() > 0.42) {
-          const cw = 12 + Math.floor(rnd() * 6);
-          const cy = 350;
-          f.fillStyle = CAR[Math.floor(rnd() * 5)];
-          f.fillRect(cx, cy, cw, 3);
-          f.fillRect(cx + 3, cy - 2, cw - 6, 2);
-          f.fillStyle = '#9adcff';
-          f.fillRect(cx + 4, cy - 1, cw - 8, 1);
-          f.fillStyle = '#1a1a22';
-          f.fillRect(cx + 1, cy + 3, 2, 1);
-          f.fillRect(cx + cw - 3, cy + 3, 2, 1);
-        }
-        cx += 22 + Math.floor(rnd() * 30);
-      }
-    }
     // fios de força entre telhados (catenária aproximada por segmentos)
     f.fillStyle = 'rgba(20,24,30,0.55)';
     for (let i = 1; i < roofs.length; i++) {
@@ -2042,6 +2022,27 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(px3 - 10, py3, 1, 8);
       ctx.fillRect(px3 + 9, py3, 1, 8);
       ctx.fillRect(px3 - 1, py3 + 8, 3, 4);
+    }
+    // trânsito na orla: carros em movimento nas duas direções (estilo MS4)
+    {
+      const CAR = ['#c0392b', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12'];
+      const SPAN = VIEW_W + 60;
+      for (let i = 0; i < 4; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const cw = 12 + (i % 3) * 3;
+        let m = (t * (26 + i * 6) * dir + i * 170 - camX * 0.55) % SPAN;
+        if (m < 0) m += SPAN;
+        const cx = Math.round(m) - 30;
+        const cy = 350;
+        ctx.fillStyle = CAR[i % 5];
+        ctx.fillRect(cx, cy, cw, 3);
+        ctx.fillRect(cx + 3, cy - 2, cw - 6, 2);
+        ctx.fillStyle = '#9adcff';
+        ctx.fillRect(cx + 4, cy - 1, cw - 8, 1);
+        ctx.fillStyle = '#1a1a22';
+        ctx.fillRect(cx + 1, cy + 3, 2, 1);
+        ctx.fillRect(cx + cw - 3, cy + 3, 2, 1);
+      }
     }
     // grade da orla separando a avenida do mar
     {
