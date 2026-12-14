@@ -1364,6 +1364,14 @@ function getBG(theme) {
       g.arc(nx + nw * 0.6, ny, nw * 0.3, 0, Math.PI * 2);
       g.fill();
     }
+    // cirros finos riscando o céu alto
+    g.fillStyle = 'rgba(255,255,255,0.30)';
+    for (let i = 0; i < 4; i++) {
+      const cx2 = 60 + i * 230 + Math.floor(rnd() * 80);
+      const cy2 = 16 + Math.floor(rnd() * 24);
+      g.fillRect(cx2, cy2, 40 + Math.floor(rnd() * 40), 1);
+      g.fillRect(cx2 + 8, cy2 + 2, 24, 1);
+    }
     // ondas estaticas no mar (faixas claras; o brilho animado vem em drawBackground)
     f.fillStyle = 'rgba(255,255,255,0.16)';
     for (let i = 0; i < 90; i++) {
@@ -1412,6 +1420,15 @@ function getBG(theme) {
         for (let wx = bx + 4; wx < bx + bw - 6; wx += 6) {
           f.fillStyle = rnd() < 0.25 ? '#ffd23f' : '#4a5a6a';
           f.fillRect(wx, wy, 3, 3);
+        }
+      }
+      // varandas cariocas: laje saliente com guarda-corpo por andar
+      if (rnd() < 0.45) {
+        for (let fy = by + 3; fy < by + bh - 8; fy += 7) {
+          f.fillStyle = 'rgba(255,255,255,0.5)';
+          f.fillRect(bx, fy + 4, bw - 3, 1);
+          f.fillStyle = 'rgba(0,0,0,0.22)';
+          f.fillRect(bx, fy + 5, bw - 3, 1);
         }
       }
       // andares escuros (banda horizontal) p/ quebrar a grade
@@ -1571,6 +1588,18 @@ function getBG(theme) {
       f.fillStyle = '#fff6c8';
       f.fillRect(lx - 4, 330, 2, 2);
     }
+    // bola de praia encostada na areia
+    for (let i = 0; i < 2; i++) {
+      const blx = 200 + i * 520 + Math.floor(rnd() * 120);
+      f.fillStyle = '#e84a2a';
+      f.fillRect(blx, 424, 4, 2);
+      f.fillStyle = '#f4f4f4';
+      f.fillRect(blx, 426, 2, 2);
+      f.fillStyle = '#4a9fff';
+      f.fillRect(blx + 2, 426, 2, 2);
+      f.fillStyle = 'rgba(0,0,0,0.12)';
+      f.fillRect(blx, 428, 5, 1);
+    }
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
@@ -1628,6 +1657,12 @@ function getBG(theme) {
         f.fillRect(px2, 420, 2, 3);
         f.fillRect(px2 + 2, 420, 2, 3);
       }
+      // gaivota empoleirada no poste da rede
+      f.fillStyle = '#f4f4f4';
+      f.fillRect(vx - 1, 409, 3, 2);
+      f.fillRect(vx + 1, 408, 1, 1);
+      f.fillStyle = '#ffd23f';
+      f.fillRect(vx + 2, 409, 1, 1);
     }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
