@@ -1394,6 +1394,12 @@ function getBG(theme) {
     f.beginPath();
     f.arc(602, 356, 14, Math.PI, 0);
     f.fill();
+    // ilhinho distante à esquerda equilibrando o horizonte
+    f.fillStyle = 'rgba(70,90,110,0.4)';
+    f.beginPath();
+    f.arc(52, 356, 12, Math.PI, 0);
+    f.arc(74, 356, 7, Math.PI, 0);
+    f.fill();
     // morros verde-oscuro ao fundo
     f.fillStyle = '#2a5f3a';
     f.beginPath();
