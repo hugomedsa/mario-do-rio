@@ -46,6 +46,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - Mergulho da gaivota na arrebentação (ciclo 6s: entra fora da tela, mergulho com
   ease quadrático, splash de gotas sobre o azul do mar — não sobre a espuma branca,
   recuperação e saída): `5af90fe` + correção de visibilidade `0113eb5`.
+- Vivacidade do plano do mar: sublinhado escuro na gaivota de mergulho para ler
+  sobre as fachadas (`2a798f6`), bob defasado nas gotas do splash (`a84cb87`),
+  esteira curta nos veleiros igualando o cargueiro (`73820df`).
 
 ### Grading por tema (`main.js`, `f919b10`)
 - `getGrading(theme)` com cache Map: copacabana recebe stops costeiros
