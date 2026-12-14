@@ -981,6 +981,10 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
     for (let i = 0; i < 3; i++) {
       ctx.fillRect(x + 1 + Math.floor(rnd() * 14), y + 5 + Math.floor(rnd() * 9), 1, 1);
     }
+    // bisel fino: sombra de 1px na base e na direita (leitura de volume, bordas finas)
+    ctx.fillStyle = th.lo;
+    ctx.fillRect(x, y + TILE - 1, TILE, 1);
+    ctx.fillRect(x + TILE - 1, y + 3, 1, TILE - 3);
     if (edges & 1) {
       // topo exposto: faixa clara com brilho e pedrinhas
       ctx.fillStyle = th.top;

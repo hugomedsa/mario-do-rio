@@ -51,6 +51,6 @@ elemento e outlines de 1px finos. Mantém estética pixel integer-scaled
 - [x] F2: probe-run 8239 + probe-checkpoint 8240 verdes; FPS 60 (probe-perf 8235).
 - [x] F3–F5: screenshot lido por fase + ERRORS none.
 - [x] F6a itens 10x14 (probe-item 8248, item.png lido)
-- [ ] F6: zoom 3x em player/enemy lendo borda 1px (f*.png).
+- [x] F6: zoom 6x edge.png lendo borda 1px no player + bisel 1px nos tiles (enemies usam o mesmo bake()).
 - [ ] Regressão completa no fim: 8234/8235/8236/8240/8242.
 - [ ] Commit por fase + push.
