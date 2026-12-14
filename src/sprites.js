@@ -1892,6 +1892,44 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(wx2 + 1 + step, 348, 1, 3);
       }
     }
+    // raios do sol girando lentamente
+    ctx.strokeStyle = 'rgba(255,246,200,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ra = t * 0.15 + i * Math.PI / 4;
+      ctx.moveTo(380 + Math.cos(ra) * 24, 52 + Math.sin(ra) * 24);
+      ctx.lineTo(380 + Math.cos(ra) * 33, 52 + Math.sin(ra) * 33);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    // caranguejos lateralizando na areia
+    for (let i = 0; i < 2; i++) {
+      const cx3 = 100 + i * 500 + Math.round(Math.sin(t * 0.7 + i * 3) * 40);
+      const cy3 = 424;
+      const snip = Math.sin(t * 6 + i) > 0 ? 1 : 0;
+      ctx.fillStyle = '#e84a2a';
+      ctx.fillRect(cx3, cy3, 4, 2);
+      ctx.fillRect(cx3 - 1, cy3 - snip, 1, 1);
+      ctx.fillRect(cx3 + 4, cy3 - snip, 1, 1);
+      ctx.fillStyle = '#b03018';
+      ctx.fillRect(cx3 + 1, cy3 + 2, 1, 1);
+      ctx.fillRect(cx3 + 3, cy3 + 2, 1, 1);
+    }
+    // cachorro correndo com a lingua de fora
+    const dx3 = Math.round(((t * 30) % (VIEW_W + 60)) - 30);
+    const hop = Math.abs(Math.sin(t * 8)) * 2;
+    const dy3 = 424 - Math.round(hop);
+    ctx.fillStyle = '#8a5a34';
+    ctx.fillRect(dx3, dy3, 6, 3);
+    ctx.fillRect(dx3 + 5, dy3 - 2, 3, 2);
+    ctx.fillRect(dx3 - 1, dy3 - 1, 2, 1);
+    ctx.fillStyle = '#6a4226';
+    const lg = Math.sin(t * 16) > 0 ? 1 : 0;
+    ctx.fillRect(dx3 + 1 + lg, dy3 + 3, 1, 2);
+    ctx.fillRect(dx3 + 4 - lg, dy3 + 3, 1, 2);
+    ctx.fillStyle = '#e84a2a';
+    ctx.fillRect(dx3 + 7, dy3 - 1, 1, 1);
     // gaivotas planando (eco visual do grito da ambiência)
     ctx.fillStyle = 'rgba(50,56,66,0.85)';
     for (let i = 0; i < 6; i++) {
