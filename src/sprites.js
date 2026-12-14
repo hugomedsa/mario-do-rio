@@ -329,27 +329,44 @@ for (let i = 1; i <= 4; i++) {
 
 const IPAL = {
   g: '#b8c0c8', l: '#8fe070', L: '#4faf3f', c: '#fff6c8', w: '#f4f4f4',
-  m: '#4a9fff', M: '#2a5fb8', k: '#2a2a32',
+  m: '#4a9fff', M: '#2a5fb8', k: '#2a2a32', s: '#e84a2a', y: '#ffd23f',
+  n: '#0a1a3a',
 };
 
 const SPR_ITEM = {
+  // caipirinha 10x14: copo calhado com caipirosca, limao, pedras e canudo
   caipirinha: bake([
-    '..l..',
-    '.cLc.',
-    'wwwww',
-    '.ggg.',
-    '.ggg.',
-    '.ggg.',
-    '..g..',
+    '.....s....',
+    '.....s....',
+    '..llls....',
+    '.wggggg...',
+    '.wglLlg...',
+    '.wgLlcg...',
+    '.wglLlg...',
+    '.wglLcg...',
+    '.wgLlg....',
+    '..wglg....',
+    '..wggg....',
+    '..wggg....',
+    '.wwwwww...',
+    '.wggggw...',
   ], IPAL),
+  // celular 10x14: corpo, tela acesa com apps e botao home
   celular: bake([
-    'kkkkk',
-    'kmmmM',
-    'kmmmM',
-    'kmmmM',
-    'kmmmM',
-    'kmmmM',
-    'kkkkk',
+    '..kkkkkk..',
+    '..knnnnk..',
+    '..knmmnk..',
+    '..kncmck..',
+    '..knmmnk..',
+    '..knmcnk..',
+    '..knnnnk..',
+    '..kkkkkk..',
+    '..kmmmmk..',
+    '..kmyymk..',
+    '..kmmmmk..',
+    '..kkkkkk..',
+    '..........',
+    '..........',
   ], IPAL),
 };
 
@@ -490,8 +507,8 @@ export function drawPlayer(ctx, p, t) {
 
 export function drawItem(ctx, it, t) {
   const img = SPR_ITEM[it.kind] || SPR_ITEM.caipirinha;
-  const ix = Math.round(it.x - 1);
-  const iy = Math.round(it.y - 1) + (it.kind === 'caipirinha' ? Math.round(Math.sin(t * 4)) : 0);
+  const ix = Math.round(it.x + (it.w - img.width) / 2);
+  const iy = Math.round(it.y + it.h - img.height) + (it.kind === 'caipirinha' ? Math.round(Math.sin(t * 4)) : 0);
   ctx.drawImage(img, ix, iy);
   if (it.kind === 'caipirinha') {
     // glint ocasional no canto do copo
