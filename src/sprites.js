@@ -1001,6 +1001,17 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         ctx.fillRect(x + 4, y + 1, 3, 1);
         ctx.fillRect(x + 11, y + 1, 3, 1);
       }
+      if (theme === 'copacabana') {
+        // calçada portuguesa ondulada: fase vem do x mundial p/ continuidade
+        ctx.fillStyle = 'rgba(30,34,44,0.45)';
+        for (let s = 0; s < TILE; s += 2) {
+          ctx.fillRect(x + s, y + 4 + Math.round(Math.sin((x + s) * 0.12) * 1.5), 2, 1);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        for (let s = 0; s < TILE; s += 2) {
+          ctx.fillRect(x + s, y + 6 + Math.round(Math.sin((x + s) * 0.12 + 3.14) * 1.5), 2, 1);
+        }
+      }
       if (theme === 'morro') {
         // brilho molhado da garoa: linha fria no topo + escorrido descendo
         ctx.fillStyle = 'rgba(190,215,255,0.16)';
