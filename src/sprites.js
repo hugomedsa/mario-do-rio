@@ -1736,6 +1736,11 @@ function getBG(theme) {
       f.fillRect(kx - 2, 416, 38, 6);
       f.fillStyle = '#ffd23f';
       f.fillRect(kx - 2, 416, 38, 2);
+      // babados alternados na borda do toldo (assinatura de quiosque MS4)
+      for (let s = 0; s < 38; s += 6) {
+        f.fillStyle = s % 12 === 0 ? '#4a9fff' : '#f4f4f4';
+        f.fillRect(kx - 2 + s, 422, 5, 2);
+      }
       // vendedor atrás do balcão + dois clientes na fila
       f.fillStyle = '#d9a066';
       f.fillRect(kx + 8, 420, 2, 2);
