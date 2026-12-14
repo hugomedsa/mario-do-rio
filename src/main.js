@@ -44,6 +44,7 @@ const STEP = 1000 / 60;
 const SPAWN_X = 32;
 const SPAWN_Y = 208;
 const LIVES = 3;
+const THEME_ACCENT = { copacabana: '#4a9fff', morro: '#f0a060', sambodromo: '#c86a9a' };
 
 const input = new Input(window);
 const particles = new Particles();
@@ -729,7 +730,7 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.fillRect(0, 0, VIEW_W, 16);
   // faixa de acento na cor do tema (amarra o HUD à fase)
-  ctx.fillStyle = { copacabana: '#4a9fff', morro: '#f0a060', sambodromo: '#c86a9a' }[level.theme] || '#ffd23f';
+  ctx.fillStyle = THEME_ACCENT[level.theme] || '#ffd23f';
   ctx.fillRect(0, 16, VIEW_W, 2);
   ctx.font = 'bold 9px "Courier New", monospace';
   ctx.textBaseline = 'alphabetic';
@@ -984,7 +985,7 @@ function render() {
     const by2 = Math.round(96 - (1 - fadeIn) * 12);
     ctx.fillStyle = 'rgba(8,12,18,0.72)';
     ctx.fillRect(bx2, by2, bw2, bh2);
-    ctx.fillStyle = { copacabana: '#4a9fff', morro: '#f0a060', sambodromo: '#c86a9a' }[level.theme] || '#ffd23f';
+    ctx.fillStyle = THEME_ACCENT[level.theme] || '#ffd23f';
     ctx.fillRect(bx2, by2, bw2, 2);
     ctx.fillRect(bx2, by2 + bh2 - 2, bw2, 2);
     ctx.fillStyle = '#fff6c8';

@@ -39,7 +39,7 @@ e boilerplate dos probes. Sem mudar comportamento público
 
 ## Validation checklist
 - [x] P1: verify-visual 8234 + probe-continue 8245 verdes após migração.
-- [ ] P2: grep mostra 1 ocorrência da paleta; verify-visual verde.
+- [x] P2: grep mostra 1 ocorrência da paleta; verify-visual verde.
 - [ ] P3/P4: banner-shot 8237 + probe-boss 8238 + probe-checkpoint 8240 verdes.
 - [ ] Regressão final: 8234/8235/8236/8240/8242/8245.
 - [ ] LOC: main.js < 700 ao fim de P4 (medir com `wc -l`).
