@@ -1598,6 +1598,20 @@ export function drawBackground(ctx, camX, theme, t) {
   ctx.drawImage(bg.feat, W2 - off, 0);
 
   if (theme === 'copacabana') {
+    // gaivotas planando (eco visual do grito da ambiência)
+    ctx.fillStyle = 'rgba(50,56,66,0.85)';
+    for (let i = 0; i < 3; i++) {
+      const gx = Math.round((i * 210 + t * 9) % (VIEW_W + 40)) - 20;
+      const gy = 110 + i * 16 + Math.round(Math.sin(t * 1.1 + i * 2) * 4);
+      const flap = Math.sin(t * 7 + i * 1.7) > 0;
+      ctx.fillRect(gx, gy, 3, 1);
+      ctx.fillRect(gx - 2, gy - (flap ? 1 : 0), 2, 1);
+      ctx.fillRect(gx + 3, gy - (flap ? 1 : 0), 2, 1);
+      if (!flap) {
+        ctx.fillRect(gx - 2, gy + 1, 2, 1);
+        ctx.fillRect(gx + 3, gy + 1, 2, 1);
+      }
+    }
     // brilhos do mar animados (abaixo da espuma estática)
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     for (let i = 0; i < 10; i++) {
