@@ -43,6 +43,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - Parapente, bando em V de gaivotas (5), gaivotas planadoras + empoleirada,
   helicóptero de praia, jato com contrail, rajadas de vento, pedestrians (0.55),
   ciclista (0.55), rally de vôlei, frondes sway, brilho do sol na água.
+- Mergulho da gaivota na arrebentação (ciclo 6s: entra fora da tela, mergulho com
+  ease quadrático, splash de gotas sobre o azul do mar — não sobre a espuma branca,
+  recuperação e saída): `5af90fe` + correção de visibilidade `0113eb5`.
 
 ### Grading por tema (`main.js`, `f919b10`)
 - `getGrading(theme)` com cache Map: copacabana recebe stops costeiros
@@ -65,7 +68,7 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
   areia 1.0 / props de fundo 0.4); nada gruda na tela durante o pan da câmera.
 
 ## Verificação
-- `verify-visual` em portas 8254-8317 → `ERRORS none` em todas;
+- `verify-visual` em portas 8254-8322 → `ERRORS none` em todas;
   matriz completa (run/checkpoint/scale/zoom/swim/boss/audio/banner/continue)
   re-verificada em 8308-8316 no HEAD `5573361` — 11/11 probes verdes;
   `probe-perf` 8306 → `FPS fase1 60`, `FPS fase3 60`.
