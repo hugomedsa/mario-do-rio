@@ -228,6 +228,8 @@ function armAmbLife(name) {
         if (name === 'copacabana') {
           tone(master, w, { f0: 1250, f1: 950, wave: 'sine', dur: 0.13, peak: 0.02 });
           tone(master, w + 0.19, { f0: 1150, f1: 850, wave: 'sine', dur: 0.11, peak: 0.016 });
+          // quebra da onda na areia: ruído filtrado longo, pico <= 0.028
+          swell(master, w + 0.7, 2.4, 0.024, 620);
         } else if (name === 'sambodromo') {
           swell(master, w, 1.3, 0.028, 750);
           // pulso de surdo: 4 batidas graves espaçadas (bateria de samba)
