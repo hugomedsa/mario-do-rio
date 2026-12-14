@@ -1651,6 +1651,9 @@ export function drawBackground(ctx, camX, theme, t) {
       const byp = 172 + i * 10 + Math.round(Math.sin(t * 2 + i) * 1.5);
       ctx.fillStyle = '#7a2a1a';
       ctx.fillRect(Math.round(bxp), byp, 16, 3);
+      // linha d'água branca no bordo inferior do casco
+      ctx.fillStyle = '#e8f4ff';
+      ctx.fillRect(Math.round(bxp), byp + 2, 16, 1);
       ctx.fillStyle = '#f4f4f4';
       ctx.beginPath();
       ctx.moveTo(bxp + 8, byp);
