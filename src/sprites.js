@@ -2142,7 +2142,7 @@ export function drawBackground(ctx, camX, theme, t) {
     ctx.lineWidth = 1;
     // caranguejos lateralizando na areia
     for (let i = 0; i < 2; i++) {
-      const cx3 = 100 + i * 500 + Math.round(Math.sin(t * 0.7 + i * 3) * 40);
+      const cx3 = wrapX(100 + i * 500 - camX, VIEW_W + 160, 80) + Math.round(Math.sin(t * 0.7 + i * 3) * 40);
       const cy3 = 424;
       const snip = Math.sin(t * 6 + i) > 0 ? 1 : 0;
       ctx.fillStyle = '#e84a2a';
@@ -2154,7 +2154,7 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(cx3 + 3, cy3 + 2, 1, 1);
     }
     // cachorro correndo com a lingua de fora
-    const dx3 = Math.round(((t * 30) % (VIEW_W + 60)) - 30);
+    const dx3 = wrapX(t * 30 - camX, VIEW_W + 60, 30);
     const hop = Math.abs(Math.sin(t * 8)) * 2;
     const dy3 = 424 - Math.round(hop);
     ctx.fillStyle = '#8a5a34';
@@ -2225,7 +2225,7 @@ export function drawBackground(ctx, camX, theme, t) {
       }
     }
     // caranguejo de lado na areia (passeio lateral + garra de gate)
-    const cbx = Math.round(120 + Math.sin(t * 0.5) * 46);
+    const cbx = wrapX(120 - camX, VIEW_W + 120, 60) + Math.round(Math.sin(t * 0.5) * 46);
     const cby = 416;
     ctx.fillStyle = '#d84a3a';
     ctx.fillRect(cbx, cby, 4, 2);
