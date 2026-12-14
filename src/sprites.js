@@ -2435,6 +2435,27 @@ export function drawBackground(ctx, camX, theme, t) {
         }
       }
     }
+    // pescadores na beira-mar com boia balançando
+    for (let i = 0; i < 3; i++) {
+      const fx = wrapX(230 + i * 470 - camX, VIEW_W + 240, 120);
+      if (fx < -12 || fx > VIEW_W + 12) continue;
+      ctx.fillStyle = i === 0 ? '#3a6a8a' : i === 1 ? '#c0392b' : '#2a7a3a';
+      ctx.fillRect(fx, 395, 3, 6);
+      ctx.fillStyle = '#d9a066';
+      ctx.fillRect(fx, 393, 2, 2);
+      ctx.fillStyle = '#8a5a34';
+      ctx.fillRect(fx + 3, 396, 1, 1);
+      ctx.fillRect(fx + 4, 394, 1, 1);
+      ctx.fillRect(fx + 5, 392, 1, 1);
+      ctx.fillRect(fx + 6, 390, 1, 1);
+      const bob = Math.round(Math.sin(t * 2 + i * 2) * 1);
+      ctx.fillStyle = 'rgba(240,250,255,0.7)';
+      ctx.fillRect(fx + 6, 391, 1, 4 + bob);
+      ctx.fillStyle = '#e84a2a';
+      ctx.fillRect(fx + 6, 395 + bob, 2, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
+      ctx.fillRect(fx, 402, 3, 1);
+    }
     // boias de sinalização balançando no mar
     for (let i = 0; i < 3; i++) {
       const bx4 = wrapX(140 + i * 260 - camX * 0.4, VIEW_W + 120, 60) + Math.round(Math.sin(t * 1.2 + i * 2) * 2);
