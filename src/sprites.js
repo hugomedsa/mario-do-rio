@@ -807,7 +807,7 @@ export function drawDeco(ctx, camX, theme, t) {
   const cell = 96;
   const i0 = Math.floor(par / cell) - 1;
   const i1 = Math.floor((par + VIEW_W) / cell) + 1;
-  const base = 216;
+  const base = 440;
   const seed0 = theme === 'copacabana' ? 11 : theme === 'morro' ? 22 : 33;
   for (let i = i0; i <= i1; i++) {
     const rnd = seeded((i * 2654435761 + seed0) >>> 0);
@@ -1345,22 +1345,22 @@ function getBG(theme) {
     // morro ao fundo
     f.fillStyle = '#2a3560';
     f.beginPath();
-    f.arc(240, 210, 130, Math.PI, 0);
+    f.arc(240, 418, 130, Math.PI, 0);
     f.fill();
     // face do morro pontilhada de luzes (evita semicírculo liso)
     for (let i = 0; i < 150; i++) {
       const ang = Math.PI + rnd() * Math.PI;
       const rr = 20 + rnd() * 105;
       const px = Math.round(240 + Math.cos(ang) * rr);
-      const py = Math.round(210 + Math.sin(ang) * rr);
-      if (py > 200) continue;
+      const py = Math.round(418 + Math.sin(ang) * rr);
+      if (py > 408) continue;
       f.fillStyle = rnd() < 0.35 ? 'rgba(255,210,63,0.45)' : 'rgba(10,14,26,0.5)';
       f.fillRect(px, py, 2, 2);
     }
     // favela distante na vertente (camada escura e menor)
     for (let hx = 112; hx < 372; hx += 6 + Math.floor(rnd() * 5)) {
       const dx = hx - 240;
-      const yd = 210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
+      const yd = 418 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
       const hw = 6 + Math.floor(rnd() * 6);
       const hh = 6 + Math.floor(rnd() * 7);
       f.fillStyle = '#161d33';
@@ -1369,7 +1369,7 @@ function getBG(theme) {
     // favela colada na vertente do morro (silhuetas com janelas acesas)
     for (let hx = 118; hx < 366; hx += 9 + Math.floor(rnd() * 7)) {
       const dx = hx - 240;
-      const yd = 210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
+      const yd = 418 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx));
       const hw = 8 + Math.floor(rnd() * 8);
       const hh = 9 + Math.floor(rnd() * 10);
       f.fillStyle = '#1c2540';
@@ -1388,8 +1388,8 @@ function getBG(theme) {
     for (let i = 0; i < 6; i++) {
       const x0 = 128 + i * 40;
       const dx0 = x0 - 240;
-      const y0 = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dx0 * dx0))) - 5;
-      if (y0 > 196) continue;
+      const y0 = Math.round(418 - Math.sqrt(Math.max(0, 130 * 130 - dx0 * dx0))) - 5;
+      if (y0 > 404) continue;
       f.fillStyle = 'rgba(10,12,18,0.55)';
       f.fillRect(x0, y0, 30, 1);
       for (let s = 0; s < 3; s++) {
@@ -1401,7 +1401,7 @@ function getBG(theme) {
     let prevPole = null;
     for (let hx = 130; hx < 360; hx += 46) {
       const dx = hx - 240;
-      const yd = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx)));
+      const yd = Math.round(418 - Math.sqrt(Math.max(0, 130 * 130 - dx * dx)));
       f.fillStyle = '#10141f';
       f.fillRect(hx, yd - 14, 1, 14);
       f.fillRect(hx - 3, yd - 13, 7, 1);
@@ -1423,7 +1423,7 @@ function getBG(theme) {
     while (x < W2) {
       const w = 22 + Math.floor(rnd() * 18);
       const h = 30 + Math.floor(rnd() * 40);
-      const y = 200 - h;
+      const y = 408 - h;
       f.fillStyle = cols[Math.floor(rnd() * cols.length)];
       f.fillRect(x, y, w, h);
       f.fillStyle = 'rgba(0,0,0,0.25)';
@@ -1460,11 +1460,11 @@ function getBG(theme) {
       x += w + 2 + Math.floor(rnd() * 8);
     }
     // neblina urbana na base do morro (luz da cidade subindo)
-    const mist = f.createLinearGradient(0, 172, 0, 200);
+    const mist = f.createLinearGradient(0, 380, 0, 408);
     mist.addColorStop(0, 'rgba(240,160,96,0)');
     mist.addColorStop(1, 'rgba(240,160,96,0.20)');
     f.fillStyle = mist;
-    f.fillRect(0, 172, W2, 28);
+    f.fillRect(0, 380, W2, 28);
     bgCache.set(theme, { sky, feat, lit });
     return bgCache.get(theme);
   } else {
@@ -1690,14 +1690,14 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // garoa leve com respingos no chão (clima do morro)
     ctx.fillStyle = 'rgba(200,220,255,0.30)';
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 90; i++) {
       const rx = (i * 61 + Math.round(t * 90)) % (VIEW_W + 20);
       const ry = (i * 37 + Math.round(t * 160)) % VIEW_H;
       ctx.fillRect(rx - 4, ry, 1, 4);
     }
     ctx.fillStyle = 'rgba(200,220,255,0.22)';
     for (let i = 0; i < 8; i++) {
-      if (Math.sin(t * 5 + i * 2) > 0.6) ctx.fillRect((i * 67) % VIEW_W, 214, 2, 1);
+      if (Math.sin(t * 5 + i * 2) > 0.6) ctx.fillRect((i * 67) % VIEW_W, 422, 2, 1);
     }
     // relâmpago distante suave a cada ~13s
     if (t % 13 < 0.12) {
@@ -1708,7 +1708,7 @@ export function drawBackground(ctx, camX, theme, t) {
     for (let c = 0; c < 2; c++) {
       const cx = c === 0 ? 300 : 170;
       const dxc = cx - 240;
-      const cy = Math.round(210 - Math.sqrt(Math.max(0, 130 * 130 - dxc * dxc))) - 18;
+      const cy = Math.round(418 - Math.sqrt(Math.max(0, 130 * 130 - dxc * dxc))) - 18;
       let sx = cx - off;
       if (sx > VIEW_W) sx -= W2;
       if (sx < -8 || sx > VIEW_W) continue;
@@ -1727,16 +1727,16 @@ export function drawBackground(ctx, camX, theme, t) {
     ctx.strokeStyle = 'rgba(16,20,30,0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, 96.5);
-    ctx.lineTo(VIEW_W, 78.5);
-    ctx.moveTo(0, 103.5);
-    ctx.lineTo(VIEW_W, 85.5);
+    ctx.moveTo(0, 304.5);
+    ctx.lineTo(VIEW_W, 286.5);
+    ctx.moveTo(0, 311.5);
+    ctx.lineTo(VIEW_W, 293.5);
     ctx.stroke();
     for (let k = 0; k < 3; k++) {
       const u1 = ((t * 12 + k * 170) % (VIEW_W + 40)) - 20;
       const u2 = VIEW_W - (((t * 12 + k * 170) % (VIEW_W + 40)) - 20);
-      const c1y = 96 - (18 * u1) / VIEW_W;
-      const c2y = 103 - (18 * u2) / VIEW_W;
+      const c1y = 304 - (18 * u1) / VIEW_W;
+      const c2y = 311 - (18 * u2) / VIEW_W;
       ctx.fillStyle = '#10141f';
       ctx.fillRect(Math.round(u1), Math.round(c1y), 1, 3);
       ctx.fillRect(Math.round(u2), Math.round(c2y), 1, 3);
