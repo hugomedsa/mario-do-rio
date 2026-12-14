@@ -2062,6 +2062,12 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillStyle = rfl === 1 ? 'rgba(243,156,18,0.25)' : 'rgba(243,156,18,0.15)';
       ctx.fillRect(539, 426, 9, 2);
       ctx.fillRect(541, 430, 5, 1);
+      // gaivota empoleirada na borda do barril
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(535, 412, 3, 2);
+      ctx.fillRect(535, 411, 1, 1);
+      ctx.fillStyle = '#f39c12';
+      ctx.fillRect(534, 412, 1, 1);
     }
     // trânsito na orla: carros em movimento nas duas direções (estilo MS4)
     {
