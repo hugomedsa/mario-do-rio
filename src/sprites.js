@@ -1545,6 +1545,16 @@ function getBG(theme) {
         f.fillRect(px, py, 1, 1);
       }
     }
+    // frota de pesca ancorada no horizonte (midground denso estilo MS4)
+    const brnd = seeded(77);
+    for (let i = 0; i < 7; i++) {
+      const bx3 = 40 + i * 180 + Math.floor(brnd() * 90);
+      const bw3 = 7 + Math.floor(brnd() * 6);
+      f.fillStyle = 'rgba(30,44,60,0.85)';
+      f.fillRect(bx3, 353, bw3, 3);
+      f.fillRect(bx3 + 2, 350, 1, 3);
+      if (brnd() > 0.5) f.fillRect(bx3 + bw3 - 3, 351, 2, 2);
+    }
     // mar cobre a base dos morros/prédios (horizonte limpo)
     f.fillStyle = '#1a6ab8';
     f.fillRect(0, 356, W2, 48);
