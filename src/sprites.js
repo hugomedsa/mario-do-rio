@@ -1486,7 +1486,7 @@ function getBG(theme) {
     g.arc(400, 48, 14, 0, Math.PI * 2);
     g.fill();
     for (let tier = 0; tier < 3; tier++) {
-      const y = 150 + tier * 16;
+      const y = 358 + tier * 16;
       f.fillStyle = tier % 2 ? '#1c1040' : '#150c30';
       f.fillRect(0, y, W2, 16);
       f.fillStyle = '#2a1a52';
@@ -1500,7 +1500,7 @@ function getBG(theme) {
     }
     // cordão de bandeirinhas sobre a arquibancada
     for (let gx = 0; gx < W2; gx += 12) {
-      const fy = 144 + Math.round(Math.sin(gx * 0.05) * 2);
+      const fy = 352 + Math.round(Math.sin(gx * 0.05) * 2);
       f.fillStyle = ['#e84a2a', '#ffd23f', '#8fe070', '#4a9fff'][Math.floor(gx / 12) % 4];
       f.beginPath();
       f.moveTo(gx, fy);
@@ -1794,7 +1794,7 @@ export function drawBackground(ctx, camX, theme, t) {
     // cordão de bandeirinhas sobre a avenida (catenária senoidal + cores em ciclo)
     for (let i = 0; i < 24; i++) {
       const fx = 8 + i * 20;
-      const fy = 112 + Math.round(Math.sin(i * 0.55) * 5);
+      const fy = 320 + Math.round(Math.sin(i * 0.55) * 5);
       ctx.fillStyle = FW_COLORS[i % FW_COLORS.length];
       ctx.fillRect(fx, fy, 3, 4);
     }
@@ -1803,13 +1803,13 @@ export function drawBackground(ctx, camX, theme, t) {
     ctx.beginPath();
     for (let i = 0; i < 24; i++) {
       const fx = 8 + i * 20;
-      const fy = 112 + Math.round(Math.sin(i * 0.55) * 5);
+      const fy = 320 + Math.round(Math.sin(i * 0.55) * 5);
       if (i === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
     }
     ctx.stroke();
     // espelhinho suspenso no centro: cabos + esfera com facetas girando
     const mbx = 240;
-    const mby = 84;
+    const mby = 292;
     ctx.fillStyle = '#1a1030';
     ctx.fillRect(mbx - 24, 0, 1, mby - 6);
     ctx.fillRect(mbx + 24, 0, 1, mby - 6);
@@ -1837,7 +1837,7 @@ export function drawBackground(ctx, camX, theme, t) {
     if (fwT < 1.1) {
       const seed = Math.floor(t / 3.4);
       const fxw = 60 + ((seed * 137) % 360);
-      const fyw = 46 + ((seed * 71) % 38);
+      const fyw = 254 + ((seed * 71) % 38);
       const r = fwT * 26;
       const fade = 1 - fwT / 1.1;
       const col = FW_COLORS[seed % 4];
@@ -1870,8 +1870,8 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillStyle = 'rgba(255,246,200,0.10)';
       ctx.beginPath();
       ctx.moveTo(bx, 0);
-      ctx.lineTo(bx - 40, 150);
-      ctx.lineTo(bx + 40, 150);
+      ctx.lineTo(bx - 40, 358);
+      ctx.lineTo(bx + 40, 358);
       ctx.closePath();
       ctx.fill();
     }
@@ -1885,12 +1885,12 @@ export function drawBackground(ctx, camX, theme, t) {
     // onda do público (faixa suave, sem borda dura)
     const band = ((t * 40) % (VIEW_W + 160)) - 80;
     ctx.fillStyle = 'rgba(255,255,255,0.03)';
-    ctx.fillRect(band - 20, 150, 100, 48);
+    ctx.fillRect(band - 20, 358, 100, 48);
     ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.fillRect(band, 150, 60, 48);
+    ctx.fillRect(band, 358, 60, 48);
     // carro alegórico desfilando atrás da linha de jogo
     const fx = ((t * 26) % (VIEW_W + 300)) - 150;
-    const fy = 198;
+    const fy = 406;
     ctx.fillStyle = '#3a1a5a';
     ctx.fillRect(Math.round(fx), fy, 96, 16);
     ctx.fillStyle = '#ffd23f';
@@ -1912,7 +1912,7 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // 2º carro alegórico (mais lento, fase deslocada)
     const fx2 = ((t * 18 + 500) % (VIEW_W + 340)) - 170;
-    const fy2 = 202;
+    const fy2 = 410;
     ctx.fillStyle = '#1a3a5a';
     ctx.fillRect(Math.round(fx2), fy2, 72, 12);
     ctx.fillStyle = '#4a9fff';
@@ -1932,19 +1932,19 @@ export function drawBackground(ctx, camX, theme, t) {
     // glow sticks na arquibancada
     for (let i = 0; i < 12; i++) {
       const gx = (i * 107) % VIEW_W;
-      const gy = 156 + (i % 3) * 14;
+      const gy = 364 + (i % 3) * 14;
       ctx.fillStyle = ['#8fe070', '#ff6a9a', '#4a9fff'][i % 3];
       ctx.fillRect(gx + Math.round(Math.sin(t * 3 + i * 2) * 5), gy, 2, 2);
     }
     // confete caindo sobre a pista (40 pontos seeded, zero alloc)
     for (let i = 0; i < 40; i++) {
       const cx = (i * 97 + 13) % VIEW_W;
-      const cy = 118 + ((i * 53 + t * 40) % 92);
+      const cy = 326 + ((i * 53 + t * 40) % 92);
       ctx.fillStyle = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070', '#fff6c8'][i % 5];
       ctx.fillRect(cx + Math.round(Math.sin(t * 2 + i) * 3), cy, 2, 1);
     }
     // público pulando em ondas (3 fileiras sobre a arquibancada)
-    const rows = [154, 170, 186];
+    const rows = [362, 378, 394];
     const waveX = (t * 70) % (VIEW_W + 160) - 80;
     for (let r = 0; r < 3; r++) {
       for (let px = 0; px < VIEW_W; px += 9) {
