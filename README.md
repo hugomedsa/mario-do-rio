@@ -49,7 +49,7 @@ Rodam no desktop via `ssh t-desktop` com `MDR_EXE` apontando para o
 
 ## Fase 1 (Copacabana) — nível de detalhe MS4
 
-21 passes de sprite elevaram a fase 1 ao nível de detalhe do Metal Slug 4
+30 commits de arte em `src/` elevaram a fase 1 ao nível de detalhe do Metal Slug 4
 (caminhos de parallax 0.15/0.4/0.55/0.75/1.0, ~25 atores animados, tráfego,
 fogo/fumaça, água viva). Inventário completo e matriz de verificação em
 `PLAN-fase1-ms4.md`. A oclusão de foreground (`PLAN-fase1-fg.md`) segue
