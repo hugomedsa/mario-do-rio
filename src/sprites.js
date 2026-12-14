@@ -2035,7 +2035,8 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // barril em chamas com coluna de fumaça (assinatura ambiental MS4)
     {
-      const bx2 = 540;
+      const bx2 = 540 - Math.round(camX);
+      if (bx2 > -24 && bx2 < VIEW_W + 24) {
       ctx.fillStyle = '#6a4a2a';
       ctx.fillRect(bx2, 414, 7, 9);
       ctx.fillStyle = '#4a331a';
@@ -2053,31 +2054,36 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillStyle = s === 0 ? 'rgba(90,90,95,0.35)' : s === 1 ? 'rgba(90,90,95,0.26)' : 'rgba(90,90,95,0.17)';
         ctx.fillRect(bx2 + 1 + (s % 2), sy, 4 - (s % 2), 3);
       }
+      }
     }
     // jorros de espuma subindo na linha da arrebentação (3 pontos, ciclo 5s)
     {
       const SPOT = [150, 380, 590];
       for (let i = 0; i < 3; i++) {
         const ph = (t + i * 1.7) % 5;
+        // jorro no plano do mar (parallax 0.4) com wrap, como a espuma
+        const sx = ((SPOT[i] - Math.round(camX * 0.4)) % (VIEW_W + 120) + VIEW_W + 120) % (VIEW_W + 120) - 60;
         if (ph < 0.7) {
           const h = Math.round(12 * Math.sin((ph / 0.7) * Math.PI));
           ctx.fillStyle = 'rgba(240,250,255,0.8)';
-          ctx.fillRect(SPOT[i], 404 - h, 2, h);
-          ctx.fillRect(SPOT[i] - 3, 402, 8, 2);
-          ctx.fillRect(SPOT[i] - 1, 404 - h - 2, 4, 2);
+          ctx.fillRect(sx, 404 - h, 2, h);
+          ctx.fillRect(sx - 3, 402, 8, 2);
+          ctx.fillRect(sx - 1, 404 - h - 2, 4, 2);
         }
       }
-      // reflexo tremulante do barril na areia molhada
-      const rfl = Math.sin(t * 11) > 0 ? 1 : 0;
-      ctx.fillStyle = rfl === 1 ? 'rgba(243,156,18,0.25)' : 'rgba(243,156,18,0.15)';
-      ctx.fillRect(539, 426, 9, 2);
-      ctx.fillRect(541, 430, 5, 1);
-      // gaivota empoleirada na borda do barril
-      ctx.fillStyle = '#f4f4f4';
-      ctx.fillRect(535, 412, 3, 2);
-      ctx.fillRect(535, 411, 1, 1);
-      ctx.fillStyle = '#f39c12';
-      ctx.fillRect(534, 412, 1, 1);
+      // reflexo tremulante do barril na areia molhada + gaivota empoleirada
+      const brx = 540 - Math.round(camX);
+      if (brx > -24 && brx < VIEW_W + 24) {
+        const rfl = Math.sin(t * 11) > 0 ? 1 : 0;
+        ctx.fillStyle = rfl === 1 ? 'rgba(243,156,18,0.25)' : 'rgba(243,156,18,0.15)';
+        ctx.fillRect(brx - 1, 426, 9, 2);
+        ctx.fillRect(brx + 1, 430, 5, 1);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(brx - 5, 412, 3, 2);
+        ctx.fillRect(brx - 5, 411, 1, 1);
+        ctx.fillStyle = '#f39c12';
+        ctx.fillRect(brx - 6, 412, 1, 1);
+      }
     }
     // trânsito na orla: carros em movimento nas duas direções (estilo MS4)
     {
