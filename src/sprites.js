@@ -1171,6 +1171,43 @@ function getBG(theme) {
   g.fillStyle = grad;
   g.fillRect(0, 0, VIEW_W, VIEW_H);
 
+  // camada distante (parallax 0.15): silhuetas neblinosas p/ profundidade
+  const far = document.createElement('canvas');
+  far.width = W2;
+  far.height = VIEW_H;
+  const fg = far.getContext('2d');
+  const frnd = seeded(theme === 'morro' ? 44 : theme === 'sambodromo' ? 55 : 66);
+  if (theme === 'copacabana') {
+    fg.fillStyle = 'rgba(96,116,152,0.30)';
+    fg.beginPath(); fg.arc(120, 352, 90, Math.PI, 0); fg.fill();
+    fg.beginPath(); fg.arc(480, 356, 70, Math.PI, 0); fg.fill();
+    fg.fillStyle = 'rgba(255,255,255,0.10)';
+    fg.fillRect(0, 336, W2, 20);
+  } else if (theme === 'morro') {
+    fg.fillStyle = 'rgba(38,48,88,0.42)';
+    fg.beginPath(); fg.moveTo(0, 330);
+    for (let x = 0; x <= W2; x += 16) {
+      fg.lineTo(x, 300 - Math.round(Math.sin(x * 0.013) * 26 + Math.sin(x * 0.041) * 8));
+    }
+    fg.lineTo(W2, VIEW_H); fg.lineTo(0, VIEW_H); fg.fill();
+    fg.fillStyle = 'rgba(255,210,63,0.35)';
+    for (let i = 0; i < 40; i++) {
+      fg.fillRect(Math.floor(frnd() * W2), 292 + Math.floor(frnd() * 36), 1, 1);
+    }
+  } else {
+    for (let x = 0; x < W2; ) {
+      const bw = 18 + Math.floor(frnd() * 30);
+      const bh = 36 + Math.floor(frnd() * 60);
+      fg.fillStyle = 'rgba(26,18,54,0.50)';
+      fg.fillRect(x, 340 - bh, bw, bh);
+      if (frnd() < 0.5) {
+        fg.fillStyle = 'rgba(255,210,63,0.30)';
+        fg.fillRect(x + 3, 340 - bh + 4, 2, 2);
+      }
+      x += bw + 4 + Math.floor(frnd() * 10);
+    }
+  }
+
   const feat = document.createElement('canvas');
   feat.width = W2;
   feat.height = VIEW_H;
@@ -1486,7 +1523,7 @@ function getBG(theme) {
     mist.addColorStop(1, 'rgba(240,160,96,0.20)');
     f.fillStyle = mist;
     f.fillRect(0, 380, W2, 28);
-    bgCache.set(theme, { sky, feat, lit });
+    bgCache.set(theme, { sky, feat, far, lit });
     return bgCache.get(theme);
   } else {
     // sambodromo: estrelas + lua + arquibancada (público em pontos)
@@ -1531,7 +1568,7 @@ function getBG(theme) {
       f.fill();
     }
   }
-  const out = { sky, feat, lit: [] };
+  const out = { sky, feat, far, lit: [] };
   bgCache.set(theme, out);
   return out;
 }
@@ -1542,6 +1579,9 @@ const FW_COLORS = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070'];
 export function drawBackground(ctx, camX, theme, t) {
   const bg = getBG(theme);
   ctx.drawImage(bg.sky, 0, 0);
+  const off2 = Math.round((camX * 0.15) % W2);
+  ctx.drawImage(bg.far, -off2, 0);
+  ctx.drawImage(bg.far, W2 - off2, 0);
   const off = Math.round((camX * 0.4) % W2);
   ctx.drawImage(bg.feat, -off, 0);
   ctx.drawImage(bg.feat, W2 - off, 0);
