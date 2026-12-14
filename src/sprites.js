@@ -732,11 +732,14 @@ function drawBoss(ctx, e, t) {
   // pernas
   R(-8, -14 + bob, 6, 14 - bob, '#f0f0f0');
   R(2, -14, 6, 14, '#e2e2e2');
+  R(6, -14, 2, 14, '#c8c8c8'); // sombra da perna direita (volume)
   R(-9, -3, 8, 3, '#2a2a32');
   R(1, -3, 8, 3, '#2a2a32');
   // torso terno
   R(-11, -34 + bob, 22, 21, '#f4f4f4');
   R(-11, -34 + bob, 4, 21, '#dcdcdc');
+  R(9, -34 + bob, 2, 21, '#dcdcdc'); // sombra do ombro direito
+  R(-6, -35 + bob, 12, 1, '#c88a5c'); // sombra do queixo
   R(-3, -34 + bob, 2, 21, '#1a1a22'); // gravata
   R(-2, -32 + bob, 4, 8, '#ffd23f'); // distintivo? nao: lenço
   // braço com garrafa (aponta pro player)
@@ -746,6 +749,7 @@ function drawBoss(ctx, e, t) {
   R(16, -41 + bob, 3, 2, '#ffd23f');
   // cabeça
   R(-7, -48 + bob, 14, 14, '#d99a6c');
+  R(4, -44 + bob, 3, 10, '#c88a5c'); // sombra lateral da cabeça
   R(-7, -48 + bob, 14, 4, '#3a2a1a'); // cabelo
   R(-7, -43 + bob, 14, 3, '#1a1a22'); // óculos
   R(-4, -37 + bob, 8, 2, '#5a3a2a'); // bigode
