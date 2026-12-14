@@ -55,6 +55,8 @@ let bossCardT = 0;
 let bossSeen = false;
 let checkpoints = [];
 let cpIndex = -1;
+let contT = 0;
+let continues = 2;
 let t = 0;
 let score = 0;
 let coins = 0;
@@ -201,6 +203,8 @@ function startGame() {
   score = 0;
   coins = 0;
   lives = LIVES;
+  continues = 2;
+  contT = 0;
   loadLevel(0);
   state = 'playing';
   stateT = 0;
@@ -412,10 +416,21 @@ function updatePlaying() {
       deathDone = true;
       lives -= 1;
       if (lives <= 0) {
-        state = 'gameover';
-        stateT = 0;
-        Sfx.play('gameover');
-        Sfx.setAmbience(null);
+        if (continues > 0) {
+          // arcade: tela CONTINUE com contagem em vez de gameover direto
+          continues -= 1;
+          contT = 9;
+          state = 'continue';
+          stateT = 0;
+          deathDone = false;
+          Sfx.play('start');
+          Sfx.setAmbience(null);
+        } else {
+          state = 'gameover';
+          stateT = 0;
+          Sfx.play('gameover');
+          Sfx.setAmbience(null);
+        }
       } else {
         // respawn no último checkpoint ativado (ou no início da fase)
         const cp = cpIndex >= 0 ? checkpoints[cpIndex] : null;
@@ -631,6 +646,23 @@ function step() {
     return;
   }
 
+  if (state === 'continue') {
+    stateT++;
+    if (stateT % 60 === 0 && contT > 0) {
+      contT -= 1;
+      Sfx.play('land');
+    }
+    if (contT <= 0) {
+      state = 'gameover';
+      stateT = 0;
+      Sfx.play('gameover');
+      Sfx.setAmbience(null);
+      return;
+    }
+    if (input.press('start')) resumeFromCheckpoint();
+    return;
+  }
+
   if (state === 'gameover' || state === 'win') {
     particles.update();
     if (state === 'win' && stateT > 30 && stateT % 42 === 0) {
@@ -646,6 +678,27 @@ function step() {
       Sfx.setAmbience(null);
     }
   }
+}
+
+// Retoma a fase no último checkpoint ativado após um CONTINUE confirmado.
+function resumeFromCheckpoint() {
+  const cp = cpIndex >= 0 ? checkpoints[cpIndex] : null;
+  lives = LIVES;
+  if (cp) {
+    player.x = cp.x - player.w / 2;
+    player.y = cp.y - player.h - 1;
+  } else {
+    spawnPlayer();
+  }
+  player.vx = 0;
+  player.vy = 0;
+  player.dead = false;
+  player.invuln = 90;
+  deathDone = false;
+  camX = Math.round(cameraFor(player.x + player.w / 2, grid));
+  state = 'playing';
+  stateT = 0;
+  Sfx.setAmbience(grid.theme);
 }
 
 // ---------- desenho ----------
@@ -969,6 +1022,14 @@ function render() {
     drawOverlay('FASE LIMPA!', next ? `A seguir: ${next.name}` : 'Última fase!');
   } else if (state === 'gameover') {
     drawOverlay('ACABOU, PARÇA', 'Enter pra voltar ao início');
+  } else if (state === 'continue') {
+    drawOverlay('CONTINUE?', `Enter ou toque = continuar · ${contT}s`);
+    ctx.save();
+    ctx.fillStyle = '#ffd23f';
+    ctx.font = 'bold 44px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(contT), VIEW_W / 2, 104);
+    ctx.restore();
   } else if (state === 'win') {
     drawOverlay('REI DO RIO!', 'Enter pra jogar de novo');
   }
@@ -999,6 +1060,9 @@ function frame(now) {
 
 const unlockAudio = () => Sfx.init();
 window.addEventListener('pointerdown', unlockAudio, { once: true });
+window.addEventListener('pointerdown', () => {
+  if (state === 'continue') resumeFromCheckpoint();
+});
 window.addEventListener('keydown', unlockAudio, { once: true });
 
 // Hook de verificação/depuração (exposto para os scripts de teste).
@@ -1025,6 +1089,8 @@ window.__mdr = {
   get state() {
     return {
       scene: state,
+      cont: contT,
+      continues,
       score,
       lives,
       music: Music.current,
