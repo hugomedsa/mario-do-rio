@@ -24,9 +24,12 @@ e boilerplate dos probes. Sem mudar comportamento público
 3. **P3 split UI**: `src/ui.js` com `drawHUD`, `drawOverlay`, `drawTitle`,
    `drawOverlayContinue` recebendo `(ctx, state…, t)`; main.js importa.
    Sem tocar `src/sprites.js`.
-4. **P4 split cenas**: `src/scenes.js` com máquina de cenas (title/playing/
-   paused/clear/continue/gameover/win) movendo os blocos `if (state === …)`
-   de update/draw; main.js fica com loop+input+checkpoints.
+4. **P4 split cenas** — RE-SCOPE pendente de aprovação: o estado de cenas
+   (~30 `let` de módulo) é compartilhado entre os ramos update/render; extrair
+   é reescrita, não movimentação. Opção A: manter a máquina em main.js e fechar
+   o PLAN-11 após P5. Opção B: após `/compact`, extrair `updatePlaying` +
+   dispatch de cenas para `src/scenes.js` via factory `createScenes()` (mudanças
+   mecânicas nos call sites + regressão completa).
 5. **P5 docs**: README curto com mapa de módulos (não é README existente?
    criar só se ausente — verificar).
 
@@ -40,6 +43,7 @@ e boilerplate dos probes. Sem mudar comportamento público
 ## Validation checklist
 - [x] P1: verify-visual 8234 + probe-continue 8245 verdes após migração.
 - [x] P2: grep mostra 1 ocorrência da paleta; verify-visual verde.
-- [ ] P3/P4: banner-shot 8237 + probe-boss 8238 + probe-checkpoint 8240 verdes.
+- [x] P3: banner-shot 8237 + probe-checkpoint 8240 verdes com src/ui.js (7f5a217).
+- [ ] P4: decisão pendente (A: fechar plano / B: extrair após /compact).
 - [ ] Regressão final: 8234/8235/8236/8240/8242/8245.
-- [ ] LOC: main.js < 700 ao fim de P4 (medir com `wc -l`).
+- [ ] LOC: main.js < 700 — só se P4-B for aprovado.
