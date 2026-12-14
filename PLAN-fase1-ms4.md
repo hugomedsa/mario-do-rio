@@ -1,7 +1,7 @@
 # PLAN-fase1-ms4 — Inventário dos passes de detalhe (Copacabana)
 
-Fase 1 (Copacabana) elevada ao padrão de densidade Metal Slug 4 em **15 commits**
-(`4cc03df` → `6b28524`), todos gateados por `theme === 'copacabana'`.
+Fase 1 (Copacabana) elevada ao padrão de densidade Metal Slug 4 em **17 commits**
+(`4cc03df` → `5c96335`), todos gateados por `theme === 'copacabana'`.
 Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 640x480 confirmada por `probe-scale` (`int=true` em 1024x768 e 1920x1080).
 
@@ -18,7 +18,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - Reflexos fatiados dos prédios no mar (ondulação 1px).
 - Fila de carros na orla; postes de luz + canteiros de flor; quiosque com multidão
   (vendedor + 2 clientes); rede de vôlei com jogadores; palmheiros com coroa de cocos
-  e sombra de contato; guarda-sóis listrados; toalhas; boardwalk; bola de praia.
+  e sombra de contato; guarda-sóis listrados; toalhas; boardwalk; bola de praia;
+  quiosque com babados alternados na borda do toldo; torre de guarda-vidas no
+  lado esquerdo (marco da vista de spawn).
 
 ### Mar (cache + animados)
 - Faixas de onda estáticas, shimmer, sheen molhado animado, espuma 2 linhas senoides,
@@ -43,7 +45,8 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - `bgMeta` Map só é escrito em copacabana (palms/netX); morro/sambodromo nem leem.
 
 ## Verificação
-- `verify-visual` em portas 8254-8275 → `ERRORS none` em todas.
+- `verify-visual` em portas 8254-8280 → `ERRORS none` em todas;
+  matriz final (perf/scale/run/checkpoint) re-verificada em 8280-8284 no HEAD `5c96335`.
 - Shots: `shots-ms4/fase1.png` … `fase1g.png` (spawn view) + `fase2.png` (morro intacto).
 - Jogador ausente nos shots = comportamento pré-existente do probe (warp de câmera),
   não regressão: `probe-run`/`probe-perf` jogam de verdade.
