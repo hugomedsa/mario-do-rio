@@ -1004,6 +1004,12 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
         ctx.fillRect(x + 4, y + 1, 3, 1);
         ctx.fillRect(x + 11, y + 1, 3, 1);
+        // brilho molhado da avenida: luz fria deslizando no ritmo da festa
+        ctx.fillStyle = 'rgba(170,140,255,0.10)';
+        for (let s = 0; s < TILE; s += 4) {
+          const sy = y + 3 + Math.round(Math.sin((x + s) * 0.08 - t * 2) * 1.5);
+          ctx.fillRect(x + s, sy, 3, 1);
+        }
       }
       if (theme === 'copacabana') {
         // calçada portuguesa ondulada: fase vem do x mundial p/ continuidade
