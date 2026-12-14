@@ -2331,9 +2331,11 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(dgx - 2, dgy + dflap, 2, 1);
       ctx.fillRect(dgx + 2, dgy + dflap, 2, 1);
       if (du >= 0.38 && du < 0.56) {
-        ctx.fillStyle = 'rgba(240,250,255,0.8)';
-        ctx.fillRect(dgx - 3, 400, 8, 1);
-        ctx.fillRect(dgx, 397, 3, 2);
+        // gotas sobre o azul do mar (na faixa de espuma branca ficariam invisiveis)
+        ctx.fillStyle = 'rgba(240,250,255,0.9)';
+        ctx.fillRect(dgx - 2, 393, 2, 2);
+        ctx.fillRect(dgx + 1, 390, 1, 1);
+        ctx.fillRect(dgx + 3, 394, 2, 1);
       }
     }
     // sombras de nuvens deslizando sobre a areia
