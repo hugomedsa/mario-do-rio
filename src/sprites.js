@@ -1552,8 +1552,10 @@ function getBG(theme) {
       f.fillRect(kx - 2, 416, 38, 2);
     }
     // rede de vôlei de praia montada na areia (postos + malha)
+    let netX = 0;
     {
       const vx = 620 + Math.floor(rnd() * 60);
+      netX = vx;
       f.fillStyle = '#2a3038';
       f.fillRect(vx, 412, 2, 30);
       f.fillRect(vx + 56, 412, 2, 30);
@@ -1580,7 +1582,8 @@ function getBG(theme) {
     f.fillStyle = '#d8e8d0';
     f.fillRect(138, 274, 4, 16);
     f.fillRect(132, 278, 16, 3);
-    // palmeiras na areia (base escondida pelos tiles do chão)
+    // palmeiras na areia (troncos no cache; frondes animadas em drawBackground)
+    const palms = [];
     for (let i = 0; i < 6; i++) {
       const px = 60 + i * 160 + Math.floor(rnd() * 40);
       const ph = 62 + Math.floor(rnd() * 14);
@@ -1588,13 +1591,9 @@ function getBG(theme) {
       for (let s = 0; s < ph; s += 4) {
         f.fillRect(px + Math.round(Math.sin(s * 0.12) * 3), 448 - s, 3, 4);
       }
-      f.fillStyle = '#2a7a3a';
-      for (let a = 0; a < 6; a++) {
-        const ang = (a / 6) * Math.PI * 2;
-        f.fillRect(px + 1 + Math.cos(ang) * 9 - 1, 448 - ph + Math.sin(ang) * 4 - 1, 8, 3);
-        f.fillRect(px + 1 + Math.cos(ang) * 4 - 1, 448 - ph + Math.sin(ang) * 2 - 1, 5, 2);
-      }
+      palms.push([px, ph]);
     }
+    bgMeta.set(theme, { palms, netX });
   } else if (theme === 'morro') {
     // morro ao fundo
     f.fillStyle = '#2a3560';
@@ -1756,6 +1755,7 @@ function getBG(theme) {
 }
 
 const bgCache = new Map();
+const bgMeta = new Map();
 const FW_COLORS = ['#ffd23f', '#e84a2a', '#4a9fff', '#8fe070'];
 
 export function drawBackground(ctx, camX, theme, t) {
@@ -1989,6 +1989,44 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect((i * 97 + Math.floor(Math.sin(i * 5) * 40) + VIEW_W) % VIEW_W, 362 + (i % 5) * 8, 3, 1);
     }
     ctx.globalAlpha = 1;
+    // frondes das palmeiras balançando + bola de vôlei quicando (parallax 0.4)
+    {
+      const meta = bgMeta.get(theme);
+      if (meta) {
+        for (const [px, ph] of meta.palms) {
+          let sx = px - off;
+          if (sx < -40) sx += W2;
+          else if (sx > VIEW_W + 40) sx -= W2;
+          if (sx < -40 || sx > VIEW_W + 40) continue;
+          const sway = Math.sin(t * 1.4 + px * 0.13) * 2;
+          const topX = Math.round(sx + 1 + sway);
+          const topY = 448 - ph;
+          ctx.fillStyle = '#2a7a3a';
+          for (let a = 0; a < 6; a++) {
+            const ang = (a / 6) * Math.PI * 2;
+            ctx.fillRect(topX + Math.round(Math.cos(ang) * 9) - 1, topY + Math.round(Math.sin(ang) * 4) - 1, 8, 3);
+            ctx.fillRect(topX + Math.round(Math.cos(ang) * 4) - 1, topY + Math.round(Math.sin(ang) * 2) - 1, 5, 2);
+          }
+        }
+        const per = 1.6;
+        const cyc = (t / per) % 2;
+        const side = Math.floor(cyc);
+        const u2 = cyc - side;
+        const x0 = meta.netX - 6;
+        const x1 = meta.netX + 64;
+        const bxr = side ? x1 + (x0 - x1) * u2 : x0 + (x1 - x0) * u2;
+        const byr = 410 - Math.abs(Math.sin(u2 * Math.PI * 2)) * 18;
+        let sbx = Math.round(bxr - off);
+        if (sbx < -20) sbx += W2;
+        else if (sbx > VIEW_W + 20) sbx -= W2;
+        if (sbx > -20 && sbx < VIEW_W + 20) {
+          ctx.fillStyle = 'rgba(0,0,0,0.15)';
+          ctx.fillRect(sbx, 420, 2, 1);
+          ctx.fillStyle = '#ffd23f';
+          ctx.fillRect(sbx, Math.round(byr), 2, 2);
+        }
+      }
+    }
     // jet ski cruzando o mar com esteira e respingo
     {
       const ph = t % 11;
