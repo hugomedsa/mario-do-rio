@@ -941,7 +941,7 @@ export function drawDeco(ctx, camX, theme, t) {
 const TT = {
   copacabana: { top: '#e8d4a0', hi: '#f7e7bc', body: '#d4b978', lo: '#b89858', spec: '#a8884a' },
   morro: { top: '#c07a42', hi: '#d89058', body: '#8a5a30', lo: '#6a4020', spec: '#5a3618' },
-  sambodromo: { top: '#a05a3a', hi: '#b86a44', body: '#6a3a26', lo: '#4a2818', spec: '#3a2010' },
+  sambodromo: { top: '#7a6a8c', hi: '#9a8aa8', body: '#4e4060', lo: '#3a2e4a', spec: '#2a2038' },
 };
 
 // edges: bitmask de faces expostas (1=cima 2=esq 3=dir 4=baixo) — sem vizinho
@@ -973,6 +973,12 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
       ctx.fillStyle = th.spec;
       for (let i = 0; i < 4; i++) {
         ctx.fillRect(x + Math.floor(rnd() * 14), y + 1 + Math.floor(rnd() * 2), 1, 1);
+      }
+      // Sambódromo = avenida asfaltada: faixa branca tracejada no topo
+      if (theme === 'sambodromo') {
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillRect(x + 4, y + 1, 3, 1);
+        ctx.fillRect(x + 11, y + 1, 3, 1);
       }
       if (theme === 'morro') {
         // brilho molhado da garoa: linha fria no topo + escorrido descendo
