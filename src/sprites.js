@@ -2044,6 +2044,25 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(bx2 + 1 + (s % 2), sy, 4 - (s % 2), 3);
       }
     }
+    // jorros de espuma subindo na linha da arrebentação (3 pontos, ciclo 5s)
+    {
+      const SPOT = [150, 380, 590];
+      for (let i = 0; i < 3; i++) {
+        const ph = (t + i * 1.7) % 5;
+        if (ph < 0.7) {
+          const h = Math.round(12 * Math.sin((ph / 0.7) * Math.PI));
+          ctx.fillStyle = 'rgba(240,250,255,0.8)';
+          ctx.fillRect(SPOT[i], 404 - h, 2, h);
+          ctx.fillRect(SPOT[i] - 3, 402, 8, 2);
+          ctx.fillRect(SPOT[i] - 1, 404 - h - 2, 4, 2);
+        }
+      }
+      // reflexo tremulante do barril na areia molhada
+      const rfl = Math.sin(t * 11) > 0 ? 1 : 0;
+      ctx.fillStyle = rfl === 1 ? 'rgba(243,156,18,0.25)' : 'rgba(243,156,18,0.15)';
+      ctx.fillRect(539, 426, 9, 2);
+      ctx.fillRect(541, 430, 5, 1);
+    }
     // trânsito na orla: carros em movimento nas duas direções (estilo MS4)
     {
       const CAR = ['#c0392b', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12'];
