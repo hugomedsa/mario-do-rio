@@ -1403,6 +1403,12 @@ function getBG(theme) {
     f.beginPath();
     f.arc(430, 364, 62, Math.PI, 0);
     f.fill();
+    // pontilhado de árvores nos morros
+    f.fillStyle = 'rgba(30,80,45,0.8)';
+    for (let i = 0; i < 14; i++) {
+      f.fillRect(90 + Math.floor(rnd() * 100), 322 + Math.floor(rnd() * 28), 2, 2);
+      f.fillRect(380 + Math.floor(rnd() * 100), 318 + Math.floor(rnd() * 30), 2, 2);
+    }
     // fila distante de prédios (camada de profundidade entre morros e fachadas)
     {
       let sx = 0;
@@ -1446,6 +1452,17 @@ function getBG(theme) {
           f.fillStyle = 'rgba(0,0,0,0.22)';
           f.fillRect(bx, fy + 5, bw - 3, 1);
         }
+      }
+      // mural pintado na fachada branca
+      if (rnd() < 0.25) {
+        const mx = bx + 4 + Math.floor(rnd() * (bw - 14));
+        const my = by + 8 + Math.floor(rnd() * (bh - 20));
+        f.fillStyle = '#2980b9';
+        f.fillRect(mx, my, 8, 5);
+        f.fillStyle = '#ffd23f';
+        f.fillRect(mx + 1, my + 1, 3, 3);
+        f.fillStyle = '#e84a2a';
+        f.fillRect(mx + 5, my + 2, 2, 2);
       }
       // andares escuros (banda horizontal) p/ quebrar a grade
       if (rnd() < 0.3) {
@@ -1672,6 +1689,10 @@ function getBG(theme) {
       f.fill();
       f.fillStyle = 'rgba(255,255,255,0.55)';
       f.fillRect(ux - 6, 408, 4, 8);
+      f.fillStyle = 'rgba(255,255,255,0.30)';
+      f.fillRect(ux - 7, 410, 3, 6);
+      f.fillRect(ux - 1, 408, 3, 8);
+      f.fillRect(ux + 5, 410, 3, 6);
     }
     // quiosque de praia (toldo listrado + balcão)
     {
@@ -2067,6 +2088,13 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(x, y1, 3, 1);
       const y2 = 404 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
       ctx.fillRect(x, y2, 2, 1);
+    }
+    // espuma pontilhada piscando na linha da quebra
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let i = 0; i < 10; i++) {
+      const fdx = (i * 137 + Math.round(t * 18)) % (VIEW_W + 20) - 10;
+      const fdy = 402 + ((i * 53) % 4);
+      if ((i + Math.floor(t * 3)) % 3 !== 0) ctx.fillRect(fdx, fdy, 1, 1);
     }
     // brilho molhado da areia refletindo o céu
     ctx.fillStyle = 'rgba(140,190,230,0.14)';
