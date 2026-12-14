@@ -237,6 +237,8 @@ function armAmbLife(name) {
             tone(master, w + 0.4 + k * 0.35, { f0: 75, f1: 45, wave: 'sine', dur: 0.16, peak: 0.026 });
           }
         } else {
+          // trovão distante: rumble grave casando com o relâmpago da cena
+          swell(master, w + 0.4, 2.2, 0.026, 110);
           tone(master, w, { f0: 660, wave: 'square', dur: 0.06, peak: 0.013 });
           tone(master, w + 0.09, { f0: 880, wave: 'square', dur: 0.06, peak: 0.013 });
           tone(master, w + 0.18, { f0: 520, wave: 'square', dur: 0.1, peak: 0.011 });
