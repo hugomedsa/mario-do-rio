@@ -1462,20 +1462,6 @@ function getBG(theme) {
         f.fillRect(hx + hw - 4, Math.round(yd) - hh - 2, 1, 5);
       }
     }
-    // varal com roupa pendurada na vertente (cache estático)
-    const shirts = ['#e84a2a', '#ffd23f', '#4a9fff', '#8fe070', '#f4f4f4'];
-    for (let i = 0; i < 6; i++) {
-      const x0 = 128 + i * 40;
-      const dx0 = x0 - 240;
-      const y0 = Math.round(418 - Math.sqrt(Math.max(0, 130 * 130 - dx0 * dx0))) - 5;
-      if (y0 > 404) continue;
-      f.fillStyle = 'rgba(10,12,18,0.55)';
-      f.fillRect(x0, y0, 30, 1);
-      for (let s = 0; s < 3; s++) {
-        f.fillStyle = shirts[(i + s) % 5];
-        f.fillRect(x0 + 4 + s * 9, y0 + 1, 3, 2);
-      }
-    }
     // postes + fios subindo a vertente
     let prevPole = null;
     for (let hx = 130; hx < 360; hx += 46) {
@@ -1792,6 +1778,26 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(bx, by, 2, 1);
       ctx.fillRect(bx - 2, by + flap, 2, 1);
       ctx.fillRect(bx + 2, by + flap, 2, 1);
+    }
+    // varal animado: roupas balançam com o vento (mesmo parallax do feat)
+    const offV = Math.round((camX * 0.4) % W2);
+    const shirtsV = ['#e84a2a', '#ffd23f', '#4a9fff', '#8fe070', '#f4f4f4'];
+    for (let rep = 0; rep < 2; rep++) {
+      for (let i = 0; i < 6; i++) {
+        const xl = 128 + i * 40;
+        const x0 = xl - offV + rep * W2;
+        if (x0 < -40 || x0 > VIEW_W + 8) continue;
+        const dx0 = xl - 240;
+        const y0 = Math.round(418 - Math.sqrt(Math.max(0, 130 * 130 - dx0 * dx0))) - 5;
+        if (y0 > 404) continue;
+        ctx.fillStyle = 'rgba(10,12,18,0.55)';
+        ctx.fillRect(x0, y0, 30, 1);
+        for (let s = 0; s < 3; s++) {
+          const sway = Math.round(Math.sin(t * 3 + i + s * 0.7));
+          ctx.fillStyle = shirtsV[(i + s) % 5];
+          ctx.fillRect(x0 + 4 + s * 9 + sway, y0 + 1, 3, 2);
+        }
+      }
     }
     // garoa leve com respingos no chão (clima do morro)
     ctx.fillStyle = 'rgba(200,220,255,0.30)';
