@@ -2335,10 +2335,14 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(dgx + 2, dgy + dflap, 2, 1);
       if (du >= 0.38 && du < 0.56) {
         // gotas sobre o azul do mar (na faixa de espuma branca ficariam invisiveis)
+        // gotas em bob defasado: splash parado por 1.1s pareceraria sticker
+        const db1 = Math.round(Math.sin(t * 18) * 1);
+        const db2 = Math.round(Math.sin(t * 18 + 2.1) * 1);
+        const db3 = Math.round(Math.sin(t * 18 + 4.2) * 1);
         ctx.fillStyle = 'rgba(240,250,255,0.9)';
-        ctx.fillRect(dgx - 2, 393, 2, 2);
-        ctx.fillRect(dgx + 1, 390, 1, 1);
-        ctx.fillRect(dgx + 3, 394, 2, 1);
+        ctx.fillRect(dgx - 2, 393 + db1, 2, 2);
+        ctx.fillRect(dgx + 1, 390 + db2, 1, 1);
+        ctx.fillRect(dgx + 3, 394 + db3, 2, 1);
       }
     }
     // sombras de nuvens deslizando sobre a areia
