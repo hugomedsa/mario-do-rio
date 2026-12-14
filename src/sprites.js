@@ -1583,6 +1583,14 @@ function getBG(theme) {
     f.fillRect(0, 405, W2, 43);
     f.fillStyle = '#f7e7bc';
     f.fillRect(0, 405, W2, 2);
+    // ondulação do vento na areia seca
+    f.fillStyle = 'rgba(255,255,255,0.10)';
+    for (let i = 0; i < 30; i++) {
+      const rx0 = Math.floor(rnd() * W2);
+      const ry0 = 408 + Math.floor(rnd() * 20);
+      f.fillRect(rx0, ry0, 6, 1);
+      f.fillRect(rx0 + 2, ry0 + 1, 4, 1);
+    }
     // granulado/conchinhas na areia (textura de solo estilo Metal Slug)
     f.fillStyle = '#c9ae74';
     for (let i = 0; i < 260; i++) {
@@ -2009,6 +2017,13 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(px3 + 9, py3, 1, 8);
       ctx.fillRect(px3 - 1, py3 + 8, 3, 4);
     }
+    // grade da orla separando a avenida do mar
+    {
+      const ro = Math.round((camX * 0.55) % 6);
+      ctx.fillStyle = 'rgba(42,48,56,0.8)';
+      ctx.fillRect(0, 353, VIEW_W, 1);
+      for (let x = -ro; x < VIEW_W; x += 6) ctx.fillRect(x, 354, 1, 2);
+    }
     // bando em V cruzando o céu alto
     {
       const fx = Math.round((VIEW_W + 60) - ((t * 9) % (VIEW_W + 120)) - 30);
@@ -2095,6 +2110,12 @@ export function drawBackground(ctx, camX, theme, t) {
       const fdx = (i * 137 + Math.round(t * 18)) % (VIEW_W + 20) - 10;
       const fdy = 402 + ((i * 53) % 4);
       if ((i + Math.floor(t * 3)) % 3 !== 0) ctx.fillRect(fdx, fdy, 1, 1);
+    }
+    // sombra escura sob a crista da onda (volume da arrebentação)
+    ctx.fillStyle = 'rgba(16,58,104,0.30)';
+    for (let x = 0; x < VIEW_W; x += 4) {
+      const y3 = 402 + Math.round(Math.sin(x * 0.05 + t * 2.2) * 1.5);
+      ctx.fillRect(x, y3 + 2, 3, 1);
     }
     // brilho molhado da areia refletindo o céu
     ctx.fillStyle = 'rgba(140,190,230,0.14)';
