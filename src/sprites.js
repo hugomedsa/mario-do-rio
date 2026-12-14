@@ -1658,6 +1658,9 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.lineTo(bxp + 14, byp);
       ctx.closePath();
       ctx.fill();
+      // bandeirola verde no tope do mastro (regnata)
+      ctx.fillStyle = '#009c3b';
+      ctx.fillRect(Math.round(bxp) + 8, byp - 11, 3, 2);
       // rastro de esteira na linha d'água (3 traços 1px, alfa decrescente)
       for (let k = 0; k < 3; k++) {
         ctx.fillStyle = `rgba(255,255,255,${0.62 - k * 0.16})`;
