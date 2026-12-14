@@ -47,6 +47,14 @@ Cada probe sobe seu próprio servidor estático e fala com `window.__mdr`:
 Rodam no desktop via `ssh t-desktop` com `MDR_EXE` apontando para o
 `chrome-headless-shell`; saída padrão: `ERRORS none` + métricas do probe.
 
+## Fase 1 (Copacabana) — nível de detalhe MS4
+
+21 passes de sprite elevaram a fase 1 ao nível de detalhe do Metal Slug 4
+(caminhos de parallax 0.15/0.4/0.55/0.75/1.0, ~25 atores animados, tráfego,
+fogo/fumaça, água viva). Inventário completo e matriz de verificação em
+`PLAN-fase1-ms4.md`. A oclusão de foreground (`PLAN-fase1-fg.md`) segue
+pendente de aprovação. Fases 2 e 3 não foram alteradas.
+
 ## Regras do repo
 
 - Mudança multi-componente exige `PLAN-*.md` aprovado antes de editar.
