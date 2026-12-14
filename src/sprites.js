@@ -834,7 +834,7 @@ export function drawDeco(ctx, camX, theme, t) {
     const rnd = seeded((i * 2654435761 + seed0) >>> 0);
     if (rnd() < (theme === 'copacabana' ? 0.16 : 0.3)) continue;
     const x = i * cell - par + Math.floor(rnd() * 48);
-    const kind = Math.floor(rnd() * (theme === 'copacabana' ? 6 : 3));
+    const kind = Math.floor(rnd() * (theme === 'copacabana' ? 7 : 3));
     const v = rnd();
     if (theme === 'copacabana') {
       if (kind === 0) {
@@ -927,6 +927,18 @@ export function drawDeco(ctx, camX, theme, t) {
           ctx.fillRect(x + 3 + Math.round(Math.sin(p * 6 + i) * 2), base - 8 - Math.round(p * 16), sz, sz);
         }
         ctx.globalAlpha = 1;
+      } else if (kind === 6) {
+        // lixo ecológico + placa sanduíche de quiosque
+        ctx.fillStyle = '#3f6f4f';
+        ctx.fillRect(x, base - 7, 6, 7);
+        ctx.fillStyle = '#2a4a34';
+        ctx.fillRect(x - 1, base - 8, 8, 1);
+        ctx.fillStyle = '#ffd23f';
+        ctx.fillRect(x + 1, base - 5, 4, 2);
+        ctx.fillStyle = '#8a5a34';
+        ctx.fillRect(x + 9, base - 8, 5, 8);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x + 10, base - 6, 3, 4);
       }
       if (v > 0.5 && v < 0.62) {
         // gato silhueta na calçada: cauda chicoteando
@@ -1436,6 +1448,33 @@ function getBG(theme) {
         f.fillRect(bx + s, by + bh - 14 + Math.round(Math.sin(s * 0.5) * 2), 3, 2);
       }
       bx += bw + 6 + Math.floor(rnd() * 14);
+    }
+    // cobertura urbana: caixas d'água, antenas e molas de ar condicionado
+    for (const [rbx, rbw, rby] of roofs) {
+      if (rnd() < 0.5) {
+        const tx = rbx + 3 + Math.floor(rnd() * Math.max(1, rbw - 10));
+        f.fillStyle = '#4a4a52';
+        f.fillRect(tx, rby - 2, 1, 2);
+        f.fillRect(tx + 4, rby - 2, 1, 2);
+        f.fillStyle = '#8a8a92';
+        f.fillRect(tx - 1, rby - 6, 7, 4);
+        f.fillStyle = '#6a6a72';
+        f.fillRect(tx - 1, rby - 6, 7, 1);
+      }
+      if (rnd() < 0.4) {
+        const ax = rbx + 2 + Math.floor(rnd() * Math.max(1, rbw - 4));
+        f.fillStyle = '#2a3038';
+        f.fillRect(ax, rby - 9, 1, 9);
+        f.fillRect(ax - 2, rby - 8, 5, 1);
+        f.fillRect(ax - 1, rby - 6, 3, 1);
+      }
+      if (rnd() < 0.45) {
+        const acx = rbx + 2 + Math.floor(rnd() * Math.max(1, rbw - 6));
+        f.fillStyle = '#c8c8c8';
+        f.fillRect(acx, rby - 3, 4, 3);
+        f.fillStyle = '#7a7a7a';
+        f.fillRect(acx + 1, rby - 2, 2, 1);
+      }
     }
     // carros estacionados na orla (midground veicular estilo Metal Slug)
     {
@@ -2026,6 +2065,17 @@ export function drawBackground(ctx, camX, theme, t) {
           ctx.fillRect(sbx, Math.round(byr), 2, 2);
         }
       }
+    }
+    // veleiros distantes navegando no horizonte
+    for (let i = 0; i < 2; i++) {
+      const sx2 = Math.round(((i * 400 + t * 4) % (VIEW_W + 60)) - 30);
+      const sy2 = 360 + i * 6;
+      ctx.fillStyle = '#2a3038';
+      ctx.fillRect(sx2, sy2, 6, 2);
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(sx2 + 2, sy2 - 6, 1, 6);
+      ctx.fillRect(sx2 + 3, sy2 - 5, 3, 4);
+      ctx.fillRect(sx2 + 1, sy2 - 4, 2, 3);
     }
     // jet ski cruzando o mar com esteira e respingo
     {
