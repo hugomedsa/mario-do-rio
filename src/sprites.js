@@ -1070,7 +1070,16 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         }
         // micro-clutter da areia: conchilha, estrela-do-mar, pegadas, faixa molhada
         const cr = rnd();
-        if (cr < 0.28) {
+        if (cr < 0.10) {
+          // capim-duna balançando ao vento (animado por tile)
+          const gx0 = x + 3 + Math.floor(rnd() * 10);
+          ctx.fillStyle = '#8fae60';
+          for (let b = 0; b < 3; b++) {
+            const sw = Math.round(Math.sin(t * 2.2 + gx0 * 0.35 + b) * 1.5);
+            ctx.fillRect(gx0 + b, y - 3, 1, 3);
+            ctx.fillRect(gx0 + b + sw, y - 4, 1, 1);
+          }
+        } else if (cr < 0.28) {
           const sx0 = x + 2 + Math.floor(rnd() * 11);
           const sy0 = y + 1 + Math.floor(rnd() * 2);
           ctx.fillStyle = '#fff2cc';
@@ -1494,6 +1503,25 @@ function getBG(theme) {
     for (let i = 0; i < 60; i++) {
       f.fillRect(Math.floor(rnd() * W2), 406 + Math.floor(rnd() * 40), 1, 1);
     }
+    // banhistas na beira-mar (silhuetas com camisa colorida)
+    {
+      const SHIRT2 = ['#e84a2a', '#4a9fff', '#ffd23f', '#8fe070', '#f0f0e0'];
+      let bx2 = 30;
+      while (bx2 < W2 - 20) {
+        if (rnd() > 0.55) {
+          const by2 = 406;
+          f.fillStyle = '#d9a066';
+          f.fillRect(bx2, by2, 2, 2);
+          if (rnd() < 0.4) f.fillRect(bx2 + 2, by2 + 1, 1, 2);
+          f.fillStyle = SHIRT2[Math.floor(rnd() * 5)];
+          f.fillRect(bx2, by2 + 2, 2, 3);
+          f.fillStyle = '#2a2f3a';
+          f.fillRect(bx2, by2 + 5, 1, 2);
+          f.fillRect(bx2 + 1, by2 + 5, 1, 2);
+        }
+        bx2 += 40 + Math.floor(rnd() * 70);
+      }
+    }
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
@@ -1534,6 +1562,19 @@ function getBG(theme) {
       f.fillStyle = 'rgba(244,244,244,0.35)';
       for (let s = 4; s < 58; s += 5) f.fillRect(vx + s, 414, 1, 10);
       for (let s = 417; s < 424; s += 3) f.fillRect(vx + 2, s, 54, 1);
+      // dois jogadores em posição com braços erguidos
+      for (let side = 0; side < 2; side++) {
+        const px2 = side ? vx + 62 : vx - 8;
+        f.fillStyle = '#d9a066';
+        f.fillRect(px2 + 1, 414, 2, 2);
+        f.fillRect(px2 - 1, 412, 1, 3);
+        f.fillRect(px2 + 4, 412, 1, 3);
+        f.fillStyle = side ? '#4a9fff' : '#e84a2a';
+        f.fillRect(px2, 416, 4, 4);
+        f.fillStyle = '#2a2f3a';
+        f.fillRect(px2, 420, 2, 3);
+        f.fillRect(px2 + 2, 420, 2, 3);
+      }
     }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
@@ -1730,9 +1771,9 @@ export function drawBackground(ctx, camX, theme, t) {
   if (theme === 'copacabana') {
     // nuvens à deriva (parallax lento próprio, fora do cache do céu)
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const cx = Math.round((i * 240 + t * 3) % (VIEW_W + 120)) - 60;
-      const cy = 56 + i * 26;
+      const cy = 48 + (i % 3) * 24;
       ctx.fillRect(cx, cy, 26, 6);
       ctx.fillRect(cx + 6, cy - 4, 14, 4);
       ctx.fillRect(cx - 6, cy + 2, 12, 4);
@@ -1939,6 +1980,15 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.globalAlpha = 1;
       }
     }
+    // brilho do mar: dashes que piscam com o tempo
+    for (let i = 0; i < 14; i++) {
+      const a = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7);
+      if (a < 0.35) continue;
+      ctx.globalAlpha = (a - 0.35) * 0.5;
+      ctx.fillStyle = '#eaf6ff';
+      ctx.fillRect((i * 97 + Math.floor(Math.sin(i * 5) * 40) + VIEW_W) % VIEW_W, 362 + (i % 5) * 8, 3, 1);
+    }
+    ctx.globalAlpha = 1;
     // jet ski cruzando o mar com esteira e respingo
     {
       const ph = t % 11;
