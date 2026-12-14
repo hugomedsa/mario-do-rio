@@ -1284,6 +1284,8 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
 // ---------- backdrops ----------
 
 const W2 = VIEW_W * 2;
+// wrap horizontal para atores do plano do mar (parallax 0.4); off desloca a janela
+const wrapX = (v, span, off) => Math.round((((v % span) + span) % span) - off);
 
 const SKY = {
   copacabana: ['#6ab8e8', '#c8ecfa'],
@@ -2250,7 +2252,7 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // banhistas boiando entre o glitter e a arrebentação
     for (let i = 0; i < 3; i++) {
-      const bx = Math.round(((i * 173 + t * 5) % (VIEW_W + 60)) - 30);
+      const bx = wrapX(i * 173 + t * 5 - camX * 0.4, VIEW_W + 60, 30);
       const by = 393 + (i % 2) + Math.round(Math.sin(t * 2 + i * 2.1) * 1);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.fillRect(bx - 2, by + 3, 5, 1);
@@ -2264,8 +2266,8 @@ export function drawBackground(ctx, camX, theme, t) {
     for (let i = 0; i < 2; i++) {
       const dir = i === 0 ? 1 : -1;
       const kx = dir > 0
-        ? Math.round(((t * (30 + i * 8) + i * 300) % KITE_SPAN) - 70)
-        : Math.round((VIEW_W + 70 - ((t * (24 + i * 6) + i * 300) % KITE_SPAN)));
+        ? wrapX(t * (30 + i * 8) + i * 300 - camX * 0.4, KITE_SPAN, 70)
+        : Math.round(VIEW_W + 70 - ((((t * (24 + i * 6) + i * 300 - camX * 0.4) % KITE_SPAN) + KITE_SPAN) % KITE_SPAN));
       const ky = i === 0 ? 376 : 389;
       const bob = Math.round(Math.sin(t * 2.4 + i * 2) * 1);
       // esteira branca na esteira da prancha
@@ -2435,7 +2437,7 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // boias de sinalização balançando no mar
     for (let i = 0; i < 3; i++) {
-      const bx4 = 140 + i * 260 + Math.round(Math.sin(t * 1.2 + i * 2) * 2);
+      const bx4 = wrapX(140 + i * 260 - camX * 0.4, VIEW_W + 120, 60) + Math.round(Math.sin(t * 1.2 + i * 2) * 2);
       const by4 = 378 + i * 6 + Math.round(Math.sin(t * 2.4 + i) * 1.5);
       ctx.fillStyle = '#e84a2a';
       ctx.fillRect(bx4, by4, 3, 3);
@@ -2446,7 +2448,7 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // cargueiro distante cruzando o horizonte no sentido oposto
     {
-      const shx = Math.round((VIEW_W + 80) - ((t * 3) % (VIEW_W + 160)) - 40);
+      const shx = wrapX(VIEW_W + 40 - ((t * 3) % (VIEW_W + 160)) - camX * 0.4, VIEW_W + 160, 40);
       ctx.fillStyle = '#3a4048';
       ctx.fillRect(shx, 352, 26, 4);
       ctx.fillStyle = '#c0392b';
@@ -2460,7 +2462,7 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // veleiros distantes navegando no horizonte
     for (let i = 0; i < 2; i++) {
-      const sx2 = Math.round(((i * 400 + t * 4) % (VIEW_W + 60)) - 30);
+      const sx2 = wrapX(i * 400 + t * 4 - camX * 0.4, VIEW_W + 60, 30);
       const sy2 = 360 + i * 6;
       ctx.fillStyle = '#2a3038';
       ctx.fillRect(sx2, sy2, 6, 2);
@@ -2474,7 +2476,7 @@ export function drawBackground(ctx, camX, theme, t) {
       const ph = t % 11;
       if (ph < 5) {
         const dir = Math.floor(t / 11) % 2 ? -1 : 1;
-        const jx = Math.round(dir > 0 ? -24 + (ph / 5) * (VIEW_W + 48) : VIEW_W + 24 - (ph / 5) * (VIEW_W + 48));
+        const jx = Math.round((dir > 0 ? -24 + (ph / 5) * (VIEW_W + 48) : VIEW_W + 24 - (ph / 5) * (VIEW_W + 48)) - camX * 0.4);
         const jy = 390 + Math.round(Math.sin(t * 5) * 1);
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.fillRect(jx - dir * 6, jy + 2, 4, 1);
