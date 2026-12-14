@@ -86,20 +86,23 @@ let muzzles = [];
 let vignette = null;
 let flash = 0; // flash de tela (mortes do boss)
 const embers = []; // embers ambientais por fase
-let grading = null;
+const gradingCache = new Map(); // grading por tema; morro/sambodromo mantêm o gradiente original
 
-function getGrading() {
+function getGrading(theme) {
+  let grading = gradingCache.get(theme);
   if (grading) return grading;
   grading = document.createElement('canvas');
   grading.width = VIEW_W;
   grading.height = VIEW_H;
   const g = grading.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, VIEW_H);
-  grad.addColorStop(0, 'rgba(255,150,60,0.05)');
-  grad.addColorStop(0.6, 'rgba(255,110,40,0.06)');
-  grad.addColorStop(1, 'rgba(200,60,30,0.10)');
+  const coastal = theme === 'copacabana';
+  grad.addColorStop(0, coastal ? 'rgba(140,210,255,0.06)' : 'rgba(255,150,60,0.05)');
+  grad.addColorStop(0.6, coastal ? 'rgba(255,240,200,0.03)' : 'rgba(255,110,40,0.06)');
+  grad.addColorStop(1, coastal ? 'rgba(230,160,80,0.10)' : 'rgba(200,60,30,0.10)');
   g.fillStyle = grad;
   g.fillRect(0, 0, VIEW_W, VIEW_H);
+  gradingCache.set(theme, grading);
   return grading;
 }
 
@@ -823,7 +826,7 @@ function render() {
   }
   ctx.globalAlpha = 1;
   ctx.restore();
-  ctx.drawImage(getGrading(), 0, 0);
+  ctx.drawImage(getGrading(level.theme), 0, 0);
   if (flash > 0) {
     ctx.fillStyle = `rgba(255,240,210,${(flash * 0.45).toFixed(3)})`;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
