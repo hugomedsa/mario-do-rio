@@ -834,7 +834,7 @@ export function drawDeco(ctx, camX, theme, t) {
     const rnd = seeded((i * 2654435761 + seed0) >>> 0);
     if (rnd() < (theme === 'copacabana' ? 0.16 : 0.3)) continue;
     const x = i * cell - par + Math.floor(rnd() * 48);
-    const kind = Math.floor(rnd() * (theme === 'copacabana' ? 5 : 3));
+    const kind = Math.floor(rnd() * (theme === 'copacabana' ? 6 : 3));
     const v = rnd();
     if (theme === 'copacabana') {
       if (kind === 0) {
@@ -910,6 +910,23 @@ export function drawDeco(ctx, camX, theme, t) {
         ctx.fillRect(x + 5, base - 9, 2, 2);
         ctx.fillStyle = '#d8d2c4';
         ctx.fillRect(x + 2, base - 12, 3, 3);
+      } else if (kind === 5) {
+        // churrasqueira de praia: carrinho + fumaça subindo (smoke estilo MS4)
+        ctx.fillStyle = '#3a3f4a';
+        ctx.fillRect(x, base - 6, 9, 4);
+        ctx.fillStyle = '#5a606a';
+        ctx.fillRect(x, base - 7, 9, 1);
+        ctx.fillStyle = '#1a1a22';
+        ctx.fillRect(x + 1, base - 2, 1, 2);
+        ctx.fillRect(x + 7, base - 2, 1, 2);
+        ctx.fillStyle = '#8a8a8a';
+        for (let i = 0; i < 3; i++) {
+          const p = (t * 0.45 + i / 3) % 1;
+          ctx.globalAlpha = (1 - p) * 0.35;
+          const sz = 2 + Math.round(p * 2);
+          ctx.fillRect(x + 3 + Math.round(Math.sin(p * 6 + i) * 2), base - 8 - Math.round(p * 16), sz, sz);
+        }
+        ctx.globalAlpha = 1;
       }
       if (v > 0.5 && v < 0.62) {
         // gato silhueta na calçada: cauda chicoteando
@@ -1075,6 +1092,17 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         } else if (cr < 0.78) {
           ctx.fillStyle = 'rgba(150,115,65,0.22)';
           ctx.fillRect(x + Math.floor(rnd() * 6), y, 6 + Math.floor(rnd() * 8), 1);
+        } else if (cr < 0.88) {
+          // castelo de areia com balde
+          const sx0 = x + 3 + Math.floor(rnd() * 8);
+          const sy0 = y + 1;
+          ctx.fillStyle = '#f7e7bc';
+          ctx.fillRect(sx0, sy0, 3, 2);
+          ctx.fillRect(sx0 + 1, sy0 - 1, 1, 1);
+          ctx.fillStyle = 'rgba(140,110,60,0.4)';
+          ctx.fillRect(sx0, sy0 + 2, 3, 1);
+          ctx.fillStyle = '#e84a2a';
+          ctx.fillRect(sx0 + 5, sy0 + 1, 2, 2);
         }
       }
       if (theme === 'morro') {
@@ -1400,6 +1428,26 @@ function getBG(theme) {
       }
       bx += bw + 6 + Math.floor(rnd() * 14);
     }
+    // carros estacionados na orla (midground veicular estilo Metal Slug)
+    {
+      const CAR = ['#c0392b', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12'];
+      let cx = 8;
+      while (cx < W2 - 20) {
+        if (rnd() > 0.42) {
+          const cw = 12 + Math.floor(rnd() * 6);
+          const cy = 350;
+          f.fillStyle = CAR[Math.floor(rnd() * 5)];
+          f.fillRect(cx, cy, cw, 3);
+          f.fillRect(cx + 3, cy - 2, cw - 6, 2);
+          f.fillStyle = '#9adcff';
+          f.fillRect(cx + 4, cy - 1, cw - 8, 1);
+          f.fillStyle = '#1a1a22';
+          f.fillRect(cx + 1, cy + 3, 2, 1);
+          f.fillRect(cx + cw - 3, cy + 3, 2, 1);
+        }
+        cx += 22 + Math.floor(rnd() * 30);
+      }
+    }
     // fios de força entre telhados (catenária aproximada por segmentos)
     f.fillStyle = 'rgba(20,24,30,0.55)';
     for (let i = 1; i < roofs.length; i++) {
@@ -1691,9 +1739,9 @@ export function drawBackground(ctx, camX, theme, t) {
     }
     // gaivotas planando (eco visual do grito da ambiência)
     ctx.fillStyle = 'rgba(50,56,66,0.85)';
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 6; i++) {
       const gx = Math.round((i * 210 + t * 9) % (VIEW_W + 40)) - 20;
-      const gy = 110 + i * 16 + Math.round(Math.sin(t * 1.1 + i * 2) * 4);
+      const gy = 108 + (i % 3) * 20 + Math.round(Math.sin(t * 1.1 + i * 2) * 4);
       const flap = Math.sin(t * 7 + i * 1.7) > 0;
       ctx.fillRect(gx, gy, 3, 1);
       ctx.fillRect(gx - 2, gy - (flap ? 1 : 0), 2, 1);
@@ -1889,6 +1937,25 @@ export function drawBackground(ctx, camX, theme, t) {
           ctx.fillRect(jx - 4 - k * 6, 34, 5, 1);
         }
         ctx.globalAlpha = 1;
+      }
+    }
+    // jet ski cruzando o mar com esteira e respingo
+    {
+      const ph = t % 11;
+      if (ph < 5) {
+        const dir = Math.floor(t / 11) % 2 ? -1 : 1;
+        const jx = Math.round(dir > 0 ? -24 + (ph / 5) * (VIEW_W + 48) : VIEW_W + 24 - (ph / 5) * (VIEW_W + 48));
+        const jy = 390 + Math.round(Math.sin(t * 5) * 1);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fillRect(jx - dir * 6, jy + 2, 4, 1);
+        ctx.fillRect(jx - dir * 12, jy + 2, 5, 1);
+        ctx.fillRect(jx - dir * 4, jy - 1, 2, 2);
+        ctx.fillStyle = '#e84a2a';
+        ctx.fillRect(jx, jy, 8, 2);
+        ctx.fillStyle = '#f0f0e0';
+        ctx.fillRect(jx + 6, jy, 2, 2);
+        ctx.fillStyle = '#141a24';
+        ctx.fillRect(jx + 2, jy - 3, 2, 3);
       }
     }
     // rajadas de vento arrastando areia seca (faixa 408-444)
