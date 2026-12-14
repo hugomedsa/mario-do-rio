@@ -22,7 +22,7 @@ ctx.imageSmoothingEnabled = false;
 
 function applyScale() {
   const availW = Math.max(240, window.innerWidth - 24);
-  const availH = Math.max(200, window.innerHeight * 0.86);
+  const availH = Math.max(200, window.innerHeight * 0.9);
   const k = Math.max(1, Math.min(MAX_K, Math.floor(Math.min(availW / VIEW_W, availH / VIEW_H))));
   canvas.width = VIEW_W * k;
   canvas.height = VIEW_H * k;
@@ -43,7 +43,7 @@ window.addEventListener('resize', () => {
 
 const STEP = 1000 / 60;
 const SPAWN_X = 32;
-const SPAWN_Y = 208;
+const SPAWN_Y = 416; // 208 + TOP_PAD(13)*16 — grade 640×480 (PLAN-10)
 const LIVES = 3;
 
 const input = new Input(window);

@@ -47,7 +47,7 @@ elemento e outlines de 1px finos. Mantém estética pixel integer-scaled
 - Touch pad (PLAN-9) continua independente da grade.
 
 ## Validation checklist
-- [ ] F1: probe-scale 8242 `int=true`, `overflow=false` em 3 viewports; verify-visual 8234.
+- [x] F1: probe-scale 8242 `int=true`, `overflow=false` em 3 viewports; verify-visual 8234.
 - [ ] F2: probe-run 8239 + probe-checkpoint 8240 verdes; FPS 60 (probe-perf 8235).
 - [ ] F3–F5: screenshot lido por fase + ERRORS none.
 - [ ] F6: zoom 3x em player/enemy lendo borda 1px (f*.png).

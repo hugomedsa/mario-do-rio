@@ -2,8 +2,8 @@
 // Unidades: pixels. Velocidades em px/frame a 60fps (dt normalmente 1).
 
 export const TILE = 16;
-export const VIEW_W = 480;
-export const VIEW_H = 272;
+export const VIEW_W = 640;
+export const VIEW_H = 480;
 export const GRAVITY = 0.42;
 export const MAX_FALL = 8;
 

@@ -24,7 +24,7 @@ for (const [vw, vh] of VIEWS) {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
     };
   });
-  const intOk = r.w % 480 === 0 && r.h % 272 === 0;
+  const intOk = r.w % 640 === 0 && r.h % 480 === 0;
   const cssOk = Math.abs(r.sw - r.w) < 0.5 && Math.abs(r.sh - r.h) < 0.5;
   console.log(`VIEW ${vw}x${vh} backing=${r.w}x${r.h} css=${r.sw}x${r.sh} int=${intOk} cssMatch=${cssOk} overflow=${r.overflow}`);
   await page.close();
