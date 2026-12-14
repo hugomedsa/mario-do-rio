@@ -1557,13 +1557,25 @@ function getBG(theme) {
           f.fillStyle = '#2a2f3a';
           f.fillRect(bx2, by2 + 5, 1, 2);
           f.fillRect(bx2 + 1, by2 + 5, 1, 2);
+          f.fillStyle = 'rgba(0,0,0,0.12)';
+          f.fillRect(bx2 - 1, by2 + 7, 4, 1);
         }
         bx2 += 40 + Math.floor(rnd() * 70);
       }
     }
+    // postes de iluminação da orla (postes + lâmpada apagada de dia)
+    for (let lx = 40; lx < W2; lx += 96 + Math.floor(rnd() * 40)) {
+      f.fillStyle = '#3a4048';
+      f.fillRect(lx, 330, 1, 22);
+      f.fillRect(lx - 3, 329, 4, 1);
+      f.fillStyle = '#fff6c8';
+      f.fillRect(lx - 4, 330, 2, 2);
+    }
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
+      f.fillStyle = 'rgba(0,0,0,0.12)';
+      f.fillRect(ux - 9, 427, 20, 2);
       f.fillStyle = '#8a6a40';
       f.fillRect(ux, 414, 2, 34);
       f.fillStyle = ['#e84a2a', '#4a9fff', '#ffd23f'][i];
@@ -1630,6 +1642,10 @@ function getBG(theme) {
       for (let s = 0; s < ph; s += 4) {
         f.fillRect(px + Math.round(Math.sin(s * 0.12) * 3), 448 - s, 3, 4);
       }
+      f.fillStyle = '#6a4a2a';
+      f.fillRect(px + 1, 448 - ph + 2, 1, 1);
+      f.fillRect(px + 3, 448 - ph + 3, 1, 1);
+      f.fillRect(px - 1, 448 - ph + 3, 1, 1);
       palms.push([px, ph]);
     }
     bgMeta.set(theme, { palms, netX });
@@ -1844,6 +1860,12 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(x, y1, 3, 1);
       const y2 = 404 + Math.round(Math.sin(x * 0.04 - t * 1.7) * 1.5);
       ctx.fillRect(x, y2, 2, 1);
+    }
+    // brilho molhado da areia refletindo o céu
+    ctx.fillStyle = 'rgba(140,190,230,0.14)';
+    for (let x = 0; x < VIEW_W; x += 6) {
+      const wy = 406 + Math.round(Math.sin(x * 0.06 + t * 1.3));
+      ctx.fillRect(x, wy, 5, 2);
     }
     // glitter do sol na água: coluna de reflexos pulsantes
     const sunX = ((380 - off) % W2 + W2) % W2;
