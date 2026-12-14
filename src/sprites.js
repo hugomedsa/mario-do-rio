@@ -1598,6 +1598,15 @@ export function drawBackground(ctx, camX, theme, t) {
   ctx.drawImage(bg.feat, W2 - off, 0);
 
   if (theme === 'copacabana') {
+    // nuvens à deriva (parallax lento próprio, fora do cache do céu)
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 3; i++) {
+      const cx = Math.round((i * 240 + t * 3) % (VIEW_W + 120)) - 60;
+      const cy = 56 + i * 26;
+      ctx.fillRect(cx, cy, 26, 6);
+      ctx.fillRect(cx + 6, cy - 4, 14, 4);
+      ctx.fillRect(cx - 6, cy + 2, 12, 4);
+    }
     // gaivotas planando (eco visual do grito da ambiência)
     ctx.fillStyle = 'rgba(50,56,66,0.85)';
     for (let i = 0; i < 3; i++) {
