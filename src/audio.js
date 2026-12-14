@@ -232,6 +232,8 @@ function armAmbLife(name) {
           swell(master, w + 0.7, 2.4, 0.024, 620);
         } else if (name === 'sambodromo') {
           swell(master, w, 1.3, 0.028, 750);
+          // apito da arquibancada: sweep agudo curto
+          tone(master, w + 0.9, { f0: 1900, f1: 2500, wave: 'sine', dur: 0.22, peak: 0.016 });
           // pulso de surdo: 4 batidas graves espaçadas (bateria de samba)
           for (let k = 0; k < 4; k++) {
             tone(master, w + 0.4 + k * 0.35, { f0: 75, f1: 45, wave: 'sine', dur: 0.16, peak: 0.026 });
