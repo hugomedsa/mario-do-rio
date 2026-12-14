@@ -1378,6 +1378,14 @@ function getBG(theme) {
       const wx = Math.floor(rnd() * W2);
       f.fillRect(wx, 364 + Math.floor(rnd() * 36), 6 + Math.floor(rnd() * 10), 1);
     }
+    // ilha distante no horizonte
+    f.fillStyle = 'rgba(70,90,110,0.5)';
+    f.beginPath();
+    f.arc(560, 356, 26, Math.PI, 0);
+    f.fill();
+    f.beginPath();
+    f.arc(602, 356, 14, Math.PI, 0);
+    f.fill();
     // morros verde-oscuro ao fundo
     f.fillStyle = '#2a5f3a';
     f.beginPath();
@@ -1670,9 +1678,9 @@ function getBG(theme) {
     f.fillRect(132, 278, 16, 3);
     // palmeiras na areia (troncos no cache; frondes animadas em drawBackground)
     const palms = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       const px = 60 + i * 160 + Math.floor(rnd() * 40);
-      const ph = 62 + Math.floor(rnd() * 14);
+      const ph = i < 6 ? 62 + Math.floor(rnd() * 14) : 34 + Math.floor(rnd() * 8);
       f.fillStyle = '#7a5a34';
       for (let s = 0; s < ph; s += 4) {
         f.fillRect(px + Math.round(Math.sin(s * 0.12) * 3), 448 - s, 3, 4);
@@ -1867,6 +1875,22 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(cx, cy, 26, 6);
       ctx.fillRect(cx + 6, cy - 4, 14, 4);
       ctx.fillRect(cx - 6, cy + 2, 12, 4);
+    }
+    // pedestres na orla (parallax 0.55) com pernas alternadas
+    {
+      const offw = (camX * 0.55) % W2;
+      const SHIRT3 = ['#e84a2a', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12', '#8e44ad'];
+      for (let i = 0; i < 4; i++) {
+        const wx2 = Math.round((((i * 310 + t * (14 + i * 3) - offw) % (VIEW_W + 40)) + VIEW_W + 40) % (VIEW_W + 40)) - 20;
+        const step = Math.sin(t * 7 + i * 2.1) > 0 ? 1 : 0;
+        ctx.fillStyle = '#d9a066';
+        ctx.fillRect(wx2, 342, 2, 2);
+        ctx.fillStyle = SHIRT3[i % 6];
+        ctx.fillRect(wx2, 344, 2, 4);
+        ctx.fillStyle = '#2a2f3a';
+        ctx.fillRect(wx2 - step, 348, 1, 3);
+        ctx.fillRect(wx2 + 1 + step, 348, 1, 3);
+      }
     }
     // gaivotas planando (eco visual do grito da ambiência)
     ctx.fillStyle = 'rgba(50,56,66,0.85)';
@@ -2122,6 +2146,17 @@ export function drawBackground(ctx, camX, theme, t) {
           ctx.fillRect(sbx, Math.round(byr), 2, 2);
         }
       }
+    }
+    // boias de sinalização balançando no mar
+    for (let i = 0; i < 3; i++) {
+      const bx4 = 140 + i * 260 + Math.round(Math.sin(t * 1.2 + i * 2) * 2);
+      const by4 = 378 + i * 6 + Math.round(Math.sin(t * 2.4 + i) * 1.5);
+      ctx.fillStyle = '#e84a2a';
+      ctx.fillRect(bx4, by4, 3, 3);
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(bx4, by4 + 1, 3, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.fillRect(bx4 - 1, by4 + 3, 5, 1);
     }
     // veleiros distantes navegando no horizonte
     for (let i = 0; i < 2; i++) {
