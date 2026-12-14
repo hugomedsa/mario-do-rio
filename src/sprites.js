@@ -1658,6 +1658,11 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.lineTo(bxp + 14, byp);
       ctx.closePath();
       ctx.fill();
+      // rastro de esteira na linha d'água (3 traços 1px, alfa decrescente)
+      for (let k = 0; k < 3; k++) {
+        ctx.fillStyle = `rgba(255,255,255,${0.62 - k * 0.16})`;
+        ctx.fillRect(Math.round(bxp) - 4 - k * 5, byp + 3, 5 + k * 2, 1);
+      }
     }
   } else if (theme === 'morro') {
     // aves em círculo lento sobre o morro (orbita + flap senoidal)
