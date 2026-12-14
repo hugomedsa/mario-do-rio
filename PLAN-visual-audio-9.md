@@ -58,11 +58,11 @@
 5. `verify-visual.mjs` 8234 + `probe-checkpoint.mjs` 8240 (checkpoint ainda ok).
 
 ## Validation checklist
-- [ ] `node --check` nos 3 arquivos.
-- [ ] probe-touch: movement + jump via tap, `ERRORS none`, screenshot do pad lido.
-- [ ] CONTINUE: scene entra com contador decrementando; Enter volta ao
+- [x] `node --check` nos 3 arquivos.
+- [x] probe-touch: movement + jump via tap, `ERRORS none`, screenshot do pad lido.
+- [x] CONTINUE: scene entra com contador decrementando; Enter volta ao
       checkpoint (player.x ≈ cps[cpIndex]); expira → gameover.
-- [ ] probe-checkpoint 8240 continua verde.
-- [ ] verify-visual 8234 `ERRORS none`.
-- [ ] probe-scale 8242 sem overflow em 360×640 com pad visível.
-- [ ] Commit único + push.
+- [x] probe-checkpoint 8240 continua verde.
+- [x] verify-visual 8234 `ERRORS none`.
+- [x] probe-scale 8242 sem overflow em 360×640 com pad visível.
+- [x] Commit único + push.

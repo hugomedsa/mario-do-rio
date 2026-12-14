@@ -256,6 +256,14 @@ export class Input {
     return this.down.has(name);
   }
 
+  // Botões virtuais (pad de toque): mesma semântica das teclas físicas.
+  setVirtual(name, on) {
+    if (on) {
+      if (!this.down.has(name)) this.hits.add(name);
+      this.down.add(name);
+    } else this.down.delete(name);
+  }
+
   // Consome os "hits" do frame. Chamar uma vez por frame lógico.
   endFrame() {
     this.hits.clear();
