@@ -832,9 +832,9 @@ export function drawDeco(ctx, camX, theme, t) {
   const seed0 = theme === 'copacabana' ? 11 : theme === 'morro' ? 22 : 33;
   for (let i = i0; i <= i1; i++) {
     const rnd = seeded((i * 2654435761 + seed0) >>> 0);
-    if (rnd() < 0.3) continue;
+    if (rnd() < (theme === 'copacabana' ? 0.16 : 0.3)) continue;
     const x = i * cell - par + Math.floor(rnd() * 48);
-    const kind = Math.floor(rnd() * 3);
+    const kind = Math.floor(rnd() * (theme === 'copacabana' ? 5 : 3));
     const v = rnd();
     if (theme === 'copacabana') {
       if (kind === 0) {
@@ -858,7 +858,7 @@ export function drawDeco(ctx, camX, theme, t) {
         ctx.fillRect(x, base - 30, 8, 2);
         ctx.fillStyle = '#ffe9a8';
         ctx.fillRect(x + 6, base - 28, 3, 2);
-      } else {
+      } else if (kind === 2) {
         // banco de praça
         ctx.fillStyle = '#8a5a30';
         ctx.fillRect(x, base - 6, 18, 2);
@@ -880,6 +880,36 @@ export function drawDeco(ctx, camX, theme, t) {
         ctx.fillRect(ddx - 2, base - 6 - wag, 2, 1);
         ctx.fillStyle = '#8a5a30';
         ctx.fillRect(ddx + 2, base - 5, 2, 2);
+      }
+      if (kind === 3) {
+        // par de espreguiçadeiras com toalha colorida na areia
+        ctx.fillStyle = '#d8d2c4';
+        ctx.fillRect(x, base - 4, 10, 2);
+        ctx.fillRect(x, base - 8, 3, 4);
+        ctx.fillStyle = '#e84a2a';
+        ctx.fillRect(x + 1, base - 7, 2, 3);
+        ctx.fillRect(x + 14, base - 4, 10, 2);
+        ctx.fillRect(x + 14, base - 8, 3, 4);
+        ctx.fillStyle = '#4a9fff';
+        ctx.fillRect(x + 15, base - 7, 2, 3);
+        ctx.fillStyle = '#8a6a40';
+        ctx.fillRect(x + 1, base - 2, 1, 2);
+        ctx.fillRect(x + 8, base - 2, 1, 2);
+        ctx.fillRect(x + 15, base - 2, 1, 2);
+        ctx.fillRect(x + 22, base - 2, 1, 2);
+      } else if (kind === 4) {
+        // boia salva-vidas em poste: anel branco/vermelho
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(x + 3, base - 14, 1, 14);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(x, base - 14, 7, 7);
+        ctx.fillStyle = '#e84a2a';
+        ctx.fillRect(x, base - 14, 2, 2);
+        ctx.fillRect(x + 5, base - 14, 2, 2);
+        ctx.fillRect(x, base - 9, 2, 2);
+        ctx.fillRect(x + 5, base - 9, 2, 2);
+        ctx.fillStyle = '#d8d2c4';
+        ctx.fillRect(x + 2, base - 12, 3, 3);
       }
       if (v > 0.5 && v < 0.62) {
         // gato silhueta na calçada: cauda chicoteando
@@ -1020,6 +1050,31 @@ export function drawTile(ctx, ch, x, y, theme, t, edges = 15) {
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         for (let s = 0; s < TILE; s += 2) {
           ctx.fillRect(x + s, y + 6 + Math.round(Math.sin((x + s) * 0.12 + 3.14) * 1.5), 2, 1);
+        }
+        // micro-clutter da areia: conchilha, estrela-do-mar, pegadas, faixa molhada
+        const cr = rnd();
+        if (cr < 0.28) {
+          const sx0 = x + 2 + Math.floor(rnd() * 11);
+          const sy0 = y + 1 + Math.floor(rnd() * 2);
+          ctx.fillStyle = '#fff2cc';
+          ctx.fillRect(sx0, sy0, 2, 1);
+          ctx.fillStyle = 'rgba(140,110,60,0.4)';
+          ctx.fillRect(sx0, sy0 + 1, 2, 1);
+        } else if (cr < 0.38) {
+          const sx0 = x + 4 + Math.floor(rnd() * 8);
+          const sy0 = y + 1 + Math.floor(rnd() * 2);
+          ctx.fillStyle = '#e8703a';
+          ctx.fillRect(sx0, sy0, 3, 1);
+          ctx.fillRect(sx0 + 1, sy0 - 1, 1, 3);
+        } else if (cr < 0.62) {
+          const sx0 = x + 2 + Math.floor(rnd() * 8);
+          const sy0 = y + 1 + Math.floor(rnd() * 2);
+          ctx.fillStyle = 'rgba(140,110,60,0.30)';
+          ctx.fillRect(sx0, sy0, 1, 2);
+          ctx.fillRect(sx0 + 3, sy0 + 1, 1, 2);
+        } else if (cr < 0.78) {
+          ctx.fillStyle = 'rgba(150,115,65,0.22)';
+          ctx.fillRect(x + Math.floor(rnd() * 6), y, 6 + Math.floor(rnd() * 8), 1);
         }
       }
       if (theme === 'morro') {
@@ -1199,8 +1254,11 @@ function getBG(theme) {
   const fg = far.getContext('2d');
   const frnd = seeded(theme === 'morro' ? 44 : theme === 'sambodromo' ? 55 : 66);
   if (theme === 'copacabana') {
+    // Pão de Açúcar: domo maior + pico gêmeo colado pela sela (selo carioca nebuloso)
     fg.fillStyle = 'rgba(96,116,152,0.30)';
-    fg.beginPath(); fg.arc(120, 352, 90, Math.PI, 0); fg.fill();
+    fg.beginPath(); fg.arc(120, 352, 62, Math.PI, 0); fg.fill();
+    fg.beginPath(); fg.arc(186, 352, 40, Math.PI, 0); fg.fill();
+    fg.fillRect(120, 322, 66, 30);
     fg.beginPath(); fg.arc(480, 356, 70, Math.PI, 0); fg.fill();
     fg.fillStyle = 'rgba(255,255,255,0.10)';
     fg.fillRect(0, 336, W2, 20);
@@ -1272,6 +1330,22 @@ function getBG(theme) {
     f.beginPath();
     f.arc(430, 364, 62, Math.PI, 0);
     f.fill();
+    // fila distante de prédios (camada de profundidade entre morros e fachadas)
+    {
+      let sx = 0;
+      while (sx < W2 - 40) {
+        const sw = 22 + Math.floor(rnd() * 18);
+        const sh = 26 + Math.floor(rnd() * 30);
+        const sy = 356 - sh;
+        f.fillStyle = 'rgba(110,128,152,0.55)';
+        f.fillRect(sx, sy, sw, sh);
+        f.fillStyle = 'rgba(255,246,200,0.35)';
+        for (let i = 0; i < 4; i++) {
+          f.fillRect(sx + 2 + Math.floor(rnd() * Math.max(1, sw - 4)), sy + 2 + Math.floor(rnd() * Math.max(1, sh - 4)), 1, 1);
+        }
+        sx += sw + 2 + Math.floor(rnd() * 8);
+      }
+    }
     // prédios brancos de Copacabana atrás da praia (janelas em grade)
     const roofs = [];
     let bx = 8;
@@ -1400,6 +1474,18 @@ function getBG(theme) {
       f.fillRect(kx - 2, 416, 38, 6);
       f.fillStyle = '#ffd23f';
       f.fillRect(kx - 2, 416, 38, 2);
+    }
+    // rede de vôlei de praia montada na areia (postos + malha)
+    {
+      const vx = 620 + Math.floor(rnd() * 60);
+      f.fillStyle = '#2a3038';
+      f.fillRect(vx, 412, 2, 30);
+      f.fillRect(vx + 56, 412, 2, 30);
+      f.fillStyle = 'rgba(244,244,244,0.8)';
+      f.fillRect(vx, 412, 58, 2);
+      f.fillStyle = 'rgba(244,244,244,0.35)';
+      for (let s = 4; s < 58; s += 5) f.fillRect(vx + s, 414, 1, 10);
+      for (let s = 417; s < 424; s += 3) f.fillRect(vx + 2, s, 54, 1);
     }
     // Cristo no pico do morro 1 (pico em y≈82)
     f.fillStyle = '#d8e8d0';
@@ -1767,6 +1853,60 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(Math.round(bxp) - 4 - k * 5, byp + 3, 5 + k * 2, 1);
       }
     }
+    // helicóptero da praia cruzando o céu a cada ~16s (rotor piscando, 6s visível)
+    {
+      const ph = t % 16;
+      if (ph < 6) {
+        const dir = Math.floor(t / 16) % 2 ? -1 : 1;
+        const hx = Math.round(dir > 0 ? -30 + (ph / 6) * (VIEW_W + 60) : VIEW_W + 30 - (ph / 6) * (VIEW_W + 60));
+        const hy = 84 + Math.round(Math.sin(t * 2) * 2);
+        ctx.fillStyle = '#3a4a5a';
+        ctx.fillRect(hx, hy, 14, 5);
+        ctx.fillRect(hx - 8, hy + 1, 8, 2);
+        ctx.fillRect(hx - 9, hy - 2, 1, 4);
+        ctx.fillStyle = '#9adcff';
+        ctx.fillRect(hx + 11, hy + 1, 2, 2);
+        ctx.fillStyle = '#2a3038';
+        ctx.fillRect(hx + 3, hy - 1, 1, 1);
+        const rotor = Math.floor(t * 24) % 2;
+        ctx.fillStyle = 'rgba(30,36,44,0.8)';
+        ctx.fillRect(hx - 10 + rotor * 3, hy - 2, 24 - rotor * 6, 1);
+        ctx.fillRect(hx + 2, hy - 4, 1, 2);
+        ctx.fillRect(hx - 6, hy + 6, 10, 1);
+      }
+    }
+    // jato distante com esteira de condensação a cada ~23s
+    {
+      const ph = t % 23;
+      if (ph < 9) {
+        const jx = Math.round(-20 + (ph / 9) * (VIEW_W + 40));
+        ctx.fillStyle = '#4a5666';
+        ctx.fillRect(jx, 34, 3, 1);
+        ctx.fillRect(jx - 1, 33, 1, 3);
+        for (let k = 1; k <= 5; k++) {
+          ctx.globalAlpha = 0.30 - k * 0.05;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(jx - 4 - k * 6, 34, 5, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    // rajadas de vento arrastando areia seca (faixa 408-444)
+    ctx.fillStyle = 'rgba(247,231,188,0.30)';
+    for (let i = 0; i < 12; i++) {
+      const sp = 40 + (i % 4) * 14;
+      const wx = Math.round((((i * 97 - t * sp) % (VIEW_W + 40)) + (VIEW_W + 40)) % (VIEW_W + 40)) - 20;
+      ctx.fillRect(wx, 408 + ((i * 31) % 36), 6 + (i % 3) * 4, 1);
+    }
+    // respingos da arrebentação subindo e desvanecendo (8 colunas fixas)
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 8; i++) {
+      const p = (t * 0.6 + i / 8) % 1;
+      const sz = 1 + Math.round(p * 2);
+      ctx.globalAlpha = (1 - p) * 0.30;
+      ctx.fillRect(20 + i * 79, Math.round(402 - p * 9), sz, sz);
+    }
+    ctx.globalAlpha = 1;
   } else if (theme === 'morro') {
     // aves em círculo lento sobre o morro (orbita + flap senoidal)
     ctx.fillStyle = '#2a2a34';
