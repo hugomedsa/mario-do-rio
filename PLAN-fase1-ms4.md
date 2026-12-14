@@ -16,7 +16,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - Prédios brancos cariocas: janelas, **balcões wave-line**, murais pintados (25%),
   clutter de telhado (caixa d'água/AC/antena), fios de força entre telhados.
 - Reflexos fatiados dos prédios no mar (ondulação 1px).
-- Fila de carros na orla; postes de luz + canteiros de flor; quiosque com multidão
+- Trânsito animado na orla (4 carros, 2 direções, parallax 0.55); barril em chamas
+  com coluna de fumaça, reflexo tremulante na areia e gaivota empoleirada;
+  jorros de espuma cíclicos na arrebentação; postes de luz + canteiros de flor; quiosque com multidão
   (vendedor + 2 clientes); rede de vôlei com jogadores; palmheiros com coroa de cocos
   e sombra de contato; guarda-sóis listrados; toalhas; boardwalk; bola de praia;
   quiosque com babados alternados na borda do toldo; torre de guarda-vidas no
@@ -45,8 +47,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - `bgMeta` Map só é escrito em copacabana (palms/netX); morro/sambodromo nem leem.
 
 ## Verificação
-- `verify-visual` em portas 8254-8280 → `ERRORS none` em todas;
-  matriz final (perf/scale/run/checkpoint) re-verificada em 8280-8284 no HEAD `5c96335`.
+- `verify-visual` em portas 8254-8291 → `ERRORS none` em todas;
+  matriz (perf/scale/run/checkpoint/zoom/swim/boss) re-verificada em 8280-8294
+  no HEAD `763cc00`.
 - Shots: `shots-ms4/fase1.png` … `fase1g.png` (spawn view) + `fase2.png` (morro intacto).
 - Jogador ausente nos shots = comportamento pré-existente do probe (warp de câmera),
   não regressão: `probe-run`/`probe-perf` jogam de verdade.
