@@ -1023,7 +1023,7 @@ function render() {
   } else if (state === 'gameover') {
     drawOverlay('ACABOU, PARÇA', 'Enter pra voltar ao início');
   } else if (state === 'continue') {
-    drawOverlay('CONTINUE?', `Enter ou toque = continuar · ${contT}s`);
+    drawOverlay('CONTINUE?', `Enter ou toque = continuar · ${contT}s · restam ${continues}`);
     ctx.save();
     ctx.fillStyle = '#ffd23f';
     ctx.font = 'bold 44px monospace';
