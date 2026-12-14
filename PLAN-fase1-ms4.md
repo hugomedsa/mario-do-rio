@@ -1,7 +1,8 @@
 # PLAN-fase1-ms4 — Inventário dos passes de detalhe (Copacabana)
 
-Fase 1 (Copacabana) elevada ao padrão de densidade Metal Slug 4 em **17 commits**
-(`4cc03df` → `5c96335`), todos gateados por `theme === 'copacabana'`.
+Fase 1 (Copacabana) elevada ao padrão de densidade Metal Slug 4 em **27 commits**
+(`4cc03df` → `eae271b`), todos gateados por `theme === 'copacabana'` (exceto o
+grading, ver abaixo — byte-idêntico nas demais fases por construção).
 Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 640x480 confirmada por `probe-scale` (`int=true` em 1024x768 e 1920x1080).
 
@@ -28,6 +29,9 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
 - Faixas de onda estáticas, shimmer, sheen molhado animado, espuma 2 linhas senoides,
   pontos de espuma piscantes, sombra sob a crista da onda.
 - Barcos: 2 veleiros, cargueiro com wake, jet ski; boias bobbing; cacistas de kitesurf.
+- Frota de pesca ancorada no horizonte (7 cascos + mastro + cabine opcional,
+  `seeded(77)`, parallax 0.4 do cache `feat`).
+- Pescadores na beira-mar (3, mundo 1.0 + wrap): vara, linha e boia oscilando.
 - Grade da orla (parallax 0.55) separando avenida do mar.
 
 ### Areia / solo (cache `bgCache` + `drawTile` seeded)
@@ -40,17 +44,34 @@ Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
   helicóptero de praia, jato com contrail, rajadas de vento, pedestrians (0.55),
   ciclista (0.55), rally de vôlei, frondes sway, brilho do sol na água.
 
+### Grading por tema (`main.js`, `f919b10`)
+- `getGrading(theme)` com cache Map: copacabana recebe stops costeiros
+  (topo azul-frio, base areia-quente); os demais temas reproduzem os stops
+  originais verbatim — saída byte-idêntica por construção.
+
 ## Orçamento de perf (verificado)
-- `probe-perf`: **FPS fase1 60**, FPS fase3 60 (portas 8270-8272).
+- `probe-perf`: **FPS fase1 60**, FPS fase3 60 (portas 8270-8272, 8306).
 - Todo detalhe estático fica em canvas cacheado por tema; per-frame só `drawImage`
   e loops pequenos com `rnd` determinístico; `globalAlpha` restaurado.
 - `bgMeta` Map só é escrito em copacabana (palms/netX); morro/sambodromo nem leem.
 
+## Correções de parallax (ticks 46-48)
+- Barril em chamas + reflexo + gaivota empoleirada: mundo 1.0 com guard off-screen
+  (`b819490`); jorros de espuma: plano do mar 0.4 com wrap (`b819490`).
+- Atores do plano do mar (banhistas, kitesurf, boias, cargueiro, veleiros, jet ski):
+  parallax 0.4 com wrap via helper `wrapX(v, span, off)` (`b402e53`).
+- Caranguejos e cão: mundo 1.0 com wrap (`5573361`).
+- Resultado: cada ator vive num plano consistente (céu fixo / mar 0.4 / orla 0.55 /
+  areia 1.0 / props de fundo 0.4); nada gruda na tela durante o pan da câmera.
+
 ## Verificação
-- `verify-visual` em portas 8254-8291 → `ERRORS none` em todas;
-  matriz (perf/scale/run/checkpoint/zoom/swim/boss) re-verificada em 8280-8294
-  no HEAD `763cc00`.
-- Shots: `shots-ms4/fase1.png` … `fase1g.png` (spawn view) + `fase2.png` (morro intacto).
+- `verify-visual` em portas 8254-8317 → `ERRORS none` em todas;
+  matriz completa (run/checkpoint/scale/zoom/swim/boss/audio/banner/continue)
+  re-verificada em 8308-8316 no HEAD `5573361` — 11/11 probes verdes;
+  `probe-perf` 8306 → `FPS fase1 60`, `FPS fase3 60`.
+- Shots: `shots-ms4/fase1.png` … `fase1o.png` (spawn view) + `fase1-clear.png`
+  (vista de meio-nível) + `fase2.png` (morro intacto) + crops 1:1
+  (`crop-beach/city/sky/horizon/sea/sand/waterline/barrel.png`).
 - Jogador ausente nos shots = comportamento pré-existente do probe (warp de câmera),
   não regressão: `probe-run`/`probe-perf` jogam de verdade.
 
