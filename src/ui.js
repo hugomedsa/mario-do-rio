@@ -12,11 +12,11 @@ export function drawHUD(ctx, score, coins, lives, muted, state, stateT, level) {
   // faixa de acento na cor do tema (amarra o HUD à fase)
   ctx.fillStyle = THEME_ACCENT[level.theme] || '#ffd23f';
   ctx.fillRect(0, 16, VIEW_W, 2);
-  ctx.font = 'bold 9px "Courier New", monospace';
+  ctx.font = 'bold 11px "Courier New", monospace';
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff6c8';
-  ctx.fillText(`PONTOS ${String(score).padStart(5, '0')}`, 6, 11);
+  ctx.fillText(`PONTOS ${String(score).padStart(5, '0')}`, 6, 12);
   // copinho de caipirinha ao lado do contador
   const cwTxt = ctx.measureText(`CAIPIRINHAS ${String(coins).padStart(2, '0')}`).width;
   const cupX = Math.round(VIEW_W / 2 - cwTxt / 2 - 8);
@@ -28,10 +28,10 @@ export function drawHUD(ctx, score, coins, lives, muted, state, stateT, level) {
   ctx.fillRect(cupX + 3, 2, 1, 3);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8fe070';
-  ctx.fillText(`CAIPIRINHAS ${String(coins).padStart(2, '0')}`, VIEW_W / 2, 11);
+  ctx.fillText(`CAIPIRINHAS ${String(coins).padStart(2, '0')}`, VIEW_W / 2, 12);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd23f';
-  ctx.fillText(`VIDAS ${lives}${muted ? '  MUDO' : ''}`, VIEW_W - 6, 11);
+  ctx.fillText(`VIDAS ${lives}${muted ? '  MUDO' : ''}`, VIEW_W - 6, 12);
 
   if (state === 'playing' && stateT < 150) {
     ctx.globalAlpha = Math.max(0, 1 - stateT / 150);
@@ -39,7 +39,7 @@ export function drawHUD(ctx, score, coins, lives, muted, state, stateT, level) {
     ctx.font = 'bold 13px "Courier New", monospace';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(level.name, VIEW_W / 2, 52);
-    ctx.font = 'bold 8px "Courier New", monospace';
+    ctx.font = 'bold 9px "Courier New", monospace';
     ctx.fillStyle = '#ffe9a8';
     ctx.fillText(level.subtitle, VIEW_W / 2, 66);
   }
@@ -139,10 +139,10 @@ export function drawTitle(ctx, t) {
   if (Math.floor(t * 2) % 2 === 0) ctx.fillText('ENTER PRA JOGAR', VIEW_W / 2, 176);
 
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.font = '9px "Courier New", monospace';
+  ctx.font = '10px "Courier New", monospace';
   ctx.fillText('Setas/WASD andar · Espaço pular · Shift correr · X atirar', VIEW_W / 2, 222);
   ctx.fillText('P pausa · M som · Arte 100% procedural', VIEW_W / 2, 236);
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = 'bold 8px "Courier New", monospace';
+  ctx.font = 'bold 9px "Courier New", monospace';
   ctx.fillText('Cuidado com o arrastão. Beba sua caipirinha. Suba o morro.', VIEW_W / 2, 258);
 }
