@@ -2023,6 +2023,27 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(px3 + 9, py3, 1, 8);
       ctx.fillRect(px3 - 1, py3 + 8, 3, 4);
     }
+    // barril em chamas com coluna de fumaça (assinatura ambiental MS4)
+    {
+      const bx2 = 540;
+      ctx.fillStyle = '#6a4a2a';
+      ctx.fillRect(bx2, 414, 7, 9);
+      ctx.fillStyle = '#4a331a';
+      ctx.fillRect(bx2, 416, 7, 1);
+      ctx.fillRect(bx2, 420, 7, 1);
+      const fl = Math.sin(t * 11) > 0 ? 1 : 0;
+      ctx.fillStyle = '#f39c12';
+      ctx.fillRect(bx2 + 1, 408 - fl, 5, 6 + fl);
+      ctx.fillStyle = '#ffd23f';
+      ctx.fillRect(bx2 + 2, 410 - fl, 3, 4);
+      ctx.fillStyle = '#e84a2a';
+      ctx.fillRect(bx2 + 2, 406 - fl, 3, 3);
+      for (let s = 0; s < 3; s++) {
+        const sy = 402 - ((t * 14 + s * 9) % 26);
+        ctx.fillStyle = s === 0 ? 'rgba(90,90,95,0.35)' : s === 1 ? 'rgba(90,90,95,0.26)' : 'rgba(90,90,95,0.17)';
+        ctx.fillRect(bx2 + 1 + (s % 2), sy, 4 - (s % 2), 3);
+      }
+    }
     // trânsito na orla: carros em movimento nas duas direções (estilo MS4)
     {
       const CAR = ['#c0392b', '#2980b9', '#f0f0e0', '#27ae60', '#f39c12'];
