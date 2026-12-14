@@ -1639,6 +1639,23 @@ function getBG(theme) {
     for (let wy3 = 419; wy3 < 430; wy3 += 3) f.fillRect(470, wy3, 26, 1);
     f.fillStyle = '#a06a3a';
     f.fillRect(470, 418, 26, 1);
+    // criança com pipa na areia
+    {
+      const chx = 700 + Math.floor(rnd() * 80);
+      f.fillStyle = '#d9a066';
+      f.fillRect(chx, 420, 2, 2);
+      f.fillStyle = '#e84a2a';
+      f.fillRect(chx, 422, 2, 4);
+      f.fillStyle = '#2a2f3a';
+      f.fillRect(chx, 426, 1, 3);
+      f.fillRect(chx + 1, 426, 1, 3);
+      f.fillStyle = 'rgba(42,47,58,0.5)';
+      for (let s = 0; s < 14; s += 2) f.fillRect(chx + 2 + s, 418 - s, 1, 1);
+      f.fillStyle = '#ffd23f';
+      f.fillRect(chx + 15, 402, 4, 4);
+      f.fillStyle = '#e84a2a';
+      f.fillRect(chx + 16, 400, 2, 2);
+    }
     // guarda-sóis de praia
     for (let i = 0; i < 3; i++) {
       const ux = 120 + i * 300 + Math.floor(rnd() * 80);
@@ -1938,6 +1955,22 @@ export function drawBackground(ctx, camX, theme, t) {
         ctx.fillRect(wx2 - step, 348, 1, 3);
         ctx.fillRect(wx2 + 1 + step, 348, 1, 3);
       }
+      // ciclista na orla mais rápido que os pedestres
+      const offw2 = (camX * 0.55) % W2;
+      const bx5 = Math.round((((t * 40 - offw2) % (VIEW_W + 50)) + VIEW_W + 50) % (VIEW_W + 50)) - 25;
+      const by5 = 350;
+      const spin = Math.sin(t * 14) > 0 ? 1 : 0;
+      ctx.fillStyle = '#2a2f3a';
+      ctx.fillRect(bx5, by5 + 2, 3, 3);
+      ctx.fillRect(bx5 + 7, by5 + 2, 3, 3);
+      ctx.fillRect(bx5 + spin, by5 + 3, 2, 1);
+      ctx.fillRect(bx5 + 6 + spin, by5 + 3, 2, 1);
+      ctx.fillStyle = '#c0392b';
+      ctx.fillRect(bx5 + 1, by5 - 1, 8, 1);
+      ctx.fillStyle = '#d9a066';
+      ctx.fillRect(bx5 + 4, by5 - 5, 2, 2);
+      ctx.fillStyle = '#2980b9';
+      ctx.fillRect(bx5 + 4, by5 - 3, 2, 3);
     }
     // parapente cruzando o céu devagar
     {
@@ -1954,6 +1987,20 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(px3 - 10, py3, 1, 8);
       ctx.fillRect(px3 + 9, py3, 1, 8);
       ctx.fillRect(px3 - 1, py3 + 8, 3, 4);
+    }
+    // bando em V cruzando o céu alto
+    {
+      const fx = Math.round((VIEW_W + 60) - ((t * 9) % (VIEW_W + 120)) - 30);
+      const fy = 46 + Math.round(Math.sin(t * 0.5) * 3);
+      ctx.fillStyle = '#3a4048';
+      for (let i = 0; i < 5; i++) {
+        const vx3 = fx + i * 7;
+        const vy3 = fy + Math.abs(i - 2) * 3;
+        const flap = Math.sin(t * 9 + i) > 0 ? 1 : 0;
+        ctx.fillRect(vx3, vy3, 2, 1);
+        ctx.fillRect(vx3 - 1, vy3 - flap, 1, 1);
+        ctx.fillRect(vx3 + 2, vy3 - flap, 1, 1);
+      }
     }
     // raios do sol girando lentamente
     ctx.strokeStyle = 'rgba(255,246,200,0.18)';
@@ -2269,6 +2316,9 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(shx + 10, 349, 5, 3);
       ctx.fillStyle = '#f4f4f4';
       ctx.fillRect(shx + 19, 347, 3, 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(shx + 26, 354, 4, 1);
+      ctx.fillRect(shx + 31, 355, 3, 1);
     }
     // veleiros distantes navegando no horizonte
     for (let i = 0; i < 2; i++) {
