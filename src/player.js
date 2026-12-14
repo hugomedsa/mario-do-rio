@@ -8,9 +8,9 @@ export const BIG_H = 24;
 const ACCEL = 0.55;
 const AIR_ACCEL = 0.4;
 const FRICTION = 0.42;
-const MAX_WALK = 1.7;
-const MAX_RUN = 2.9;
-const JUMP_V = -6.6;
+const MAX_WALK = 2.1;   // PLAN-10 F2: ×1.25 para a view 640-wide
+const MAX_RUN = 3.6;
+const JUMP_V = -8.25;
 const COYOTE = 7;
 const JUMP_BUFFER = 8;
 

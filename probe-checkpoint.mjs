@@ -65,20 +65,24 @@ await page.keyboard.down('ArrowRight');
 await page.waitForTimeout(700);
 await page.keyboard.up('ArrowRight');
 const s1 = await page.evaluate(() => window.__mdr.state);
-console.log('after walk cp =', s1.cp, 'fd =', s1.fd);
+console.log('after walk cp =', s1.cp, 'cam =', s1.cam);
 
 // screenshot do cp0 ativado (bandeira verde)
 const box = await page.locator('canvas').boundingBox();
-const sc = box.width / 480;
+const sc = box.width / 640;
 fs.mkdirSync(path.join(ROOT, 'shots'), { recursive: true });
 await page.waitForTimeout(2600);
-console.log('flag at screen', s1.fxs, s1.fys, 'sc', sc.toFixed(2));
-if (s1.fxs >= 0) {
-  await page.screenshot({ path: path.join(ROOT, 'shots', 'cp.png'), clip: { x: box.x + (s1.fxs - 30) * sc, y: box.y + (s1.fys - 40) * sc, width: 100 * sc, height: 64 * sc } });
+const flag = await page.evaluate(() => window.__mdr.flagPos());
+const fsx = flag.x - s1.cam;
+console.log('flag at screen', fsx, flag.y, 'sc', sc.toFixed(2));
+if (fsx >= 0 && fsx < 600) {
+  const cx = Math.max(box.x, box.x + (fsx - 30) * sc);
+  const cy = Math.max(box.y, box.y + (flag.y - 40) * sc);
+  await page.screenshot({ path: path.join(ROOT, 'shots', 'cp.png'), clip: { x: cx, y: cy, width: Math.max(1, Math.min(100 * sc, box.width - (cx - box.x))), height: Math.max(1, Math.min(64 * sc, box.height - (cy - box.y))) } });
 }
 
 // morte por queda
-await page.evaluate((x) => window.__mdr.warp(x, 400), s0.cps[0]);
+await page.evaluate((x) => window.__mdr.warp(x, 520), s0.cps[0]);
 await page.waitForTimeout(2600);
 const s2 = await page.evaluate(() => window.__mdr.state);
 console.log('after death cp =', s2.cp, 'lives =', s2.lives, 'px =', s2.player.x, 'py =', s2.player.y, 'dead =', s2.player.dead);

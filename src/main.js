@@ -725,7 +725,6 @@ function drawTiles() {
   }
 }
 
-let lastFlagDrawn = -1;
 function render() {
   if (state === 'title') {
     drawTitle(ctx, t);
@@ -788,7 +787,6 @@ function render() {
     const sx = cp.x - camX;
     if (sx < -16 || sx > VIEW_W + 16) continue;
     const on = i <= cpIndex;
-    lastFlagDrawn = i;
     const fx2 = sx - 12;
     if (on) {
       ctx.fillStyle = 'rgba(143,224,112,0.14)';
@@ -969,9 +967,7 @@ window.__mdr = {
       bossCard: bossCardT,
       bossSeen,
       cp: cpIndex,
-      fd: lastFlagDrawn,
-      fxs: checkpoints.length ? Math.round(checkpoints[0].x - camX) : -1,
-      fys: checkpoints.length ? checkpoints[0].y : -1,
+      cam: Math.round(camX),
       cps: checkpoints.map((c) => Math.round(c.x)),
       explosions: explosions.length,
       hitstop,

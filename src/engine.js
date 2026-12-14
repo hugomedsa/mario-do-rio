@@ -4,8 +4,8 @@
 export const TILE = 16;
 export const VIEW_W = 640;
 export const VIEW_H = 480;
-export const GRAVITY = 0.42;
-export const MAX_FALL = 8;
+export const GRAVITY = 0.525;
+export const MAX_FALL = 10;
 
 const SOLID_CHARS = '#BX?';
 const ONEWAY_CHARS = '-';

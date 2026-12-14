@@ -15,24 +15,24 @@ await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForFunction(() => !!window.__mdr);
 await page.keyboard.press('Enter');
 await page.waitForTimeout(400);
-await page.evaluate(() => window.__mdr.warp(240, 200));
-
+// PLAN-10 F2: queda fora do mundo é a morte determinística (andar trava em blocos à altura da cabeça)
 let scene = 'playing';
 let sawContinue = false;
 let contSeen = -1;
-await page.keyboard.down('ArrowRight');
-for (let i = 0; i < 40; i++) {
-  await page.waitForTimeout(500);
-  scene = await page.evaluate(() => window.__mdr.state.scene);
-  if (scene === 'continue') {
-    sawContinue = true;
-    contSeen = await page.evaluate(() => window.__mdr.state.cont);
-    await page.screenshot({ path: path.join(ROOT, 'shots', 'continue.png') });
-    break;
-  }
-  if (scene === 'gameover') break;
+for (let i = 0; i < 3; i++) {
+  await page.evaluate(() => window.__mdr.warp(984, 520));
+  await page.waitForTimeout(1600);
 }
-await page.keyboard.up('ArrowRight');
+for (let i = 0; i < 12; i++) {
+  scene = await page.evaluate(() => window.__mdr.state.scene);
+  if (scene === 'continue' || scene === 'gameover') break;
+  await page.waitForTimeout(500);
+}
+if (scene === 'continue') {
+  sawContinue = true;
+  contSeen = await page.evaluate(() => window.__mdr.state.cont);
+  await page.screenshot({ path: path.join(ROOT, 'shots', 'continue.png') });
+}
 
 if (sawContinue) {
   await page.keyboard.press('Enter');
