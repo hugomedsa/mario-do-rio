@@ -1,0 +1,57 @@
+# PLAN-fase1-ms4 — Inventário dos passes de detalhe (Copacabana)
+
+Fase 1 (Copacabana) elevada ao padrão de densidade Metal Slug 4 em **15 commits**
+(`4cc03df` → `6b28524`), todos gateados por `theme === 'copacabana'`.
+Fases 2-3 (Morro do Cantagalo, Sambódromo) byte-idênticas. Resolução interna
+640x480 confirmada por `probe-scale` (`int=true` em 1024x768 e 1920x1080).
+
+## Camadas e conteúdo
+
+### Céu (cache `bgCache.sky`, estático + animados baratos)
+- Sol com raios rotativos (8, `lineWidth` restaurado a 1), cirros, 5 nuvens.
+- Ilhinho à direita (arcos 560/602) e ilhinho à esquerda (52/74) — horizonte balanceado.
+- Morros com stipple de árvores; fila distante de prédios hazy; silhuetas de morros.
+
+### Fachadas / orla (cache `feat`, parallax 0.15/0.4)
+- Prédios brancos cariocas: janelas, **balcões wave-line**, murais pintados (25%),
+  clutter de telhado (caixa d'água/AC/antena), fios de força entre telhados.
+- Reflexos fatiados dos prédios no mar (ondulação 1px).
+- Fila de carros na orla; postes de luz + canteiros de flor; quiosque com multidão
+  (vendedor + 2 clientes); rede de vôlei com jogadores; palmheiros com coroa de cocos
+  e sombra de contato; guarda-sóis listrados; toalhas; boardwalk; bola de praia.
+
+### Mar (cache + animados)
+- Faixas de onda estáticas, shimmer, sheen molhado animado, espuma 2 linhas senoides,
+  pontos de espuma piscantes, sombra sob a crista da onda.
+- Barcos: 2 veleiros, cargueiro com wake, jet ski; boias bobbing; cacistas de kitesurf.
+- Grade da orla (parallax 0.55) separando avenida do mar.
+
+### Areia / solo (cache `bgCache` + `drawTile` seeded)
+- Granulado, conchinhas, starfish, pegadas, ondulação do vento, rachaduras da calçada
+  portuguesa (rama `cr < 0.84`), castelos de areia (`cr < 0.88`), capim-duna,
+  capim sway, criança com pipa, cão correndo, caranguejos, banhistas com sombra.
+
+### Per-frame (apenas copacabana, sem alocação)
+- Parapente, bando em V de gaivotas (5), gaivotas planadoras + empoleirada,
+  helicóptero de praia, jato com contrail, rajadas de vento, pedestrians (0.55),
+  ciclista (0.55), rally de vôlei, frondes sway, brilho do sol na água.
+
+## Orçamento de perf (verificado)
+- `probe-perf`: **FPS fase1 60**, FPS fase3 60 (portas 8270-8272).
+- Todo detalhe estático fica em canvas cacheado por tema; per-frame só `drawImage`
+  e loops pequenos com `rnd` determinístico; `globalAlpha` restaurado.
+- `bgMeta` Map só é escrito em copacabana (palms/netX); morro/sambodromo nem leem.
+
+## Verificação
+- `verify-visual` em portas 8254-8275 → `ERRORS none` em todas.
+- Shots: `shots-ms4/fase1.png` … `fase1g.png` (spawn view) + `fase2.png` (morro intacto).
+- Jogador ausente nos shots = comportamento pré-existente do probe (warp de câmera),
+  não regressão: `probe-run`/`probe-perf` jogam de verdade.
+
+## Pendente (aprovação)
+- `PLAN-fase1-fg.md` (commit `b238b91`): camada de oclusão de primeiro plano
+  (parallax 1.25, `drawForeground` + 1 linha em `main.js`). Última assinatura MS4.
+
+## Rollback
+Cada pass é um commit convencional isolado; reverter qualquer um deles remove
+apenas aquele detalhe. Nenhum estado global novo fora de `bgCache`/`bgMeta`.
