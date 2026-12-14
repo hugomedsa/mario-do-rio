@@ -2317,6 +2317,25 @@ export function drawBackground(ctx, camX, theme, t) {
       ctx.fillRect(gx - 2, gy + flap, 2, 1);
       ctx.fillRect(gx + 2, gy + flap, 2, 1);
     }
+    // gaivota em mergulho na arrebentação: entra fora da tela, espurra,
+    // recupera e sai (ciclo 6s)
+    const du = (t % 6) / 6;
+    if (du < 0.6) {
+      let dgx, dgy;
+      if (du < 0.4) { const v = du / 0.4; dgx = 680 - Math.round(v * 240); dgy = 300 + Math.round(v * v * 96); }
+      else if (du < 0.5) { dgx = 440; dgy = 396; }
+      else { const v = (du - 0.5) / 0.1; dgx = 440 + Math.round(v * 260); dgy = 396 - Math.round(v * v * 200); }
+      const dflap = Math.sin(t * 9) > 0 ? -2 : 0;
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(dgx, dgy, 2, 1);
+      ctx.fillRect(dgx - 2, dgy + dflap, 2, 1);
+      ctx.fillRect(dgx + 2, dgy + dflap, 2, 1);
+      if (du >= 0.38 && du < 0.56) {
+        ctx.fillStyle = 'rgba(240,250,255,0.8)';
+        ctx.fillRect(dgx - 3, 400, 8, 1);
+        ctx.fillRect(dgx, 397, 3, 2);
+      }
+    }
     // sombras de nuvens deslizando sobre a areia
     for (let i = 0; i < 3; i++) {
       const shx = ((t * (6 + i * 2) + i * 200) % (VIEW_W + 160)) - 80;
