@@ -12,6 +12,10 @@ import { drawBackground, drawDeco, drawTile, drawPlayer, drawItem, drawEnemy, dr
 import { Sfx, Music } from './audio.js';
 import { LEVELS } from './levels.js';
 import { drawHUD, drawOverlay, drawTitle, THEME_ACCENT } from './ui.js';
+import { createScene3D } from './scene3d.js';
+
+// 3D real (Three.js) só na fase 1; null = fallback 2D.
+let scene3d = null;
 
 // Pixel-perfect: escala inteira do mundo 480x272; letterbox pelo flex-center do body.
 const MAX_K = 4;
@@ -167,6 +171,17 @@ function loadLevel(i) {
   levelIndex = i;
   level = LEVELS[i];
   grid = new Grid(level.map, level.theme);
+  if (scene3d) { scene3d.dispose(); scene3d = null; }
+  if (i === 0) {
+    try {
+      scene3d = createScene3D();
+      if (scene3d) scene3d.build(grid);
+      else scene3d = null;
+    } catch (e) {
+      console.warn('3D indisponível, usando 2D:', e);
+      scene3d = null;
+    }
+  }
   // checkpoints: 3 por fase, em terreno livre a 35%/62%/85% da largura
   checkpoints = [];
   cpIndex = -1;
@@ -466,6 +481,7 @@ function updatePlaying() {
     const { tx, ty } = player.ceilTile;
     if (grid.at(tx, ty) === '?') {
       grid.set(tx, ty, 'X');
+      scene3d?.setTile(tx, ty, 'X');
       items.push({
         kind: 'caipirinha',
         x: tx * TILE + 1, y: ty * TILE - 14,
@@ -481,6 +497,7 @@ function updatePlaying() {
     const ch = grid.at(tx, ty);
     if (ch === 'C') {
       grid.set(tx, ty, '.');
+      scene3d?.setTile(tx, ty, '.');
       coins += 1;
       score += 50;
       Sfx.play('coin');
@@ -744,6 +761,12 @@ function render() {
   ctx.save();
   ctx.translate(shx, shy);
 
+  if (scene3d) {
+    scene3d.sync({ player, enemies, items, bullets, explosions, camX, t });
+    scene3d.render();
+    ctx.drawImage(scene3d.canvas, 0, 0, VIEW_W, VIEW_H);
+  }
+  if (!scene3d) {
   drawBackground(ctx, camX, level.theme, t);
   drawDeco(ctx, camX, level.theme, t);
   drawTiles();
@@ -783,6 +806,7 @@ function render() {
   }
   for (const m of muzzles) drawMuzzle(ctx, m.x, m.y, m.dir);
   ctx.restore();
+  }
 
   // bandeirinhas de checkpoint (cinza = inativo, verde = ativado), acima das entidades
   for (let i = 0; i < checkpoints.length; i++) {
@@ -939,6 +963,9 @@ for (const b of document.querySelectorAll('#pad button')) {
 window.__mdr = {
   Sfx,
   Music,
+  mode3d: () => !!scene3d,
+  tileAt: (tx, ty) => grid.at(tx, ty),
+  playerPos: () => ({ x: player.x, y: player.y, vy: player.vy, onGround: player.onGround, dead: player.dead, hitCeil: player.hitCeil, ceil: player.ceilTile }),
   // Debug p/ verificação: teleporta o jogador e localiza a bandeira da fase.
   warp(x, y = 200) {
     player.x = x;
