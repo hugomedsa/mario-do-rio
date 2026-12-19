@@ -4,6 +4,8 @@
 
 const H = 17;
 const W = 16;
+//PLAN-10: 13 linhas vazias no topo para a grade interna 640×480 (30×16).
+const TOP_PAD = 13;
 
 function mkChunk(spec) {
   const rows = [];
@@ -27,6 +29,8 @@ function joinChunks(chunks, themeName) {
       if (r.length !== W) throw new Error(`${themeName}: bloco ${ci} linha ${ri} tem ${r.length} chars`);
     });
   });
+  // PLAN-10: linhas vazias no topo — grade 640×480 = 30 rows.
+  for (let i = 0; i < TOP_PAD; i++) rows.unshift('.'.repeat(width));
   return rows;
 }
 

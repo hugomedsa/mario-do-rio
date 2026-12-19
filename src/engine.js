@@ -2,10 +2,10 @@
 // Unidades: pixels. Velocidades em px/frame a 60fps (dt normalmente 1).
 
 export const TILE = 16;
-export const VIEW_W = 480;
-export const VIEW_H = 272;
-export const GRAVITY = 0.42;
-export const MAX_FALL = 8;
+export const VIEW_W = 640;
+export const VIEW_H = 480;
+export const GRAVITY = 0.525;
+export const MAX_FALL = 10;
 
 const SOLID_CHARS = '#BX?';
 const ONEWAY_CHARS = '-';
@@ -254,6 +254,14 @@ export class Input {
 
   held(name) {
     return this.down.has(name);
+  }
+
+  // Botões virtuais (pad de toque): mesma semântica das teclas físicas.
+  setVirtual(name, on) {
+    if (on) {
+      if (!this.down.has(name)) this.hits.add(name);
+      this.down.add(name);
+    } else this.down.delete(name);
   }
 
   // Consome os "hits" do frame. Chamar uma vez por frame lógico.
