@@ -194,9 +194,11 @@ export function createScene3D() {
   scene.background = skyTexture();
   scene.fog = new THREE.Fog('#cfe6f4', 600, 1400);
 
+  // Enquadra o playfield (mundo y -480..-140): chão embaixo, céu em cima.
+  const CAM_Y = -310;
   const camera = new THREE.PerspectiveCamera(45, 1280 / 720, 10, 1500);
-  camera.position.set(240, -136, 360);
-  camera.lookAt(240, -140, 0);
+  camera.position.set(240, CAM_Y, 410);
+  camera.lookAt(240, CAM_Y, 0);
 
   // ---------- iluminação dramática (Metal Slug) ----------
   scene.add(new THREE.AmbientLight('#bcd8f0', 0.5));
@@ -267,10 +269,10 @@ export function createScene3D() {
 
   // ---------- cenário de fundo ----------
   function buildBackdrop(pxWidth) {
-    // Mar com relevo (plano texturizado) abaixo do horizonte ~y=-150.
+    // Mar com relevo (plano texturizado) abaixo do horizonte ~y=-350.
     const seaGeo = G(new THREE.PlaneGeometry(8000, 500, 40, 4));
     const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: SEA })));
-    sea.position.set(pxWidth / 2, -400, -130);
+    sea.position.set(pxWidth / 2, -600, -130);
     scene.add(sea);
 
     // Sol com brilho (billboard aditivo).
@@ -278,10 +280,10 @@ export function createScene3D() {
     const sunGlow = new THREE.Mesh(sunGeo, M(new THREE.MeshBasicMaterial({
       map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     })));
-    sunGlow.position.set(220, -36, -120);
+    sunGlow.position.set(220, -100, -120);
     scene.add(sunGlow);
     const sunCore = new THREE.Mesh(G(new THREE.CircleGeometry(20, 24)), M(new THREE.MeshBasicMaterial({ color: '#fff6c8' })));
-    sunCore.position.set(220, -36, -119);
+    sunCore.position.set(220, -100, -119);
     scene.add(sunCore);
 
     // Nuvens (billboards, derivam devagar com o tempo).
@@ -291,7 +293,7 @@ export function createScene3D() {
       const cm = new THREE.Mesh(cg, M(new THREE.MeshBasicMaterial({
         map: cloudTex, transparent: true, depthWrite: false, opacity: 0.9,
       })));
-      cm.position.set(rnd() * pxWidth, -60 - rnd() * 120, -110);
+      cm.position.set(rnd() * pxWidth, -140 - rnd() * 160, -110);
       cm.userData.baseX = cm.position.x;
       cm.userData.speed = 0.4 + rnd() * 0.5;
       clouds.push(cm);
@@ -307,7 +309,7 @@ export function createScene3D() {
       const w = 70 + rnd() * 120;
       const h = 35 + rnd() * 50;
       m.makeScale(w, h, 6);
-      m.setPosition(rnd() * pxWidth, -150 + h * 0.4, -140);
+      m.setPosition(rnd() * pxWidth, -350 + h * 0.4, -140);
       hills.setMatrixAt(i, m);
     }
     scene.add(hills);
@@ -594,12 +596,12 @@ export function createScene3D() {
     const shx = shake > 0 ? Math.sin(t * 0.9) * shake * 0.5 : 0;
     const shy = shake > 0 ? Math.cos(t * 1.1) * shake * 0.3 : 0;
     camera.position.x = cx + shx;
-    camera.position.y = -136 + shy;
-    camera.lookAt(cx, -140, 0);
+    camera.position.y = CAM_Y + shy;
+    camera.lookAt(cx, CAM_Y, 0);
 
     // sol acompanha a câmera -> sombras estáveis
     sun.position.set(cx + 200, 420, 320);
-    sun.target.position.set(cx, -120, 0);
+    sun.target.position.set(cx, -350, 0);
   }
 
   // Atualiza a cena quando a simulação muda um tile (moeda coletada, ? -> X).
