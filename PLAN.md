@@ -151,3 +151,26 @@ Uma fase por sessão; não marcar fase pronta sem checagem executável.
 - Áudio: 5 tracks + 15 SFX, mixer compressor, RMS/peak offline verificados (AUDIO-OK).
 - Performance: FPS~ 61 em todas as rodadas; console limpo.
 - FASE 6 (mais fases) FICA PARA PÓS-MVP1: plano em PLAN-fase6.md, aguarda aprovação.
+
+---
+
+# PLANO ATUAL — FASE 1 EM 3D (Three.js) · ✅ CONCLUÍDO
+
+Detalhe completo: `.artifacts/plan/fase1-3d/plan.md`. Resumo (Opção A — mínima completa):
+
+- **Goal**: fase 1 (Copacabana) renderiza em 3D real (geometria, luz, câmera em perspectiva).
+  Simulação/física/jogabilidade NÃO mudam. Fases 2-3 seguem 2D.
+- **Stack**: three 0.187.0 já instalado; import map no `index.html` (sem bundler);
+  renderer WebGL em canvas offscreen, composto via `ctx.drawImage` no `main.js`.
+- **Arquivos**: NOVO `src/scene3d.js` (~250 linhas); edits mínimos em `index.html` e `src/main.js`
+  (hook no `loadLevel`/`render` + 2 chamadas `setTile` nos pontos de `grid.set`);
+  NOVO `verify-fase1-3d.mjs` (Playwright: 0 erros console, screenshots fase 1 3D / fase 2 2D, FPS>50).
+- **Rollback**: apagar scene3d.js + reverter edits.
+
+## Status (execução)
+- Opção A aprovada pelo usuário; fase executada e verificada.
+- `node verify-fase1-3d.mjs` → `FASE1-3D-OK`: fase 1 `mode3d=true`, fase 2 `false`,
+  rebuild 1→2→1 ok, FPS~61, 0 erros console, hooks `setTile` provados
+  (bump `?`→`X` e moeda `C`→`.` via `tileAt`).
+- Artefatos: `.artifacts/plan/fase1-3d/{plan,execute,qa}.md`; screenshots em `shots/v3d-*.png`.
+- Próximo passo sugerido: `/compact` antes de qualquer outra fase.

@@ -11,6 +11,7 @@ import { createEnemy } from './enemies.js';
 import { drawBackground, drawTile, drawPlayer, drawItem, drawEnemy, drawBullet, drawExplosion, drawMuzzle } from './sprites.js';
 import { Sfx, Music } from './audio.js';
 import { LEVELS } from './levels.js';
+import { createScene3D } from './scene3d.js';
 
 // Renderiza em 720p (1280×720). O jogo continua em unidades de 480×272.
 const RENDER_W = 1280;
@@ -47,6 +48,8 @@ let bullets = [];
 let camX = 0;
 let cleared = false;
 let deathDone = false;
+// Fase 1 renderiza em 3D real (Three.js); null = sem WebGL ou outra fase.
+let scene3d = null;
 
 // Frases meme flutuantes (popups) em eventos do jogo.
 const MEMES = ['SACADE!', 'TÁ PAGO', 'PIX?', 'CARACA!', 'TÁ OGUM!'];
@@ -100,6 +103,17 @@ function loadLevel(i) {
   levelIndex = i;
   level = LEVELS[i];
   grid = new Grid(level.map, level.theme);
+  if (scene3d) { scene3d.dispose(); scene3d = null; }
+  if (i === 0) {
+    try {
+      scene3d = createScene3D();
+      if (scene3d) scene3d.build(grid);
+      else scene3d = null;
+    } catch (err) {
+      console.warn('3D indisponível, usando 2D:', err);
+      scene3d = null;
+    }
+  }
   enemies = level.enemies.map((e) => createEnemy(e.type, e.tx * TILE, e.ty * TILE));
   items = [];
   bullets = [];
@@ -314,6 +328,7 @@ function updatePlaying() {
     const { tx, ty } = player.ceilTile;
     if (grid.at(tx, ty) === '?') {
       grid.set(tx, ty, 'X');
+      scene3d?.setTile(tx, ty, 'X');
       items.push({
         kind: 'caipirinha',
         x: tx * TILE + 1, y: ty * TILE - 14,
@@ -329,6 +344,7 @@ function updatePlaying() {
     const ch = grid.at(tx, ty);
     if (ch === 'C') {
       grid.set(tx, ty, '.');
+      scene3d?.setTile(tx, ty, '.');
       coins += 1;
       score += 50;
       Sfx.play('coin');
@@ -600,18 +616,24 @@ function render() {
   ctx.save();
   ctx.translate(shx, shy);
 
-  drawBackground(ctx, camX, level.theme, t);
-  drawTiles();
+  if (scene3d) {
+    scene3d.sync({ player, enemies, items, bullets, explosions, muzzles, camX, t });
+    scene3d.render();
+    ctx.drawImage(scene3d.canvas, 0, 0, VIEW_W, VIEW_H);
+  } else {
+    drawBackground(ctx, camX, level.theme, t);
+    drawTiles();
 
-  ctx.save();
-  ctx.translate(-camX, 0);
-  for (const it of items) drawItem(ctx, it, t);
-  for (const b of bullets) drawBullet(ctx, b);
-  for (const e of enemies) drawEnemy(ctx, e, t);
-  drawPlayer(ctx, player, t);
-  for (const ex of explosions) drawExplosion(ctx, ex.x, ex.y, Math.floor((24 - ex.life) / 4));
-  for (const m of muzzles) drawMuzzle(ctx, m.x, m.y, m.dir);
-  ctx.restore();
+    ctx.save();
+    ctx.translate(-camX, 0);
+    for (const it of items) drawItem(ctx, it, t);
+    for (const b of bullets) drawBullet(ctx, b);
+    for (const e of enemies) drawEnemy(ctx, e, t);
+    drawPlayer(ctx, player, t);
+    for (const ex of explosions) drawExplosion(ctx, ex.x, ex.y, Math.floor((24 - ex.life) / 4));
+    for (const m of muzzles) drawMuzzle(ctx, m.x, m.y, m.dir);
+    ctx.restore();
+  }
 
   // popups meme flutuantes (seguem o mundo, não a câmera)
   ctx.save();
@@ -674,6 +696,22 @@ window.addEventListener('keydown', unlockAudio, { once: true });
 window.__mdr = {
   Sfx,
   Music,
+  // Fase 1 usa render 3D quando há WebGL.
+  mode3d() {
+    return !!scene3d;
+  },
+  tileAt(tx, ty) {
+    return grid.at(tx, ty);
+  },
+  playerPos() {
+    return { x: player.x, y: player.y, vy: player.vy, onGround: player.onGround, dead: player.dead, hitCeil: player.hitCeil, ceil: player.ceilTile };
+  },
+  warp(x, y) {
+    player.x = x;
+    player.y = y;
+    player.vx = 0;
+    player.vy = 0;
+  },
   // Debug p/ verificação: teleporta o jogador e localiza a bandeira da fase.
   warp(x, y = 200) {
     player.x = x;

@@ -1,0 +1,655 @@
+// Fase 1 em 3D: renderizador Three.js que consome o estado da simulação 2D.
+// Contrato: createScene3D() -> null (sem WebGL) ou { build, sync, setTile, render, dispose, canvas }.
+// Unidades: 1 px do jogo = 1 unidade de mundo; y do jogo (cresce p/ baixo) = -y do mundo.
+// A simulação (engine/player/enemies) NÃO é tocada aqui: só leitura do estado.
+// Visual nível Metal Slug IV: luz dramática + sombras reais, céu gradiente com
+// nuvens e sol, texturas procedurais (areia/tijolo/madeira) com relevo, explosões
+// com flash de luz, moedas brilhantes, modelos com volume. Tudo determinístico
+// (seeded), nada aleatório por frame.
+import * as THREE from 'three';
+import { TILE, seeded } from './engine.js';
+
+const SKY = '#8fd4f2';
+const SEA = '#3a86c8';
+const SAND = '#d4b978';
+const SAND_TOP = '#e8d4a0';
+const BRICK = '#c0653a';
+const USED = '#a8884a';
+const WOOD = '#8a5a30';
+const SPIKE = '#d04030';
+const GOLD = '#ffd23f';
+
+const VIEW_HALF = 240; // metade de VIEW_W (480): centro do viewport 2D
+const key = (tx, ty) => ty * 4096 + tx;
+
+// ---------- texturas procedurais (baked uma vez; nada por frame) ----------
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;   // pixelado, coerente com a estética do jogo
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+// Relevo neutro de tijolo: bisel + granulação (multiplica a cor da instância).
+function tileTexture() {
+  return canvasTex(32, 32, (g) => {
+    g.fillStyle = '#d2d2d2';
+    g.fillRect(0, 0, 32, 32);
+    const rnd = seeded(9);
+    for (let i = 0; i < 260; i++) {
+      const v = 150 + Math.floor(rnd() * 100);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(Math.floor(rnd() * 32), Math.floor(rnd() * 32), 1, 1);
+    }
+    g.strokeStyle = 'rgba(0,0,0,0.4)';
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, 30, 30);
+    g.strokeStyle = 'rgba(255,255,255,0.5)';
+    g.beginPath();
+    g.moveTo(2, 3);
+    g.lineTo(30, 3);
+    g.stroke();
+  });
+}
+
+// Areia com granulação + ondulação suave (topo de tile).
+function sandTexture() {
+  return canvasTex(32, 32, (g) => {
+    g.fillStyle = '#e8d4a0';
+    g.fillRect(0, 0, 32, 32);
+    const rnd = seeded(21);
+    for (let i = 0; i < 320; i++) {
+      const v = 190 + Math.floor(rnd() * 60);
+      g.fillStyle = `rgb(${v},${Math.floor(v * 0.9)},${Math.floor(v * 0.66)})`;
+      g.fillRect(Math.floor(rnd() * 32), Math.floor(rnd() * 32), 1, 1);
+    }
+    g.strokeStyle = 'rgba(120,90,40,0.25)';
+    for (let y = 4; y < 32; y += 7) {
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= 32; x += 4) g.lineTo(x, y + Math.sin(x * 0.5) * 1.5);
+      g.stroke();
+    }
+  });
+}
+
+// Tijolo brasileiro (fiada) com junta clara.
+function brickTexture() {
+  return canvasTex(32, 32, (g) => {
+    g.fillStyle = '#c0653a';
+    g.fillRect(0, 0, 32, 32);
+    const rnd = seeded(33);
+    for (let i = 0; i < 200; i++) {
+      const v = 150 + Math.floor(rnd() * 70);
+      g.fillStyle = `rgb(${v},${Math.floor(v * 0.6)},${Math.floor(v * 0.42)})`;
+      g.fillRect(Math.floor(rnd() * 32), Math.floor(rnd() * 32), 1, 1);
+    }
+    g.strokeStyle = 'rgba(240,230,210,0.5)';
+    g.lineWidth = 1;
+    for (let y = 0; y <= 32; y += 8) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(32, y);
+      g.stroke();
+    }
+    for (let x = 0; x <= 32; x += 16) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, 16);
+      g.moveTo(x + 8, 16);
+      g.lineTo(x + 8, 32);
+      g.stroke();
+    }
+  });
+}
+
+// Madeira (passarelas/plataformas) com veios.
+function woodTexture() {
+  return canvasTex(32, 32, (g) => {
+    g.fillStyle = '#8a5a30';
+    g.fillRect(0, 0, 32, 32);
+    const rnd = seeded(44);
+    g.strokeStyle = 'rgba(60,38,18,0.5)';
+    for (let i = 0; i < 10; i++) {
+      const y = Math.floor(rnd() * 32);
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= 32; x += 4) g.lineTo(x, y + Math.sin(x * 0.4 + i) * 1.2);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,220,160,0.25)';
+    g.beginPath();
+    g.moveTo(0, 2);
+    g.lineTo(32, 2);
+    g.stroke();
+  });
+}
+
+// Céu gradiente (fundo): azul profundo no topo -> quente no horizonte.
+function skyTexture() {
+  return canvasTex(8, 256, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#2a6cd8');
+    grad.addColorStop(0.45, '#7fc4ee');
+    grad.addColorStop(0.72, '#bfe6f6');
+    grad.addColorStop(1, '#ffe9c0');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+  });
+}
+
+// Nuvem macia (billboard).
+function cloudTexture() {
+  return canvasTex(64, 32, (g) => {
+    const rnd = seeded(55);
+    g.clearRect(0, 0, 64, 32);
+    for (let i = 0; i < 26; i++) {
+      const x = 8 + rnd() * 48;
+      const y = 10 + rnd() * 14;
+      const r = 5 + rnd() * 9;
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+}
+
+// Brilho radial (sol / explosão / moeda).
+function glowTexture(color = '#fff6c8') {
+  return canvasTex(64, 64, (g) => {
+    g.clearRect(0, 0, 64, 64);
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.4, color);
+    grad.addColorStop(1, 'rgba(255,246,200,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+  });
+}
+
+export function createScene3D() {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch {
+    return null; // WebGL indisponível: main.js cai no caminho 2D
+  }
+  renderer.setSize(1280, 720);
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = skyTexture();
+  scene.fog = new THREE.Fog('#cfe6f4', 600, 1400);
+
+  const camera = new THREE.PerspectiveCamera(45, 1280 / 720, 10, 1500);
+  camera.position.set(240, -136, 360);
+  camera.lookAt(240, -140, 0);
+
+  // ---------- iluminação dramática (Metal Slug) ----------
+  scene.add(new THREE.AmbientLight('#bcd8f0', 0.5));
+  const hemi = new THREE.HemisphereLight('#bfe6ff', '#c8a860', 0.55); // céu+solo
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#ffe6a8', 1.7); // sol quente, projeta sombra
+  sun.position.set(440, 420, 320);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 10;
+  sun.shadow.camera.far = 1600;
+  sun.shadow.camera.left = -700;
+  sun.shadow.camera.right = 700;
+  sun.shadow.camera.top = 500;
+  sun.shadow.camera.bottom = -500;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  scene.add(sun.target);
+  const rim = new THREE.DirectionalLight('#7fb2ff', 0.5); // contre-jour frio (contorno MS)
+  rim.position.set(-300, 200, -400);
+  scene.add(rim);
+  // flash de explosão (compartilhado, salta para a explosão ativa)
+  const explLight = new THREE.PointLight('#ff9a3d', 0, 260, 2);
+  scene.add(explLight);
+
+  // ---------- recursos compartilhados ----------
+  const geos = new Set();
+  const mats = new Set();
+  const texs = new Set();
+  const G = (g) => (geos.add(g), g);
+  const M = (m) => (mats.add(m), m);
+  const T = (t) => (texs.add(t), t);
+
+  const tileTex = T(tileTexture());
+  const sandTex = T(sandTexture());
+  const brickTex = T(brickTexture());
+  const woodTex = T(woodTexture());
+  const cloudTex = T(cloudTexture());
+  const glowTex = T(glowTexture());
+
+  const boxGeo = G(new THREE.BoxGeometry(TILE, TILE, TILE));
+  const thinGeo = G(new THREE.BoxGeometry(TILE, 3, TILE));
+  const spikeGeo = G(new THREE.ConeGeometry(5, 12, 4));
+  const coinGeo = G(new THREE.CylinderGeometry(5, 5, 2, 14));
+  coinGeo.rotateX(Math.PI / 2);
+
+  const solidMat = M(new THREE.MeshLambertMaterial({ map: tileTex }));
+  const thinMat = M(new THREE.MeshLambertMaterial({ map: woodTex }));
+  const spikeMat = M(new THREE.MeshLambertMaterial({ color: SPIKE }));
+  const coinMat = M(new THREE.MeshLambertMaterial({ color: GOLD, emissive: '#7a5a00' }));
+
+  // ---------- estado da cena ----------
+  let grid = null;
+  let solidMesh = null;
+  const solidIdx = new Map();
+  const coins = new Map();
+  let flagGroup = null;
+  const clouds = [];
+
+  const playerGroup = new THREE.Group();
+  const enemyMeshes = new Map();
+  const itemMeshes = new Map();
+  const bulletMeshes = new Map();
+  const explosionMeshes = [];
+  const bulletGeo = G(new THREE.SphereGeometry(2.5, 8, 6));
+  const bulletMat = M(new THREE.MeshBasicMaterial({ color: GOLD }));
+  const explGeo = G(new THREE.SphereGeometry(1, 12, 10));
+
+  // ---------- cenário de fundo ----------
+  function buildBackdrop(pxWidth) {
+    // Mar com relevo (plano texturizado) abaixo do horizonte ~y=-150.
+    const seaGeo = G(new THREE.PlaneGeometry(8000, 500, 40, 4));
+    const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: SEA })));
+    sea.position.set(pxWidth / 2, -400, -130);
+    scene.add(sea);
+
+    // Sol com brilho (billboard aditivo).
+    const sunGeo = G(new THREE.PlaneGeometry(90, 90));
+    const sunGlow = new THREE.Mesh(sunGeo, M(new THREE.MeshBasicMaterial({
+      map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    })));
+    sunGlow.position.set(220, -36, -120);
+    scene.add(sunGlow);
+    const sunCore = new THREE.Mesh(G(new THREE.CircleGeometry(20, 24)), M(new THREE.MeshBasicMaterial({ color: '#fff6c8' })));
+    sunCore.position.set(220, -36, -119);
+    scene.add(sunCore);
+
+    // Nuvens (billboards, derivam devagar com o tempo).
+    const rnd = seeded(1234);
+    for (let i = 0; i < 7; i++) {
+      const cg = G(new THREE.PlaneGeometry(120 + rnd() * 90, 40 + rnd() * 24));
+      const cm = new THREE.Mesh(cg, M(new THREE.MeshBasicMaterial({
+        map: cloudTex, transparent: true, depthWrite: false, opacity: 0.9,
+      })));
+      cm.position.set(rnd() * pxWidth, -60 - rnd() * 120, -110);
+      cm.userData.baseX = cm.position.x;
+      cm.userData.speed = 0.4 + rnd() * 0.5;
+      clouds.push(cm);
+      scene.add(cm);
+    }
+
+    // Morros distantes: esferas achatadas que emergem acima do horizonte (atrás do mar).
+    const hillGeo = G(new THREE.SphereGeometry(1, 14, 10));
+    const hillMat = M(new THREE.MeshLambertMaterial({ color: '#4a8a4a' }));
+    const hills = new THREE.InstancedMesh(hillGeo, hillMat, 6);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 6; i++) {
+      const w = 70 + rnd() * 120;
+      const h = 35 + rnd() * 50;
+      m.makeScale(w, h, 6);
+      m.setPosition(rnd() * pxWidth, -150 + h * 0.4, -140);
+      hills.setMatrixAt(i, m);
+    }
+    scene.add(hills);
+  }
+
+  function build(g) {
+    grid = g;
+    const m4 = new THREE.Matrix4();
+    const col = new THREE.Color();
+
+    const solids = [];
+    const thins = [];
+    const spikes = [];
+    for (let ty = 0; ty < g.h; ty++) {
+      for (let tx = 0; tx < g.w; tx++) {
+        const ch = g.at(tx, ty);
+        if (ch === '#') solids.push({ tx, ty, color: SAND, tex: sandTex });
+        else if (ch === 'B') solids.push({ tx, ty, color: BRICK, tex: brickTex });
+        else if (ch === '?') solids.push({ tx, ty, color: GOLD, tex: tileTex });
+        else if (ch === 'X') solids.push({ tx, ty, color: USED, tex: tileTex });
+        else if (ch === '-') thins.push({ tx, ty });
+        else if (ch === '^') spikes.push({ tx, ty });
+        else if (ch === 'C') {
+          const coin = new THREE.Mesh(coinGeo, coinMat);
+          coin.position.set(tx * TILE + 8, -(ty * TILE + 8), 0);
+          coin.castShadow = true;
+          scene.add(coin);
+          coins.set(key(tx, ty), coin);
+        } else if (ch === 'G') {
+          flagGroup = new THREE.Group();
+          const poleGeo = G(new THREE.CylinderGeometry(1.4, 1.4, 40, 8));
+          const pole = new THREE.Mesh(poleGeo, M(new THREE.MeshLambertMaterial({ color: '#cccccc' })));
+          pole.position.set(tx * TILE + 8, -(ty + 1) * TILE + 20, 0);
+          pole.castShadow = true;
+          const flagGeo = G(new THREE.PlaneGeometry(14, 9));
+          const flag = new THREE.Mesh(flagGeo, M(new THREE.MeshBasicMaterial({ color: '#1d9e57', side: THREE.DoubleSide })));
+          flag.position.set(tx * TILE + 16, -(ty + 1) * TILE + 34, 0);
+          flagGroup.add(pole, flag);
+          scene.add(flagGroup);
+        }
+      }
+    }
+
+    // Tiles com relevo: um InstancedMesh por textura (areia/tijolo/neutro).
+    // Agrupa por textura para aplicar o map certo; cor por instância mantém variação.
+    const groups = new Map(); // texKey -> { tex, items }
+    for (const s of solids) {
+      const tk = s.tex.uuid;
+      if (!groups.has(tk)) groups.set(tk, { tex: s.tex, items: [] });
+      groups.get(tk).items.push(s);
+    }
+    const rnd = seeded(77);
+    for (const { tex, items } of groups.values()) {
+      const mat = M(new THREE.MeshLambertMaterial({ map: tex }));
+      const mesh = new THREE.InstancedMesh(boxGeo, mat, items.length);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      items.forEach((s, i) => {
+        m4.setPosition(s.tx * TILE + 8, -(s.ty * TILE + 8), 0);
+        mesh.setMatrixAt(i, m4);
+        col.set(s.color);
+        const j = 0.94 + rnd() * 0.12;
+        col.multiplyScalar(j);
+        mesh.setColorAt(i, col);
+        solidIdx.set(key(s.tx, s.ty), { mesh, index: i });
+      });
+      mesh.instanceColor.needsUpdate = true;
+      scene.add(mesh);
+      if (!solidMesh) solidMesh = mesh; // referência p/ setTile (usa o 1º grupo)
+    }
+
+    const thinMesh = new THREE.InstancedMesh(thinGeo, thinMat, Math.max(1, thins.length));
+    thinMesh.castShadow = true;
+    thinMesh.receiveShadow = true;
+    thins.forEach((s, i) => {
+      m4.setPosition(s.tx * TILE + 8, -(s.ty * TILE + 1.5), 0);
+      thinMesh.setMatrixAt(i, m4);
+    });
+    thinMesh.count = thins.length;
+    scene.add(thinMesh);
+
+    const spikeMesh = new THREE.InstancedMesh(spikeGeo, spikeMat, Math.max(1, spikes.length));
+    spikeMesh.castShadow = true;
+    spikes.forEach((s, i) => {
+      m4.setPosition(s.tx * TILE + 8, -(s.ty * TILE + 6), 0);
+      spikeMesh.setMatrixAt(i, m4);
+    });
+    spikeMesh.count = spikes.length;
+    scene.add(spikeMesh);
+
+    buildPlayer();
+    buildBackdrop(g.pxWidth);
+  }
+
+  const muzzleMeshes = [];
+
+  function buildPlayer() {
+    // Figureta volumosa (pernas, torso, braços, cabeça, boné, arma) com sombra.
+    const parts = [
+      [10, 9, 7, '#2a4a90', 0, 4.5],       // calça
+      [10, 5, 7, '#d03a3a', 0, 11.5],      // camisa
+      [3.5, 6, 4.5, '#d03a3a', -6.5, 11],  // braço esq
+      [3.5, 6, 4.5, '#d03a3a', 6.5, 11],   // braço dir
+      [7, 6, 6, '#f0b98b', 0, 17],         // cabeça
+      [8.5, 2.5, 7.5, '#d03a3a', 0, 20.5], // boné
+      [4, 2.5, 2.5, '#2a2a34', 7.5, 12],   // arma
+    ];
+    for (const [w, h, d, color, x, y] of parts) {
+      const geo = G(new THREE.BoxGeometry(w, h, d));
+      const mat = M(new THREE.MeshLambertMaterial({ color: color }));
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, 0);
+      mesh.castShadow = true;
+      playerGroup.add(mesh);
+    }
+    scene.add(playerGroup);
+  }
+
+  function enemyMesh(e) {
+    let g2 = enemyMeshes.get(e);
+    if (g2) return g2;
+    if (e.type === 'bola') {
+      const geo = G(new THREE.SphereGeometry(7, 14, 12));
+      const mat = M(new THREE.MeshLambertMaterial({ color: '#8a5a30', map: tileTex }));
+      g2 = new THREE.Mesh(geo, mat);
+      g2.castShadow = true;
+    } else {
+      g2 = new THREE.Group();
+      const bodyGeo = G(new THREE.BoxGeometry(12, 10, 10));
+      const bodyMat = M(new THREE.MeshLambertMaterial({ color: '#30303e' }));
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = -3;
+      body.castShadow = true;
+      const headGeo = G(new THREE.SphereGeometry(4, 12, 10));
+      const headMat = M(new THREE.MeshLambertMaterial({ color: '#c86a3a' }));
+      const head = new THREE.Mesh(headGeo, headMat);
+      head.position.y = 6;
+      head.castShadow = true;
+      const armGeo = G(new THREE.BoxGeometry(3, 6, 3));
+      const armMat = M(new THREE.MeshLambertMaterial({ color: '#30303e' }));
+      const a1 = new THREE.Mesh(armGeo, armMat);
+      a1.position.set(-7, -2, 0);
+      a1.castShadow = true;
+      const a2 = new THREE.Mesh(armGeo, armMat);
+      a2.position.set(7, -2, 0);
+      a2.castShadow = true;
+      g2.add(body, head, a1, a2);
+    }
+    scene.add(g2);
+    enemyMeshes.set(e, g2);
+    return g2;
+  }
+
+  function itemMesh(it) {
+    let mesh = itemMeshes.get(it);
+    if (mesh) return mesh;
+    const isCel = it.kind === 'celular';
+    const geo = G(new THREE.BoxGeometry(9, 12, 7));
+    const mat = M(new THREE.MeshLambertMaterial({
+      color: isCel ? '#181828' : '#9fdc60',
+      emissive: isCel ? '#101020' : '#1a3a10',
+    }));
+    mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    scene.add(mesh);
+    itemMeshes.set(it, mesh);
+    return mesh;
+  }
+
+  // ---------- sync por frame (só leitura do estado) ----------
+  function sync(view) {
+    const { player, enemies, items, bullets, explosions, camX, t } = view;
+    const shake = view.shake || 0;
+    const muzzles = view.muzzles || null;
+
+    // jogador
+    playerGroup.position.set(player.x + player.w / 2, -(player.y + player.h), 0);
+    playerGroup.scale.set(1, player.h / 20, 1);
+    playerGroup.rotation.y = player.dir > 0 ? 0.3 : Math.PI - 0.3;
+    playerGroup.rotation.z = player.dead
+      ? Math.min(1.3, player.deadTimer * 0.06)
+      : (player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.frame * 0.4) * 0.05 : 0);
+
+    // inimigos
+    const eSet = new Set(enemies);
+    for (const [e, mesh] of enemyMeshes) {
+      if (!eSet.has(e)) { scene.remove(mesh); enemyMeshes.delete(e); continue; }
+    }
+    for (const e of enemies) {
+      const mesh = enemyMesh(e);
+      mesh.position.set(e.x + e.w / 2, -(e.y + e.h / 2), 0);
+      if (e.type === 'bola') mesh.rotation.z = -e.x * 0.12;
+      if (!e.alive) mesh.rotation.z = Math.min(1.3, e.deadTimer * 0.08);
+    }
+
+    // itens
+    const iSet = new Set(items);
+    for (const [it, mesh] of itemMeshes) {
+      if (!iSet.has(it)) { scene.remove(mesh); itemMeshes.delete(it); }
+    }
+    for (const it of items) {
+      const mesh = itemMesh(it);
+      mesh.position.set(it.x + it.w / 2, -(it.y + it.h / 2), 0);
+    }
+
+    // balas
+    const bSet = new Set(bullets);
+    for (const [b, mesh] of bulletMeshes) {
+      if (!bSet.has(b)) { scene.remove(mesh); bulletMeshes.delete(b); }
+    }
+    for (const b of bullets) {
+      let mesh = bulletMeshes.get(b);
+      if (!mesh) {
+        mesh = new THREE.Mesh(bulletGeo, bulletMat);
+        scene.add(mesh);
+        bulletMeshes.set(b, mesh);
+      }
+      mesh.position.set(b.x + b.w / 2, -(b.y + b.h / 2), 2);
+    }
+
+    // explosões: pool de 10 brilhantes (aditivo) + flash de luz compartilhado
+    while (explosionMeshes.length < 10) {
+      const mat = M(new THREE.MeshBasicMaterial({
+        map: glowTex, color: '#ff9a3d', transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      const mesh = new THREE.Mesh(explGeo, mat);
+      mesh.visible = false;
+      scene.add(mesh);
+      explosionMeshes.push(mesh);
+    }
+    let bestEx = null;
+    explosionMeshes.forEach((mesh, i) => {
+      const ex = explosions[i];
+      if (!ex) { mesh.visible = false; return; }
+      mesh.visible = true;
+      const k = (24 - ex.life) / 24;
+      mesh.scale.setScalar(3 + k * 16);
+      mesh.material.opacity = Math.max(0, 1 - k);
+      mesh.position.set(ex.x, -ex.y, 4);
+      if (!bestEx || ex.life > bestEx.life) bestEx = ex;
+    });
+    if (bestEx) {
+      const k = (24 - bestEx.life) / 24;
+      explLight.position.set(bestEx.x, -bestEx.y, 24);
+      explLight.intensity = Math.max(0, (1 - k) * 3.4);
+    } else {
+      explLight.intensity = 0;
+    }
+
+    // moedas giram
+    for (const [k, coin] of coins) {
+      coin.rotation.y = t * 3 + (k % 97) * 0.7;
+    }
+
+    // nuvens derivam (determinístico via t)
+    for (const cm of clouds) {
+      cm.position.x = cm.userData.baseX + Math.sin(t * 0.004 * cm.userData.speed + cm.userData.baseX) * 26;
+    }
+
+    // flash de tiro (se main.js passar muzzles)
+    const mz = muzzles || [];
+    while (muzzleMeshes.length < Math.max(6, mz.length)) {
+      const mat = M(new THREE.MeshBasicMaterial({
+        map: glowTex, color: '#ffd23f', transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      const geo = G(new THREE.PlaneGeometry(12, 12));
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.visible = false;
+      scene.add(mesh);
+      muzzleMeshes.push(mesh);
+    }
+    muzzleMeshes.forEach((mesh, i) => {
+      const m = mz[i];
+      if (!m) { mesh.visible = false; return; }
+      mesh.visible = true;
+      mesh.position.set(m.x, -m.y, 3);
+      mesh.scale.setScalar(m.dir > 0 ? 1.15 : 0.95);
+    });
+
+    // câmera segue camX + shake determinístico (drama Metal Slug)
+    const cx = camX + VIEW_HALF;
+    const shx = shake > 0 ? Math.sin(t * 0.9) * shake * 0.5 : 0;
+    const shy = shake > 0 ? Math.cos(t * 1.1) * shake * 0.3 : 0;
+    camera.position.x = cx + shx;
+    camera.position.y = -136 + shy;
+    camera.lookAt(cx, -140, 0);
+
+    // sol acompanha a câmera -> sombras estáveis
+    sun.position.set(cx + 200, 420, 320);
+    sun.target.position.set(cx, -120, 0);
+  }
+
+  // Atualiza a cena quando a simulação muda um tile (moeda coletada, ? -> X).
+  function setTile(tx, ty, ch) {
+    const k = key(tx, ty);
+    if (ch === '.' || ch === ' ') {
+      const coin = coins.get(k);
+      if (coin) { scene.remove(coin); coins.delete(k); }
+      return;
+    }
+    const rec = solidIdx.get(k);
+    if (!rec) return;
+    const col = new THREE.Color(ch === 'X' ? USED : SAND_TOP);
+    rec.mesh.setColorAt(rec.index, col);
+    rec.mesh.instanceColor.needsUpdate = true;
+  }
+
+  function render() {
+    renderer.render(scene, camera);
+  }
+
+  function dispose() {
+    scene.traverse((o) => {
+      if (o.isInstancedMesh) o.dispose();
+    });
+    for (const g2 of geos) g2.dispose();
+    for (const m of mats) m.dispose();
+    for (const t of texs) t.dispose();
+    renderer.dispose();
+    scene.clear();
+    solidIdx.clear();
+    coins.clear();
+    enemyMeshes.clear();
+    itemMeshes.clear();
+    bulletMeshes.clear();
+    explosionMeshes.length = 0;
+    muzzleMeshes.length = 0;
+    clouds.length = 0;
+    playerGroup.clear();
+    solidMesh = null;
+    flagGroup = null;
+    grid = null;
+  }
+
+  return {
+    canvas: renderer.domElement,
+    build,
+    sync,
+    setTile,
+    render,
+    dispose,
+  };
+}

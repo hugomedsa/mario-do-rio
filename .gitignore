@@ -5,4 +5,5 @@ nul
 /*.png
 shots/
 assets/
+.artifacts/
 gh-auth*.log
