@@ -1,7 +1,7 @@
 # Mário do Rio
 
 Platformer pixel-art procedural em canvas puro (sem assets, sem build, sem rede).
-Três fases: **Copacabana**, **Morro do Cantagalo**, **Sambódromo**.
+Uma fase: **Copacabana**.
 Jogável em `https://hugomedsa.github.io/mario-do-rio/`.
 
 ## Rodar local
@@ -21,7 +21,7 @@ python3 -m http.server 8090 --bind 127.0.0.1
 | X / K | atirar |
 | P / Esc | pausa |
 | M | som |
-| Enter | iniciar · 1-3 escolher fase |
+| Enter | iniciar |
 
 ## Arquitetura
 

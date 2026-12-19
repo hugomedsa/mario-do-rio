@@ -49,33 +49,6 @@ const level1Chunks = [
   mkChunk({ rows: { 14: '............G...' } }),
 ];
 
-const level2Chunks = [
-  mkChunk({ rows: { 12: '........---.....' } }),
-  mkChunk({ rows: { 9: '....---.........', 12: '........---.....' } }),
-  mkChunk({ floor: '#####.....######', rows: { 11: '.....---........' } }),
-  mkChunk({ rows: { 14: '....^.....^.....' } }),
-  mkChunk({ rows: { 14: '########........', 10: '...........CC...' } }),
-  mkChunk({ rows: { 8: '.....---........', 11: '...........---..' } }),
-  mkChunk({ floor: '####.......#####', rows: { 12: '.....---........' } }),
-  mkChunk({ rows: { 10: '..---...........', 13: '..........---...' } }),
-  mkChunk({ rows: { 10: '......CCC.......', 14: '....^....^....^.' } }),
-  mkChunk({ rows: { 14: '............G...' } }),
-];
-
-const level3Chunks = [
-  mkChunk({ rows: { 12: '...........CC...' } }),
-  mkChunk({ rows: { 13: '.....?..B.......' } }),
-  mkChunk({ floor: '#####.....######', rows: { 12: '.....-------....' } }),
-  mkChunk({ rows: { 14: '.....^....^.....' } }),
-  mkChunk({ rows: { 10: '...----.........', 13: '..........----..' } }),
-  mkChunk({ rows: { 11: '......CCC.......' } }),
-  mkChunk({ floor: '###.....########', rows: { 11: '...---..........' } }),
-  mkChunk({ rows: { 14: '...^..^.^..^....' } }),
-  mkChunk({ rows: { 9: '...CCCC.........', 13: '......?.........' } }),
-  mkChunk({}),
-  mkChunk({ rows: { 14: '...........G....' } }),
-];
-
 const RAW = [
   {
     id: 1,
@@ -89,38 +62,6 @@ const RAW = [
       [5, 2, 14, 'arrastao'],
       [7, 9, 14, 'bola'],
       [8, 5, 14, 'arrastao'],
-    ]),
-  },
-  {
-    id: 2,
-    name: 'FASE 2 — MORRO DO CANTAGALO',
-    subtitle: 'Pivete arremessa, moto buzuna — desvia!',
-    theme: 'morro',
-    chunks: level2Chunks,
-    enemies: toEnemies([
-      [1, 9, 14, 'pivete'],
-      [2, 8, 14, 'motoqueiro'],
-      [3, 10, 14, 'pivete'],
-      [5, 6, 6, 'pipa'],
-      [6, 10, 8, 'pipa'],
-      [7, 2, 14, 'pivete'],
-      [8, 12, 14, 'motoqueiro'],
-    ]),
-  },
-  {
-    id: 3,
-    name: 'FASE 3 — SAMBÓDROMO',
-    subtitle: 'Bicheiro cospe rolha: derruba o patrão!',
-    theme: 'sambodromo',
-    chunks: level3Chunks,
-    enemies: toEnemies([
-      [1, 10, 14, 'bola'],
-      [3, 2, 14, 'arrastao'],
-      [5, 6, 14, 'motoqueiro'],
-      [6, 9, 14, 'arrastao'],
-      [8, 4, 14, 'bola'],
-      [9, 8, 13, 'bicheiro'],
-      [9, 13, 14, 'arrastao'],
     ]),
   },
 ];

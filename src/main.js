@@ -1,5 +1,5 @@
 // Loop principal, estados de jogo e colisões. Junta engine, player, inimigos,
-// sprites, áudio e as três fases. Unidades: pixels, dt = 1 frame a 60fps.
+// sprites, áudio e a fase 1. Unidades: pixels, dt = 1 frame a 60fps.
 import {
   TILE, VIEW_W, VIEW_H, GRAVITY, MAX_FALL,
   Grid, Input, Particles, cameraFor, moveWithCollision, overlaps,
@@ -48,7 +48,7 @@ let bullets = [];
 let camX = 0;
 let cleared = false;
 let deathDone = false;
-// Fase 1 renderiza em 3D real (Three.js); null = sem WebGL ou outra fase.
+// A fase 1 renderiza em 3D real (Three.js); null = sem WebGL.
 let scene3d = null;
 
 // Frases meme flutuantes (popups) em eventos do jogo.
@@ -441,7 +441,7 @@ function updateMusic() {
   else if (state === 'playing') {
     const boss = enemies.some((e) => e.type === 'bicheiro' && e.alive
       && e.x + e.w > camX - 24 && e.x < camX + VIEW_W + 24);
-    want = boss ? 'boss' : ['fase1', 'fase2', 'fase3'][levelIndex] || 'fase1';
+    want = boss ? 'boss' : 'fase1';
   }
   if (want) Music.play(want);
   else Music.stop();
@@ -452,9 +452,9 @@ function step() {
   updateMusic();
   if (shake > 0) shake = Math.max(0, shake - 0.35);
 
-  // atalhos de depuração 1/2/3: pulam direto pra fase
+  // atalhos de depuração 1..N: pulam direto pra fase
   if (state === 'playing') {
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= LEVELS.length; i++) {
       if (input.press('lvl' + i)) {
         loadLevel(i - 1);
         state = 'playing';
@@ -585,7 +585,7 @@ function drawTitle() {
 
   ctx.font = 'bold 11px "Courier New", monospace';
   ctx.fillStyle = '#e9f7d8';
-  ctx.fillText('COPACABANA · CANTAGALO · SAMBÓDROMO', VIEW_W / 2, 126);
+  ctx.fillText('COPACABANA', VIEW_W / 2, 126);
 
   ctx.font = 'bold 10px "Courier New", monospace';
   ctx.fillStyle = '#8fe070';
@@ -597,7 +597,7 @@ function drawTitle() {
   ctx.fillText('P pausa · M som · Arte 100% procedural', VIEW_W / 2, 236);
   ctx.fillStyle = '#ffe9a8';
   ctx.font = 'bold 8px "Courier New", monospace';
-  ctx.fillText('Cuidado com o arrastão. Beba sua caipirinha. Suba o morro.', VIEW_W / 2, 258);
+  ctx.fillText('Cuidado com o arrastão. Beba sua caipirinha.', VIEW_W / 2, 258);
 }
 
 function render() {
