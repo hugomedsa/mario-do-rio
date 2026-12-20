@@ -315,8 +315,215 @@ export function createScene3D() {
     scene.add(hills);
   }
 
+  // ---------- props de praia: densidade Metal Slug IV (determinístico) ----------
+  const actors = []; // animados por frame (barcos, gaivotas, frequentes, espuma)
+  let levelW = 0;
+
+  function frondTexture() {
+    return canvasTex(64, 64, (g) => {
+      g.clearRect(0, 0, 64, 64);
+      g.lineCap = 'round';
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI / 2 + (i - 3) * 0.42;
+        g.strokeStyle = i % 2 ? '#2e7d32' : '#3f9a40';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(32, 34);
+        g.quadraticCurveTo(
+          32 + Math.cos(a) * 16, 34 + Math.sin(a) * 12,
+          32 + Math.cos(a) * 29, 34 + Math.sin(a) * 22 + 10,
+        );
+        g.stroke();
+      }
+    });
+  }
+
+  function buildProps(g) {
+    const rnd = seeded(913);
+    const frondTex = T(frondTexture());
+    const frondMat = M(new THREE.MeshBasicMaterial({
+      map: frondTex, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide,
+    }));
+    const trunkGeo = G(new THREE.CylinderGeometry(2, 3, 56, 6));
+    const trunkMat = M(new THREE.MeshLambertMaterial({ color: '#8a5a30' }));
+    const frondGeo = G(new THREE.PlaneGeometry(46, 46));
+    const poleGeo = G(new THREE.CylinderGeometry(1, 1, 34, 6));
+    const poleMat = M(new THREE.MeshLambertMaterial({ color: '#cccccc' }));
+
+    const groundTop = (tx) => {
+      for (let ty = 0; ty < g.h; ty++) {
+        const ch = g.at(tx, ty);
+        if (ch === '#' || ch === 'B' || ch === 'X' || ch === '?') return ty;
+      }
+      return -1;
+    };
+
+    for (let tx = 3; tx < g.w - 3; tx += 2) {
+      const ty = groundTop(tx);
+      if (ty < 0) continue;
+      const r = rnd();
+      const x = tx * TILE + 8;
+      const y = -ty * TILE; // superfície do chão
+      if (r < 0.14) {
+        // coqueiro: tronco inclinado + coroa de folhas (billboard alfa)
+        const palm = new THREE.Group();
+        const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+        trunk.position.y = 28;
+        trunk.rotation.z = (rnd() - 0.5) * 0.3;
+        trunk.castShadow = true;
+        const frond = new THREE.Mesh(frondGeo, frondMat);
+        frond.position.y = 58;
+        palm.add(trunk, frond);
+        palm.position.set(x, y, -16);
+        palm.scale.setScalar(0.8 + rnd() * 0.5);
+        scene.add(palm);
+      } else if (r < 0.24) {
+        // guarda-sol de praia: poste + cone listrado
+        const um = new THREE.Group();
+        const pole = new THREE.Mesh(poleGeo, poleMat);
+        pole.position.y = 17;
+        const canopy = new THREE.Mesh(
+          G(new THREE.ConeGeometry(20, 10, 10)),
+          M(new THREE.MeshLambertMaterial({ color: r < 0.19 ? '#e04848' : '#48a0e0' })),
+        );
+        canopy.position.y = 36;
+        canopy.castShadow = true;
+        um.add(pole, canopy);
+        um.position.set(x, y, -10);
+        scene.add(um);
+      } else if (r < 0.30) {
+        // quiosque/barraca: caixa + toldo
+        const k = new THREE.Group();
+        const body = new THREE.Mesh(
+          G(new THREE.BoxGeometry(26, 18, 14)),
+          M(new THREE.MeshLambertMaterial({ color: '#d8c088' })),
+        );
+        body.position.y = 9;
+        body.castShadow = true;
+        const roof = new THREE.Mesh(
+          G(new THREE.BoxGeometry(30, 4, 18)),
+          M(new THREE.MeshLambertMaterial({ color: '#c0653a' })),
+        );
+        roof.position.y = 20;
+        roof.castShadow = true;
+        k.add(body, roof);
+        k.position.set(x, y, -14);
+        scene.add(k);
+      } else if (r < 0.34) {
+        // poste de luz
+        const lamp = new THREE.Group();
+        const p = new THREE.Mesh(poleGeo, poleMat);
+        p.position.y = 17;
+        const bulb = new THREE.Mesh(
+          G(new THREE.SphereGeometry(3, 8, 6)),
+          M(new THREE.MeshLambertMaterial({ color: '#fff6c8', emissive: '#c8a840' })),
+        );
+        bulb.position.y = 35;
+        lamp.add(p, bulb);
+        lamp.position.set(x, y, -8);
+        scene.add(lamp);
+      }
+    }
+
+    // silhueta da cidade ao fundo (nevoa por distance fog) + janelas
+    const cityWin = T(canvasTex(16, 16, (g) => {
+      g.fillStyle = '#a8c4d8';
+      g.fillRect(0, 0, 16, 16);
+      g.fillStyle = 'rgba(40,60,90,0.55)';
+      for (let y = 2; y < 16; y += 5) {
+        for (let x = 2; x < 16; x += 5) g.fillRect(x, y, 2, 3);
+      }
+    }));
+    const cityMat = M(new THREE.MeshLambertMaterial({ color: '#a8c4d8', map: cityWin }));
+    const cityGeo = G(new THREE.BoxGeometry(1, 1, 1));
+    const city = new THREE.InstancedMesh(cityGeo, cityMat, 40);
+    const m4 = new THREE.Matrix4();
+    for (let i = 0; i < 40; i++) {
+      const w = 30 + rnd() * 50;
+      const h = 40 + rnd() * 110;
+      m4.makeScale(w, h, 10);
+      m4.setPosition(rnd() * levelW, -350 + h / 2, -260);
+      city.setMatrixAt(i, m4);
+    }
+    scene.add(city);
+
+    // espuma da quebra-mar na linha do horizonte (gradiente suave, sem linha dura)
+    const foamTex = T(canvasTex(4, 16, (g) => {
+      const grad = g.createLinearGradient(0, 0, 0, 16);
+      grad.addColorStop(0, 'rgba(234,246,255,0)');
+      grad.addColorStop(0.5, 'rgba(234,246,255,0.9)');
+      grad.addColorStop(1, 'rgba(234,246,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 4, 16);
+    }));
+    const foam = new THREE.Mesh(
+      G(new THREE.PlaneGeometry(8000, 10)),
+      M(new THREE.MeshBasicMaterial({ map: foamTex, transparent: true, opacity: 0.6, depthWrite: false })),
+    );
+    foam.position.set(levelW / 2, -349, -128);
+    scene.add(foam);
+    actors.push({ kind: 'foam', mesh: foam });
+
+    // barcos à deriva no mar
+    for (let i = 0; i < 3; i++) {
+      const boat = new THREE.Group();
+      const hull = new THREE.Mesh(
+        G(new THREE.BoxGeometry(22, 6, 9)),
+        M(new THREE.MeshLambertMaterial({ color: i === 1 ? '#7a4a28' : '#3a5a8a' })),
+      );
+      const sail = new THREE.Mesh(
+        G(new THREE.PlaneGeometry(10, 14)),
+        M(new THREE.MeshBasicMaterial({ color: '#f4f0e0', side: THREE.DoubleSide })),
+      );
+      sail.position.set(2, 10, 0);
+      boat.add(hull, sail);
+      boat.position.set(rnd() * levelW, -362 - i * 14, -126);
+      boat.userData = { baseX: boat.position.x, speed: 0.3 + rnd() * 0.4, phase: rnd() * 6 };
+      scene.add(boat);
+      actors.push({ kind: 'boat', mesh: boat });
+    }
+
+    // gaivotas cruzando o céu
+    for (let i = 0; i < 4; i++) {
+      const gull = new THREE.Group();
+      const wingGeo = G(new THREE.PlaneGeometry(8, 2));
+      const wingMat = M(new THREE.MeshBasicMaterial({ color: '#f8f8f8', side: THREE.DoubleSide }));
+      const w1 = new THREE.Mesh(wingGeo, wingMat);
+      w1.rotation.z = 0.5;
+      w1.position.x = -4;
+      const w2 = new THREE.Mesh(wingGeo, wingMat);
+      w2.rotation.z = -0.5;
+      w2.position.x = 4;
+      gull.add(w1, w2);
+      gull.position.set(rnd() * levelW, -180 - rnd() * 80, -90);
+      gull.userData = { baseX: gull.position.x, y0: gull.position.y, speed: 0.8 + rnd() * 0.6, phase: rnd() * 6 };
+      scene.add(gull);
+      actors.push({ kind: 'gull', mesh: gull });
+    }
+
+    // frequentes na areia (bob deterministic)
+    const skinMats = ['#c86a3a', '#8a4a28', '#e0a070'].map((c) => M(new THREE.MeshLambertMaterial({ color: c })));
+    const shirtMats = ['#e04848', '#48a0e0', '#f0c040', '#40b060'].map((c) => M(new THREE.MeshLambertMaterial({ color: c })));
+    for (let i = 0; i < 10; i++) {
+      const tx = 4 + Math.floor(rnd() * (g.w - 8));
+      const ty = groundTop(tx);
+      if (ty < 0) continue;
+      const p = new THREE.Group();
+      const body = new THREE.Mesh(G(new THREE.BoxGeometry(6, 10, 4)), shirtMats[i % 4]);
+      body.position.y = 5;
+      const head = new THREE.Mesh(G(new THREE.SphereGeometry(3, 8, 6)), skinMats[i % 3]);
+      head.position.y = 13;
+      p.add(body, head);
+      p.position.set(tx * TILE + 8 + (rnd() - 0.5) * 10, -ty * TILE, -6);
+      p.userData = { y0: p.position.y, phase: rnd() * 6 };
+      scene.add(p);
+      actors.push({ kind: 'person', mesh: p });
+    }
+  }
+
   function build(g) {
     grid = g;
+    levelW = g.pxWidth;
     const m4 = new THREE.Matrix4();
     const col = new THREE.Color();
 
@@ -402,6 +609,7 @@ export function createScene3D() {
 
     buildPlayer();
     buildBackdrop(g.pxWidth);
+    buildProps(g);
   }
 
   const muzzleMeshes = [];
@@ -570,6 +778,26 @@ export function createScene3D() {
       cm.position.x = cm.userData.baseX + Math.sin(t * 0.004 * cm.userData.speed + cm.userData.baseX) * 26;
     }
 
+    // props vivos: espuma pulsa, barcos à deriva, gaivotas cruzam, frequentes bob
+    for (const a of actors) {
+      if (a.kind === 'foam') {
+        a.mesh.material.opacity = 0.45 + Math.sin(t * 0.003) * 0.25;
+      } else if (a.kind === 'boat') {
+        const u = a.mesh.userData;
+        a.mesh.position.x = u.baseX + Math.sin(t * 0.0006 * u.speed + u.phase) * 60;
+        a.mesh.position.y += Math.sin(t * 0.004 + u.phase) * 0.05;
+        a.mesh.rotation.z = Math.sin(t * 0.003 + u.phase) * 0.06;
+      } else if (a.kind === 'gull') {
+        const u = a.mesh.userData;
+        a.mesh.position.x = ((u.baseX + t * 0.02 * u.speed) % (levelW + 200)) - 100;
+        a.mesh.position.y = u.y0 + Math.sin(t * 0.01 + u.phase) * 14;
+        a.mesh.rotation.z = Math.sin(t * 0.02 + u.phase) * 0.2;
+      } else if (a.kind === 'person') {
+        const u = a.mesh.userData;
+        a.mesh.position.y = u.y0 + Math.abs(Math.sin(t * 0.004 + u.phase)) * 2;
+      }
+    }
+
     // flash de tiro (se main.js passar muzzles)
     const mz = muzzles || [];
     while (muzzleMeshes.length < Math.max(6, mz.length)) {
@@ -640,6 +868,7 @@ export function createScene3D() {
     explosionMeshes.length = 0;
     muzzleMeshes.length = 0;
     clouds.length = 0;
+    actors.length = 0;
     playerGroup.clear();
     solidMesh = null;
     flagGroup = null;
