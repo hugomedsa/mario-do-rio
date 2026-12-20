@@ -712,9 +712,6 @@ window.__mdr = {
   tileAt(tx, ty) {
     return grid.at(tx, ty);
   },
-  state() {
-    return state;
-  },
   pxWidth() {
     return grid.pxWidth;
   },
