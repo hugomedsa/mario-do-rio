@@ -698,6 +698,16 @@ const unlockAudio = () => Sfx.init();
 window.addEventListener('pointerdown', unlockAudio, { once: true });
 window.addEventListener('keydown', unlockAudio, { once: true });
 
+// Ponte do pad de toque → Input virtual (pointer events cobrem mouse+dedo).
+for (const b of document.querySelectorAll('#pad button')) {
+  const a = b.dataset.a;
+  const on = (v) => (e) => { e.preventDefault(); input.setVirtual(a, v); };
+  b.addEventListener('pointerdown', on(true));
+  b.addEventListener('pointerup', on(false));
+  b.addEventListener('pointercancel', on(false));
+  b.addEventListener('pointerleave', on(false));
+}
+
 // Hook de verificação/depuração (exposto para os scripts de teste).
 window.__mdr = {
   Sfx,

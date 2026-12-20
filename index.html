@@ -69,6 +69,39 @@
     letter-spacing: 1px;
   }
   .dica b { color: var(--amarelo); font-weight: bold; }
+  /* Pad de toque: visível só em pointer coarse; alvos >= 48px */
+  #pad {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #pad .lado { display: flex; gap: 12px; pointer-events: auto; }
+  #pad button {
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--verde);
+    border-radius: 10px;
+    background: rgba(16, 16, 20, 0.55);
+    color: var(--amarelo);
+    font: bold 20px "Courier New", monospace;
+    touch-action: none;
+  }
+  #pad button:active { background: rgba(29, 158, 87, 0.35); }
+  #pad button:focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
+  @media (pointer: coarse), (any-pointer: coarse) {
+    #pad { display: flex; }
+  }
   @media (max-width: 520px) {
     .marca span { display: none; }
     body { padding: 10px; gap: 10px; }
@@ -83,7 +116,22 @@
 
   <canvas id="game" width="1280" height="720" aria-label="Mário do Rio — jogo de plataforma"></canvas>
 
+  <div id="pad" aria-label="Controles de toque">
+    <div class="lado">
+      <button type="button" data-a="pause" aria-label="Pausa">Ⅱ</button>
+      <button type="button" data-a="start" aria-label="Iniciar / confirmar">OK</button>
+      <button type="button" data-a="left" aria-label="Esquerda">◀</button>
+      <button type="button" data-a="right" aria-label="Direita">▶</button>
+    </div>
+    <div class="lado">
+      <button type="button" data-a="run" aria-label="Correr">R</button>
+      <button type="button" data-a="shoot" aria-label="Atirar">●</button>
+      <button type="button" data-a="jump" aria-label="Pular">▲</button>
+    </div>
+  </div>
+
   <p class="dica">
+    <b>Toque</b> pad na tela ·
     <b>Setas/WASD</b> andar · <b>Espaço/Z</b> pular · <b>Shift</b> correr ·
     <b>X</b> atirar (↑/↓ mira) · <b>P</b> pausa · <b>M</b> som
   </p>
