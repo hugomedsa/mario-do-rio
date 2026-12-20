@@ -18,3 +18,4 @@ gh-auth*.log
 /crop.ps1
 /expl.mjs
 /verify/
+__pycache__/

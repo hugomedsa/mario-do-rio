@@ -50,6 +50,12 @@ Cada probe sobe seu próprio servidor estático e fala com `window.__mdr`:
 Rodam no desktop via `ssh t-desktop` com `MDR_EXE` apontando para o
 `chrome-headless-shell`; saída padrão: `ERRORS none` + métricas do probe.
 
+Probes da arte 2.5D (versionados em `tools/`): `probe-sprites.mjs` (title com
+retratos, idle/run/cristo; captura por `toDataURL`, telemetria `dom:`/`ctm:`/`bufpx:`)
+e `probe-touch.mjs` (pad virtual: START/PAUSE/RIGHT/JUMP/OVERFLOW). Uso:
+`python -m http.server 8090 &` + `MDR_CH=chrome node tools/probe-sprites.mjs http://127.0.0.1:8090`
+(lançam com `--disable-gpu`; SwiftShader sem isso devolve meia-frame no readback).
+
 ## Fase 1 (Copacabana) — nível de detalhe MS4
 
 30 commits de arte em `src/` elevaram a fase 1 ao nível de detalhe do Metal Slug 4
