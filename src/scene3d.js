@@ -582,7 +582,8 @@ export function createScene3D() {
         for (let x = 2; x < 16; x += 5) g.fillRect(x, y, 2, 3);
       }
     }));
-    const cityMat = M(new THREE.MeshLambertMaterial({ color: '#a8c4d8', map: cityWin }));
+    // map já é colorido: color precisa ser branco (senão multiplica e escurece)
+    const cityMat = M(new THREE.MeshLambertMaterial({ color: '#ffffff', map: cityWin }));
     const cityGeo = G(new THREE.BoxGeometry(1, 1, 1));
     const city = new THREE.InstancedMesh(cityGeo, cityMat, 40);
     const m4 = new THREE.Matrix4();
