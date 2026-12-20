@@ -1086,6 +1086,10 @@ export function createScene3D() {
       if (player.onGround && Math.abs(player.vx) > 0.5) {
         playerSprite.position.y += Math.abs(Math.sin(player.frame * 0.38)) * 0.6;
       }
+      // "articulação" fake: balanço lateral no passo, mais aberto no ar
+      playerSprite.rotation.z = Math.abs(player.vx) > 0.5
+        ? Math.sin(player.frame * 0.38) * (player.onGround ? 0.05 : 0.09)
+        : 0;
     }
     playerGroup.rotation.z = player.dead
       ? Math.min(1.3, player.deadTimer * 0.06)
@@ -1243,6 +1247,7 @@ export function createScene3D() {
       }
       if (d.cycle) {
         setBillboard(m, d.poses[Math.floor(t / d.cycle + d.fx * 7) % d.poses.length]);
+        m.rotation.z = Math.sin(t * 0.003 + d.fx * 9) * 0.05;
       }
       fitBillboard(m, GROUND_Y);
       m.scale.x *= sign;
