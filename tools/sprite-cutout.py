@@ -56,7 +56,7 @@ def keep_largest(alpha: np.ndarray) -> np.ndarray:
     big = max(len(c) for c in comps)
     out = np.zeros_like(alpha)
     for comp in comps:
-        if len(comp) >= 0.12 * big:
+        if len(comp) >= 0.2 * big:
             for y, x in comp:
                 out[y, x] = alpha[y, x]
     return out
