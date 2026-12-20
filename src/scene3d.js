@@ -349,20 +349,21 @@ export function createScene3D() {
 
     // Morros distantes: esferas achatadas que emergem acima do horizonte (atrás do mar).
     const hillGeo = G(new THREE.SphereGeometry(1, 14, 10));
-    const hillMat = M(new THREE.MeshLambertMaterial({ color: '#4a8a4a' }));
+    const hillMat = M(new THREE.MeshLambertMaterial({ color: '#3e9e52' }));
     const hills = new THREE.InstancedMesh(hillGeo, hillMat, 6);
     const m = new THREE.Matrix4();
     for (let i = 0; i < 6; i++) {
-      const w = 70 + rnd() * 120;
-      const h = 35 + rnd() * 50;
+      // i=0: morro discreto visível no spawn (sem dominar o horizonte)
+      const w = i === 0 ? 64 : 70 + rnd() * 120;
+      const h = i === 0 ? 26 : 35 + rnd() * 50;
       m.makeScale(w, h, 6);
-      m.setPosition(rnd() * pxWidth, -350 + h * 0.4, -140);
+      m.setPosition(i === 0 ? 360 : rnd() * pxWidth, -350 + h * 0.4, -140);
       hills.setMatrixAt(i, m);
     }
     scene.add(hills);
 
     // Marcos do Rio: Pão de Açúcar (dois domos), Cristo Redentor e morro da favela.
-    const rockMat = M(new THREE.MeshLambertMaterial({ color: '#5f7d5a' }));
+    const rockMat = M(new THREE.MeshLambertMaterial({ color: '#4d9e57' }));
     const domeGeo = G(new THREE.SphereGeometry(1, 16, 12));
     const loaf1 = new THREE.Mesh(domeGeo, rockMat);
     loaf1.scale.set(60, 80, 40);
@@ -376,7 +377,7 @@ export function createScene3D() {
     // Corcovado + Cristo: colina + estela branca de braços abertos.
     const corcovado = new THREE.Mesh(domeGeo, rockMat);
     corcovado.scale.set(95, 72, 45);
-    corcovado.position.set(pxWidth * 0.6, -354, -156);
+    corcovado.position.set(pxWidth * 0.35, -354, -156);
     scene.add(corcovado);
     const cristoMat = M(new THREE.MeshLambertMaterial({ color: '#ecece4' }));
     const cristo = new THREE.Group();
@@ -387,7 +388,7 @@ export function createScene3D() {
     const cHead = new THREE.Mesh(G(new THREE.SphereGeometry(2.8, 8, 6)), cristoMat);
     cHead.position.y = 24;
     cristo.add(cBody, cArms, cHead);
-    cristo.position.set(pxWidth * 0.6, -286, -112); // à frente da colina, legível
+    cristo.position.set(pxWidth * 0.35, -286, -112); // à frente da colina, legível
     scene.add(cristo);
 
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
