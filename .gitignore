@@ -4,7 +4,8 @@ nul
 .pi-goal/
 /*.png
 shots/
-assets/
+assets/*
+!assets/characters/
 .artifacts/
 gh-auth*.log
 # ferramentas locais de verificacao/probe/planejamento (fora do repo)
