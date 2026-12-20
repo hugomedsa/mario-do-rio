@@ -837,6 +837,8 @@ export function createScene3D() {
 
   // atores de ambiente (midground z=-10): dançam/andam sem input
   const ACTOR_DEFS = [
+    { slug: 'loira-copacabana', poses: ['andar', 'parado'], fx: 0.05, h: 17, cycle: 34 },
+    { slug: 'ambulante', poses: ['andar'], fx: 0.1, h: 17, walk: 40 },
     { slug: 'mulata-samba', poses: ['parado', 'andar', 'pular'], fx: 0.16, h: 18, cycle: 26 },
     { slug: 'vendedora-agua', poses: ['andar'], fx: 0.3, h: 17, walk: 60 },
     { slug: 'pescador', poses: ['parado'], fx: 0.46, h: 18 },
