@@ -22,24 +22,12 @@ PANELS = [  # (slug, x0, y0)
     ("vendedora-agua", 768, 650), ("bando-rio", 1152, 650),
 ]
 POSES = ["parado", "andar", "correr", "pular", "agachar", "deslizar"]
-DX = [225, 285, 350]
-DY = [121, 200]
-CELL_HALF = 56
+DX = [190, 270, 350]
+DY = [105, 180]
+HALF_BY_COL = [40, 40, 32]
 TOL = 60
 # overrides manuais (x, y, half) para células com card/gutter colado no grid automático
-OVERRIDES = {
-    "malandro-correr": (342, 267, 34),
-    "malandro-deslizar": (346, 345, 30),
-    "jogador-futevolei-correr": (719, 266, 34),
-    "loira-copacabana-correr": (1482, 266, 34),
-    "jogador-futevolei-deslizar": (734, 345, 30),
-    "mulata-samba-deslizar": (1100, 357, 34),
-    "loira-copacabana-pular": (1377, 345, 26),
-    "loira-copacabana-agachar": (1437, 345, 26),
-    "loira-copacabana-deslizar": (1502, 345, 26),
-    "traficante-morro-pular": (285, 560, 30),
-    "ambulante-deslizar": (674, 810, 30),
-}
+OVERRIDES = {}
 
 
 def drop_edge_junk(alpha: np.ndarray) -> np.ndarray:
@@ -136,7 +124,7 @@ def main() -> int:
             if key in OVERRIDES:
                 cx, cy, half = OVERRIDES[key]
             else:
-                cx, cy, half = x0 + DX[pi % 3], y0 + DY[pi // 3], CELL_HALF
+                cx, cy, half = x0 + DX[pi % 3], y0 + DY[pi // 3], HALF_BY_COL[pi % 3]
             box = sheet.crop((cx - half, cy - half, cx + half, cy + half))
             alpha = drop_edge_junk(cutout(np.array(box)))
             rgba = np.dstack([np.array(box), alpha])
