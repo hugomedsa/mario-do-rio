@@ -388,7 +388,8 @@ export function createScene3D() {
     const cHead = new THREE.Mesh(G(new THREE.SphereGeometry(2.8, 8, 6)), cristoMat);
     cHead.position.y = 24;
     cristo.add(cBody, cArms, cHead);
-    cristo.position.set(pxWidth * 0.35, -286, -112); // à frente da colina, legível
+    cristo.position.set(pxWidth * 0.35, -284, -112); // à frente da colina, legível
+    cristo.scale.setScalar(2.2); // marco legível a distância, como no banner
     scene.add(cristo);
 
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
