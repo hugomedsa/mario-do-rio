@@ -434,8 +434,8 @@ export function createScene3D() {
       grp.position.set(x, -448, z);
       scene.add(grp);
     };
-    parasol(pxWidth * 0.3, -14);
-    parasol(pxWidth * 0.64, -16);
+    parasol(pxWidth * 0.1, -14);
+    parasol(pxWidth * 0.26, -16);
 
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
     const morro = new THREE.Mesh(G(new THREE.BoxGeometry(230, 96, 60)), M(new THREE.MeshLambertMaterial({ color: '#6f8f5f' })));
