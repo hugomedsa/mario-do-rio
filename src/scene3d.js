@@ -784,11 +784,89 @@ export function createScene3D() {
     buildPlayer();
     buildBackdrop(g.pxWidth);
     buildProps(g);
+    buildActors(g);
   }
 
   const muzzleMeshes = [];
 
+  // ---------- sprites 2.5D: billboards da cartela recortada (tools/sprite-cutout.py) ----------
+  // Desliga com ?mdr_sprites=0 (volta ao boneco articulado em caixas).
+  const SPRITES_ON = !(typeof location !== 'undefined' && /[?&]mdr_sprites=0/.test(location.search));
+  const GROUND_Y = -448; // topo dos tiles (pave em -447.8)
+  const texLoader = new THREE.TextureLoader();
+  const texCache = new Map();
+  function charTex(slug, pose) {
+    const key = `${slug}/${pose}`;
+    let tx = texCache.get(key);
+    if (!tx) {
+      tx = texLoader.load(`assets/characters/${key}.png`);
+      tx.colorSpace = THREE.SRGBColorSpace;
+      tx.magFilter = THREE.NearestFilter;
+      tx.minFilter = THREE.NearestFilter;
+      tx.generateMipmaps = false;
+      texCache.set(key, tx);
+    }
+    return tx;
+  }
+  const POSE_H = { parado: 1, andar: 1, correr: 1, pular: 0.95, agachar: 0.72, deslizar: 0.6 };
+  function makeBillboard(slug, pose, hUnits) {
+    const mat = M(new THREE.MeshBasicMaterial({
+      map: charTex(slug, pose), transparent: true, depthWrite: false,
+    }));
+    const mesh = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), mat);
+    mesh.userData = { slug, pose, hUnits, aspect: 0.62 };
+    mesh.renderOrder = 2;
+    return mesh;
+  }
+  function setBillboard(mesh, pose) {
+    if (mesh.userData.pose === pose) return;
+    mesh.userData.pose = pose;
+    mesh.material.map = charTex(mesh.userData.slug, pose);
+    mesh.material.needsUpdate = true;
+  }
+  // redimensiona pelo aspect real do PNG; feetY = origem nos pés (null = centro)
+  function fitBillboard(mesh, feetY) {
+    const tx = mesh.material.map;
+    if (tx && tx.image && tx.image.height) {
+      mesh.userData.aspect = tx.image.width / tx.image.height;
+    }
+    const h = mesh.userData.hUnits * (POSE_H[mesh.userData.pose] || 1);
+    mesh.scale.set(h * mesh.userData.aspect, h, 1);
+    if (feetY != null) mesh.position.y = feetY + h / 2;
+  }
+
+  // atores de ambiente (midground z=-10): dançam/andam sem input
+  const ACTOR_DEFS = [
+    { slug: 'mulata-samba', poses: ['parado', 'andar', 'pular'], fx: 0.16, h: 18, cycle: 26 },
+    { slug: 'vendedora-agua', poses: ['andar'], fx: 0.3, h: 17, walk: 60 },
+    { slug: 'pescador', poses: ['parado'], fx: 0.46, h: 18 },
+    { slug: 'ambulante', poses: ['andar'], fx: 0.58, h: 17, walk: 45 },
+    { slug: 'loira-copacabana', poses: ['andar', 'parado'], fx: 0.72, h: 17, cycle: 34 },
+    { slug: 'jogador-futevolei', poses: ['parado', 'pular'], fx: 0.86, h: 18, cycle: 30 },
+    { slug: 'moleque-laje', poses: ['parado', 'correr'], fx: 0.66, h: 16, cycle: 28 },
+    { slug: 'garota-rio', poses: ['parado'], fx: 0.94, h: 17 },
+  ];
+  const envActors = [];
+  function buildActors(g) {
+    for (const d of ACTOR_DEFS) {
+      const m = makeBillboard(d.slug, d.poses[0], d.h);
+      m.position.set(d.fx * g.pxWidth, GROUND_Y, -10);
+      m.userData.def = d;
+      scene.add(m);
+      envActors.push(m);
+      fitBillboard(m, GROUND_Y);
+    }
+  }
+
+  let playerSprite = null;
+
   function buildPlayer() {
+    if (SPRITES_ON) {
+      playerSprite = makeBillboard('malandro', 'parado', 20);
+      playerGroup.add(playerSprite);
+      scene.add(playerGroup);
+      return;
+    }
     // Boneco articulado com pivôs (pernas/braços/cabeça giram no sync).
     // Paleta do drawPlayer 2D: pele #f2c49b, camisa amarela #ffd23f,
     // short azul #2f6fd0; boné verde Brasil. Modelado em espaço 20 (h/20 escala).
@@ -855,6 +933,8 @@ export function createScene3D() {
       const mat = M(new THREE.MeshLambertMaterial({ color: '#8a5a30', map: tileTex }));
       g2 = new THREE.Mesh(geo, mat);
       g2.castShadow = true;
+    } else if (SPRITES_ON) {
+      g2 = makeBillboard('traficante-morro', 'andar', e.h || 20);
     } else {
       g2 = new THREE.Group();
       const bodyGeo = G(new THREE.BoxGeometry(12, 10, 10));
@@ -906,7 +986,19 @@ export function createScene3D() {
 
     // jogador: posição + rig animado (só leitura do estado)
     playerGroup.position.set(player.x + player.w / 2, -(player.y + player.h), 0);
-    playerGroup.rotation.y = player.dir > 0 ? 0.3 : Math.PI - 0.3;
+    playerGroup.rotation.y = playerSprite ? 0 : (player.dir > 0 ? 0.3 : Math.PI - 0.3);
+    if (playerSprite) {
+      const pose = player.dead ? 'agachar'
+        : (!player.onGround ? 'pular'
+          : (Math.abs(player.vx) > 2.2 ? 'correr'
+            : (Math.abs(player.vx) > 0.5 ? 'andar' : 'parado')));
+      setBillboard(playerSprite, pose);
+      fitBillboard(playerSprite, 0);
+      playerSprite.scale.x *= (player.dir > 0 ? 1 : -1);
+      if (player.onGround && Math.abs(player.vx) > 0.5) {
+        playerSprite.position.y += Math.abs(Math.sin(player.frame * 0.38)) * 0.6;
+      }
+    }
     playerGroup.rotation.z = player.dead
       ? Math.min(1.3, player.deadTimer * 0.06)
       : (player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.frame * 0.4) * 0.05 : 0);
@@ -984,6 +1076,10 @@ export function createScene3D() {
     for (const e of enemies) {
       const mesh = enemyMesh(e);
       mesh.position.set(e.x + e.w / 2, -(e.y + e.h / 2), 0);
+      if (mesh.userData && mesh.userData.slug) {
+        fitBillboard(mesh);
+        mesh.scale.x *= (e.vx >= 0 ? 1 : -1);
+      }
       if (e.type === 'bola') mesh.rotation.z = -e.x * 0.12;
       if (!e.alive) mesh.rotation.z = Math.min(1.3, e.deadTimer * 0.08);
     }
@@ -1046,6 +1142,22 @@ export function createScene3D() {
     // moedas giram
     for (const [k, coin] of coins) {
       coin.rotation.y = t * 3 + (k % 97) * 0.7;
+    }
+
+    // atores de ambiente: ciclo de poses + passeio
+    for (const m of envActors) {
+      const d = m.userData.def;
+      let sign = 1;
+      if (d.walk) {
+        const ph = t * 0.02 + d.fx * 9;
+        m.position.x = d.fx * levelW + Math.sin(ph) * d.walk;
+        sign = Math.cos(ph) >= 0 ? 1 : -1;
+      }
+      if (d.cycle) {
+        setBillboard(m, d.poses[Math.floor(t / d.cycle + d.fx * 7) % d.poses.length]);
+      }
+      fitBillboard(m, GROUND_Y);
+      m.scale.x *= sign;
     }
 
     // nuvens derivam (determinístico via t)
