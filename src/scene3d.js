@@ -590,7 +590,9 @@ export function createScene3D() {
       const w = 30 + rnd() * 50;
       const h = 40 + rnd() * 110;
       m4.makeScale(w, h, 10);
-      m4.setPosition(rnd() * levelW, -350 + h / 2, -260);
+      // base 60 abaixo do horizonte: o mar (z=-130, na frente) esconde a folga
+      // que a perspectiva cria para objetos mais distantes na mesma altura
+      m4.setPosition(rnd() * levelW, -410 + h / 2, -260);
       city.setMatrixAt(i, m4);
     }
     scene.add(city);
