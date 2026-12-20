@@ -132,6 +132,44 @@ function woodTexture() {
   });
 }
 
+// Calçadão de Copacabana: ondas preto/branco (período 32px = seam entre faixas).
+function wavePaveTexture() {
+  return canvasTex(64, 16, (g) => {
+    g.fillStyle = '#e8e4d8';
+    g.fillRect(0, 0, 64, 16);
+    g.strokeStyle = '#2a2a32';
+    g.lineWidth = 2;
+    for (let row = 0; row < 2; row++) {
+      g.beginPath();
+      const y0 = 4 + row * 8;
+      for (let x = 0; x <= 64; x += 2) {
+        const y = y0 + Math.sin(x * 0.196 + row * 1.7) * 2.5;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  });
+}
+
+// Mar com faixas de ondas (animado via offset no sync).
+function seaTexture() {
+  return canvasTex(64, 64, (g) => {
+    g.fillStyle = '#3a86c8';
+    g.fillRect(0, 0, 64, 64);
+    const rnd = seeded(66);
+    g.strokeStyle = 'rgba(220,240,255,0.35)';
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 14; i++) {
+      const y = rnd() * 64;
+      const x = rnd() * 64;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let k = 0; k <= 20; k += 4) g.lineTo(x + k, y + Math.sin(k * 0.6 + i) * 1.2);
+      g.stroke();
+    }
+  });
+}
+
 // Céu gradiente (fundo): azul profundo no topo -> quente no horizonte.
 function skyTexture() {
   return canvasTex(8, 256, (g, w, h) => {
@@ -259,6 +297,11 @@ export function createScene3D() {
   const clouds = [];
 
   const playerGroup = new THREE.Group();
+  let playerRig = null;   // pivôs do boneco articulado (animados no sync)
+  let seaTexRef = null;   // textura do mar (offset animado)
+  let goalFlag = null;    // bandeira do objetivo (ondula)
+  const dustPool = [];    // poeira de pouso (pool fixo)
+  let prevOnGround = true, landSquash = 0; // squash de pouso (detecta transição)
   const enemyMeshes = new Map();
   const itemMeshes = new Map();
   const bulletMeshes = new Map();
@@ -271,7 +314,9 @@ export function createScene3D() {
   function buildBackdrop(pxWidth) {
     // Mar com relevo (plano texturizado) abaixo do horizonte ~y=-350.
     const seaGeo = G(new THREE.PlaneGeometry(8000, 500, 40, 4));
-    const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: SEA })));
+    seaTexRef = T(seaTexture());
+    seaTexRef.repeat.set(48, 3);
+    const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: SEA, map: seaTexRef })));
     sea.position.set(pxWidth / 2, -600, -130);
     scene.add(sea);
 
@@ -672,24 +717,61 @@ export function createScene3D() {
   const muzzleMeshes = [];
 
   function buildPlayer() {
-    // Figureta volumosa (pernas, torso, braços, cabeça, boné, arma) com sombra.
-    const parts = [
-      [10, 9, 7, '#2a4a90', 0, 4.5],       // calça
-      [10, 5, 7, '#d03a3a', 0, 11.5],      // camisa
-      [3.5, 6, 4.5, '#d03a3a', -6.5, 11],  // braço esq
-      [3.5, 6, 4.5, '#d03a3a', 6.5, 11],   // braço dir
-      [7, 6, 6, '#f0b98b', 0, 17],         // cabeça
-      [8.5, 2.5, 7.5, '#d03a3a', 0, 20.5], // boné
-      [4, 2.5, 2.5, '#2a2a34', 7.5, 12],   // arma
-    ];
-    for (const [w, h, d, color, x, y] of parts) {
-      const geo = G(new THREE.BoxGeometry(w, h, d));
-      const mat = M(new THREE.MeshLambertMaterial({ color: color }));
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, y, 0);
+    // Boneco articulado com pivôs (pernas/braços/cabeça giram no sync).
+    // Paleta do drawPlayer 2D: pele #f2c49b, camisa amarela #ffd23f,
+    // short azul #2f6fd0; boné verde Brasil. Modelado em espaço 20 (h/20 escala).
+    const mat = (c) => M(new THREE.MeshLambertMaterial({ color: c }));
+    const skin = mat('#f2c49b'), shirt = mat('#ffd23f'), shorts = mat('#2f6fd0'),
+      capM = mat('#1f9d55'), dark = mat('#2a2a34'), hair = mat('#3a2a20'),
+      white = mat('#f5f5f0');
+    const box = (w, h, d, m, x, y, z, parent) => {
+      const mesh = new THREE.Mesh(G(new THREE.BoxGeometry(w, h, d)), m);
+      mesh.position.set(x, y, z || 0);
       mesh.castShadow = true;
-      playerGroup.add(mesh);
-    }
+      parent.add(mesh);
+      return mesh;
+    };
+    // pernas: pivô no quadril (y=8), pé calçado
+    const mkLeg = (sx) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(sx * 2.6, 8, 0);
+      box(3.6, 6, 4, skin, 0, -3, 0, pivot);
+      box(4, 2, 5.2, dark, 0, -7, 0.6, pivot);
+      playerGroup.add(pivot);
+      return pivot;
+    };
+    const legL = mkLeg(-1), legR = mkLeg(1);
+    // torso: shorts + camisa + arma no cinto
+    const torso = new THREE.Group();
+    playerGroup.add(torso);
+    box(9.6, 4.4, 6.8, shorts, 0, 10, 0, torso);
+    box(10, 7, 7, shirt, 0, 13.8, 0, torso);
+    box(2, 2, 2, dark, 4.4, 9.6, 3, torso); // coldre/arma
+    // braços: pivô no ombro (manga + antebraço + mão)
+    const mkArm = (sx) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(sx * 6.4, 15.6, 0);
+      box(3.4, 3, 3.8, shirt, 0, -1.5, 0, pivot);
+      box(2.8, 4.5, 3.2, skin, 0, -5, 0, pivot);
+      playerGroup.add(pivot);
+      return pivot;
+    };
+    const armL = mkArm(-1), armR = mkArm(1);
+    box(1.8, 2.2, 4.5, dark, 0, -6.6, 1.6, armR); // arma na mão direita
+    // cabeça: pivô no pescoço; rosto voltado +z (frente do personagem)
+    const head = new THREE.Group();
+    head.position.set(0, 17.2, 0);
+    torso.add(head);
+    box(6.6, 6.2, 6, skin, 0, 3.1, 0, head);
+    box(6.9, 2.2, 6.3, hair, 0, 4.6, -0.6, head);      // cabelo por baixo do boné
+    box(1.1, 1.5, 0.6, dark, -1.7, 3.4, 3.1, head);    // olho esq
+    box(1.1, 1.5, 0.6, dark, 1.7, 3.4, 3.1, head);     // olho dir
+    box(1.1, 0.5, 0.6, white, -1.7, 3.9, 3.15, head);  // brilho olho esq
+    box(1.1, 0.5, 0.6, white, 1.7, 3.9, 3.15, head);   // brilho olho dir
+    box(2.2, 0.7, 0.6, dark, 0, 1.2, 3.1, head);       // boca
+    box(7, 2.2, 6.6, capM, 0, 6.6, 0, head);           // boné
+    box(5.4, 0.9, 3.2, capM, 0, 5.9, 4, head);         // aba do boné
+    playerRig = { torso, head, armL, armR, legL, legR };
     scene.add(playerGroup);
   }
 
@@ -750,13 +832,54 @@ export function createScene3D() {
     const shake = view.shake || 0;
     const muzzles = view.muzzles || null;
 
-    // jogador
+    // jogador: posição + rig animado (só leitura do estado)
     playerGroup.position.set(player.x + player.w / 2, -(player.y + player.h), 0);
-    playerGroup.scale.set(1, player.h / 20, 1);
     playerGroup.rotation.y = player.dir > 0 ? 0.3 : Math.PI - 0.3;
     playerGroup.rotation.z = player.dead
       ? Math.min(1.3, player.deadTimer * 0.06)
       : (player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.frame * 0.4) * 0.05 : 0);
+    // squash de pouso (detecta transição ar->chao)
+    if (!prevOnGround && player.onGround) landSquash = 8;
+    prevOnGround = player.onGround;
+    if (landSquash > 0) {
+      landSquash--;
+      const k = landSquash / 8;
+      playerGroup.scale.set(1 + 0.16 * k, (player.h / 20) * (1 - 0.2 * k), 1);
+    } else {
+      playerGroup.scale.set(1, player.h / 20, 1);
+    }
+    if (playerRig) {
+      const r = playerRig;
+      const spd = Math.min(1, Math.abs(player.vx) * 0.45);
+      const ph = player.frame * 0.38;
+      if (player.dead) {
+        r.armL.rotation.x = -2.6; r.armR.rotation.x = -2.6;
+        r.legL.rotation.x = 0.5; r.legR.rotation.x = -0.5;
+        r.torso.position.y = 0;
+      } else if (!player.onGround) {
+        // vy < 0 = subindo (coord y de tela); pose de pulso vs queda
+        if (player.vy < 0) {
+          r.legL.rotation.x = -0.6; r.legR.rotation.x = 0.35;
+          r.armL.rotation.x = 0.7; r.armR.rotation.x = -1.6;
+        } else {
+          r.legL.rotation.x = 0.3; r.legR.rotation.x = -0.3;
+          r.armL.rotation.x = -0.5; r.armR.rotation.x = 0.5;
+        }
+        r.torso.position.y = 0;
+      } else if (spd > 0.05) {
+        const s = Math.sin(ph) * spd;
+        r.legL.rotation.x = s * 0.8; r.legR.rotation.x = -s * 0.8;
+        r.armL.rotation.x = -s * 0.6; r.armR.rotation.x = s * 0.6;
+        r.torso.position.y = Math.abs(Math.sin(ph)) * 0.4; // bob do passo
+      } else {
+        const b = Math.sin(t * 0.06) * 0.08; // respiracao parado
+        r.legL.rotation.x = 0; r.legR.rotation.x = 0;
+        r.armL.rotation.x = b; r.armR.rotation.x = -b;
+        r.torso.position.y = 0;
+      }
+      // invencibilidade: piscar (barato, sem alocar)
+      playerGroup.visible = player.dead || player.invuln <= 0 || (player.frame & 4) === 0;
+    }
 
     // inimigos
     const eSet = new Set(enemies);

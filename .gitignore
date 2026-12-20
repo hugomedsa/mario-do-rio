@@ -7,3 +7,13 @@ shots/
 assets/
 .artifacts/
 gh-auth*.log
+# ferramentas locais de verificacao/probe/planejamento (fora do repo)
+/PLAN*.md
+/probe*.mjs
+/verify-*.mjs
+/audit*.mjs
+/banner-shot.mjs
+/shot-ms4.mjs
+/crop.ps1
+/expl.mjs
+/verify/
