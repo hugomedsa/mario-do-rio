@@ -842,6 +842,19 @@ export function createScene3D() {
     return tx;
   }
   const POSE_H = { parado: 1, andar: 1, correr: 1, pular: 0.95, agachar: 0.72, deslizar: 0.6 };
+  let blobTex = null;
+  function shadowMat() {
+    if (!blobTex) {
+      blobTex = T(canvasTex(32, 32, (g) => {
+        const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16);
+        gr.addColorStop(0, 'rgba(0,0,0,0.5)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 32, 32);
+      }));
+    }
+    return M(new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+  }
   function makeBillboard(slug, pose, hUnits) {
     const mat = M(new THREE.MeshBasicMaterial({
       map: charTex(slug, pose), transparent: true, depthWrite: false,
@@ -849,6 +862,13 @@ export function createScene3D() {
     const mesh = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), mat);
     mesh.userData = { slug, pose, hUnits, aspect: 0.62 };
     mesh.renderOrder = 2;
+    // sombra de contato (blob) nos pés: assenta o personagem no chão 2.5D
+    const sh = new THREE.Mesh(G(new THREE.PlaneGeometry(1, 1)), shadowMat());
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.y = -0.49;
+    sh.renderOrder = 1;
+    mesh.userData.sh = sh;
+    mesh.add(sh);
     return mesh;
   }
   function setBillboard(mesh, pose) {
@@ -866,6 +886,11 @@ export function createScene3D() {
     const h = mesh.userData.hUnits * (POSE_H[mesh.userData.pose] || 1);
     mesh.scale.set(h * mesh.userData.aspect, h, 1);
     if (feetY != null) mesh.position.y = feetY + h / 2;
+    const sh = mesh.userData.sh;
+    if (sh) {
+      sh.scale.set(0.9 / mesh.userData.aspect, 0.35 * h, 1);
+      sh.position.y = 0.3 / h - 0.5; // lige acima do passeio (evita z-fight)
+    }
   }
 
   // atores de ambiente (midground z=-10): dançam/andam sem input
