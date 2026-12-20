@@ -317,7 +317,8 @@ export function createScene3D() {
     const seaGeo = G(new THREE.PlaneGeometry(8000, 500, 40, 4));
     seaTexRef = T(seaTexture());
     seaTexRef.repeat.set(48, 3);
-    const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: SEA, map: seaTexRef })));
+    // cor branca: o map já é colorido; multiplicar escurecia o mar
+    const sea = new THREE.Mesh(seaGeo, M(new THREE.MeshLambertMaterial({ color: '#ffffff', map: seaTexRef })));
     sea.position.set(pxWidth / 2, -600, -130);
     scene.add(sea);
 
