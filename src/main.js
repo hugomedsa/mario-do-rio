@@ -620,6 +620,12 @@ function render() {
     scene3d.sync({ player, enemies, items, bullets, explosions, muzzles, camX, t });
     scene3d.render();
     ctx.drawImage(scene3d.canvas, 0, 0, VIEW_W, VIEW_H);
+    // grading quente (look Metal Slug IV): tint solar sobre a cena 3D
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = 'rgba(255, 176, 84, 0.10)';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.restore();
   } else {
     drawBackground(ctx, camX, level.theme, t);
     drawTiles();
@@ -699,6 +705,9 @@ window.__mdr = {
   // Fase 1 usa render 3D quando há WebGL.
   mode3d() {
     return !!scene3d;
+  },
+  stats3d() {
+    return scene3d ? scene3d.stats() : null;
   },
   tileAt(tx, ty) {
     return grid.at(tx, ty);

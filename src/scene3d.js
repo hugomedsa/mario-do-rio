@@ -501,10 +501,67 @@ export function createScene3D() {
       actors.push({ kind: 'gull', mesh: gull });
     }
 
+    // faiscas no mar (streaks aditivos que deslizam)
+    for (let i = 0; i < 10; i++) {
+      const sp = new THREE.Mesh(
+        G(new THREE.PlaneGeometry(40 + rnd() * 60, 2)),
+        M(new THREE.MeshBasicMaterial({
+          color: '#dff2ff', transparent: true, opacity: 0.5,
+          blending: THREE.AdditiveBlending, depthWrite: false,
+        })),
+      );
+      sp.position.set(rnd() * levelW, -368 - rnd() * 70, -127);
+      sp.userData = { baseX: sp.position.x, speed: 0.5 + rnd(), phase: rnd() * 6 };
+      scene.add(sp);
+      actors.push({ kind: 'sparkle', mesh: sp });
+    }
+
+    // véu de neblina no horizonte (mistura cidade+mar, look MS4)
+    const haze = new THREE.Mesh(
+      G(new THREE.PlaneGeometry(8000, 46)),
+      M(new THREE.MeshBasicMaterial({
+        color: '#eaf4fb', transparent: true, opacity: 0.22,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      })),
+    );
+    haze.position.set(levelW / 2, -344, -254);
+    scene.add(haze);
+
+    // vôlei de praia: rede + bola quicando (determinístico)
+    {
+      let tx = Math.floor(g.w / 2);
+      let ty = groundTop(tx);
+      for (let k = 0; k < 12 && (ty < 0 || g.at(tx, ty - 1) !== ' '); k++) { tx++; ty = groundTop(tx); }
+      if (ty >= 0) {
+        const x = tx * TILE + 8;
+        const y = -ty * TILE;
+        const p1 = new THREE.Mesh(poleGeo, poleMat);
+        p1.position.set(x - 22, y + 17, -10);
+        const p2 = new THREE.Mesh(poleGeo, poleMat);
+        p2.position.set(x + 22, y + 17, -10);
+        const net = new THREE.Mesh(
+          G(new THREE.PlaneGeometry(44, 12)),
+          M(new THREE.MeshBasicMaterial({
+            color: '#f4f0e0', transparent: true, opacity: 0.75, side: THREE.DoubleSide,
+          })),
+        );
+        net.position.set(x, y + 14, -10);
+        scene.add(p1, p2, net);
+        const ball = new THREE.Mesh(
+          G(new THREE.SphereGeometry(4, 10, 8)),
+          M(new THREE.MeshLambertMaterial({ color: '#f8f8f0', emissive: '#404038' })),
+        );
+        ball.position.set(x, y + 8, -8);
+        ball.castShadow = true;
+        scene.add(ball);
+        actors.push({ kind: 'ball', mesh: ball, y0: y + 8, phase: 0 });
+      }
+    }
+
     // frequentes na areia (bob deterministic)
     const skinMats = ['#c86a3a', '#8a4a28', '#e0a070'].map((c) => M(new THREE.MeshLambertMaterial({ color: c })));
     const shirtMats = ['#e04848', '#48a0e0', '#f0c040', '#40b060'].map((c) => M(new THREE.MeshLambertMaterial({ color: c })));
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 16; i++) {
       const tx = 4 + Math.floor(rnd() * (g.w - 8));
       const ty = groundTop(tx);
       if (ty < 0) continue;
@@ -795,6 +852,13 @@ export function createScene3D() {
       } else if (a.kind === 'person') {
         const u = a.mesh.userData;
         a.mesh.position.y = u.y0 + Math.abs(Math.sin(t * 0.004 + u.phase)) * 2;
+      } else if (a.kind === 'sparkle') {
+        const u = a.mesh.userData;
+        a.mesh.position.x = u.baseX + Math.sin(t * 0.001 * u.speed + u.phase) * 90;
+        a.mesh.material.opacity = 0.25 + Math.abs(Math.sin(t * 0.002 + u.phase)) * 0.4;
+      } else if (a.kind === 'ball') {
+        a.mesh.position.y = a.y0 + Math.abs(Math.sin(t * 0.006 + a.phase)) * 34;
+        a.mesh.rotation.z = t * 0.02;
       }
     }
 
@@ -851,6 +915,17 @@ export function createScene3D() {
     renderer.render(scene, camera);
   }
 
+  // métricas p/ verificação de densidade visual
+  function stats() {
+    let meshes = 0;
+    let instanced = 0;
+    scene.traverse((o) => {
+      if (o.isInstancedMesh) instanced += o.count;
+      else if (o.isMesh) meshes += 1;
+    });
+    return { meshes, instanced, actors: actors.length };
+  }
+
   function dispose() {
     scene.traverse((o) => {
       if (o.isInstancedMesh) o.dispose();
@@ -881,6 +956,7 @@ export function createScene3D() {
     sync,
     setTile,
     render,
+    stats,
     dispose,
   };
 }
