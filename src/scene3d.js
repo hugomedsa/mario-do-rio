@@ -296,6 +296,7 @@ export function createScene3D() {
   const coins = new Map();
   let flagGroup = null;
   const clouds = [];
+  const gulls = [];
 
   const playerGroup = new THREE.Group();
   let playerRig = null;   // pivôs do boneco articulado (animados no sync)
@@ -346,6 +347,27 @@ export function createScene3D() {
       cm.userData.speed = 0.4 + rnd() * 0.5;
       clouds.push(cm);
       scene.add(cm);
+    }
+
+    // Gaivotas: "m" escuro sobre o mar, deriva como as nuvens.
+    const gullTex = T(canvasTex(16, 8, (g) => {
+      g.strokeStyle = '#40506a';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(1, 5); g.quadraticCurveTo(4, 1, 8, 4);
+      g.moveTo(8, 4); g.quadraticCurveTo(12, 1, 15, 5);
+      g.stroke();
+    }));
+    for (let i = 0; i < 3; i++) {
+      const gm = new THREE.Mesh(G(new THREE.PlaneGeometry(12, 6)), M(new THREE.MeshBasicMaterial({
+        map: gullTex, transparent: true, depthWrite: false,
+      })));
+      gm.position.set(pxWidth * (0.2 + i * 0.3), -150 - i * 14, -115);
+      gm.userData.baseX = gm.position.x;
+      gm.userData.baseY = gm.position.y;
+      gm.userData.speed = 0.6 + i * 0.25;
+      gulls.push(gm);
+      scene.add(gm);
     }
 
     // Morros distantes: esferas achatadas que emergem acima do horizonte (atrás do mar).
@@ -1257,6 +1279,10 @@ export function createScene3D() {
     for (const cm of clouds) {
       cm.position.x = cm.userData.baseX + Math.sin(t * 0.004 * cm.userData.speed + cm.userData.baseX) * 26;
     }
+    for (const gm of gulls) {
+      gm.position.x = gm.userData.baseX + Math.sin(t * 0.004 * gm.userData.speed + gm.userData.baseX) * 34;
+      gm.position.y = gm.userData.baseY + Math.sin(t * 0.01 + gm.userData.baseX) * 2;
+    }
 
     // props vivos: espuma pulsa, barcos à deriva, gaivotas cruzam, frequentes bob
     for (const a of actors) {
@@ -1388,6 +1414,7 @@ export function createScene3D() {
     explosionMeshes.length = 0;
     muzzleMeshes.length = 0;
     clouds.length = 0;
+    gulls.length = 0;
     actors.length = 0;
     dustPool.length = 0;
     dustCursor = 0;
