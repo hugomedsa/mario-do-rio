@@ -30,6 +30,38 @@ TOL = 60
 OVERRIDES = {}
 
 
+def keep_largest(alpha: np.ndarray) -> np.ndarray:
+    """Mantem apenas o maior componente conexo opaco (remove sobras de fundo no retrato)."""
+    h, w = alpha.shape
+    op = alpha > 0
+    seen = np.zeros((h, w), bool)
+    comps = []
+    for y in range(h):
+        for x in range(w):
+            if not op[y, x] or seen[y, x]:
+                continue
+            dq = deque([(y, x)])
+            seen[y, x] = True
+            comp = [(y, x)]
+            while dq:
+                cy, cx = dq.popleft()
+                for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                    if 0 <= ny < h and 0 <= nx < w and op[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        dq.append((ny, nx))
+                        comp.append((ny, nx))
+            comps.append(comp)
+    if not comps:
+        return alpha
+    big = max(len(c) for c in comps)
+    out = np.zeros_like(alpha)
+    for comp in comps:
+        if len(comp) >= 0.12 * big:
+            for y, x in comp:
+                out[y, x] = alpha[y, x]
+    return out
+
+
 def drop_edge_junk(alpha: np.ndarray) -> np.ndarray:
     """Remove componentes opacos finos que tocam a borda (labels, gutter) e ilhas < 15px."""
     h, w = alpha.shape
@@ -136,6 +168,7 @@ def main() -> int:
         px0, py0 = x0 + 15, y0 + 55
         box = sheet.crop((px0, py0, px0 + 155, min(py0 + 195, sheet.height)))
         alpha = cutout(np.array(box), tol=TOL + 25)
+        alpha = keep_largest(alpha)
         rgba = np.dstack([np.array(box), alpha])
         img = trim_feather(Image.fromarray(rgba.astype(np.uint8), "RGBA"))
         img.save(f"{out_dir}/{slug}/portrait.png")
