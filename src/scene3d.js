@@ -422,21 +422,6 @@ export function createScene3D() {
     kiosk(pxWidth * 0.52);
     kiosk(pxWidth * 0.83);
 
-    // Sombrinhas listradas (cone + haste): mesma linguagem visual do banner.
-    const parasolMat = M(new THREE.MeshBasicMaterial({ map: stripeTex, side: THREE.DoubleSide }));
-    const parasol = (x, z) => {
-      const grp = new THREE.Group();
-      const cone = new THREE.Mesh(G(new THREE.ConeGeometry(16, 9, 10, 1, true)), parasolMat);
-      cone.position.y = 30;
-      const pole = new THREE.Mesh(G(new THREE.CylinderGeometry(1.2, 1.2, 30, 6)), kioskWood);
-      pole.position.y = 15;
-      grp.add(cone, pole);
-      grp.position.set(x, -448, z);
-      scene.add(grp);
-    };
-    parasol(pxWidth * 0.1, -14);
-    parasol(pxWidth * 0.26, -16);
-
     // Veleiro no horizonte (casco + mastro + vela triangular procedural).
     const sailTex = T(canvasTex(32, 32, (g) => {
       g.fillStyle = '#f8f4ea';
@@ -572,7 +557,7 @@ export function createScene3D() {
         pole.position.y = 17;
         const canopy = new THREE.Mesh(
           G(new THREE.ConeGeometry(20, 10, 10)),
-          M(new THREE.MeshLambertMaterial({ color: r < 0.19 ? '#e04848' : '#48a0e0' })),
+          M(canopyMat),
         );
         canopy.position.y = 36;
         canopy.castShadow = true;
