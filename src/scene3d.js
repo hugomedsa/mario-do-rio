@@ -350,7 +350,7 @@ export function createScene3D() {
 
     // Morros distantes: esferas achatadas que emergem acima do horizonte (atrás do mar).
     const hillGeo = G(new THREE.SphereGeometry(1, 14, 10));
-    const hillMat = M(new THREE.MeshBasicMaterial({ color: '#3e9e52' }));
+    const hillMat = M(new THREE.MeshBasicMaterial({ color: '#2e8f42' }));
     const hills = new THREE.InstancedMesh(hillGeo, hillMat, 6);
     const m = new THREE.Matrix4();
     for (let i = 0; i < 6; i++) {
@@ -365,7 +365,7 @@ export function createScene3D() {
     scene.add(hills);
 
     // Marcos do Rio: Pão de Açúcar (dois domos), Cristo Redentor e morro da favela.
-    const rockMat = M(new THREE.MeshBasicMaterial({ color: '#4d9e57' }));
+    const rockMat = M(new THREE.MeshBasicMaterial({ color: '#3a8a48' }));
     const domeGeo = G(new THREE.SphereGeometry(1, 16, 12));
     const loaf1 = new THREE.Mesh(domeGeo, rockMat);
     loaf1.scale.set(60, 80, 40);
@@ -393,6 +393,34 @@ export function createScene3D() {
     cristo.position.set(pxWidth * 0.35, -206, -112); // topo do Corcovado, legível
     cristo.scale.setScalar(2.2); // marco legível a distância, como no banner
     scene.add(cristo);
+
+    // Quiosques de praia com toldo listrado (procedural, referência do banner).
+    const stripeTex = T(canvasTex(32, 8, (g) => {
+      for (let i = 0; i < 8; i++) {
+        g.fillStyle = i % 2 ? '#e8483a' : '#f6f2e8';
+        g.fillRect(i * 4, 0, 4, 8);
+      }
+    }));
+    const canopyMat = M(new THREE.MeshBasicMaterial({ map: stripeTex }));
+    const kioskWood = M(new THREE.MeshLambertMaterial({ color: '#8a5a30' }));
+    const kiosk = (x) => {
+      const grp = new THREE.Group();
+      const canopy = new THREE.Mesh(G(new THREE.BoxGeometry(46, 5, 26)), canopyMat);
+      canopy.position.y = 34;
+      const counter = new THREE.Mesh(G(new THREE.BoxGeometry(40, 14, 18)), kioskWood);
+      counter.position.y = 7;
+      grp.add(canopy, counter);
+      for (const sx of [-20, 20]) {
+        const post = new THREE.Mesh(G(new THREE.BoxGeometry(2.5, 34, 2.5)), kioskWood);
+        post.position.set(sx, 17, 10);
+        grp.add(post);
+      }
+      grp.position.set(x, -448, -20);
+      scene.add(grp);
+    };
+    kiosk(pxWidth * 0.18);
+    kiosk(pxWidth * 0.52);
+    kiosk(pxWidth * 0.83);
 
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
     const morro = new THREE.Mesh(G(new THREE.BoxGeometry(230, 96, 60)), M(new THREE.MeshLambertMaterial({ color: '#6f8f5f' })));
