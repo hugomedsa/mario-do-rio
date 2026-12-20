@@ -358,6 +358,63 @@ export function createScene3D() {
       hills.setMatrixAt(i, m);
     }
     scene.add(hills);
+
+    // Marcos do Rio: Pão de Açúcar (dois domos), Cristo Redentor e morro da favela.
+    const rockMat = M(new THREE.MeshLambertMaterial({ color: '#5f7d5a' }));
+    const domeGeo = G(new THREE.SphereGeometry(1, 16, 12));
+    const loaf1 = new THREE.Mesh(domeGeo, rockMat);
+    loaf1.scale.set(60, 80, 40);
+    loaf1.position.set(pxWidth * 0.12, -352, -150);
+    scene.add(loaf1);
+    const loaf2 = new THREE.Mesh(domeGeo, rockMat); // pico segundo
+    loaf2.scale.set(36, 52, 28);
+    loaf2.position.set(pxWidth * 0.12 + 72, -352, -158);
+    scene.add(loaf2);
+
+    // Corcovado + Cristo: colina + estela branca de braços abertos.
+    const corcovado = new THREE.Mesh(domeGeo, rockMat);
+    corcovado.scale.set(95, 72, 45);
+    corcovado.position.set(pxWidth * 0.6, -354, -156);
+    scene.add(corcovado);
+    const cristoMat = M(new THREE.MeshLambertMaterial({ color: '#ecece4' }));
+    const cristo = new THREE.Group();
+    const cBody = new THREE.Mesh(G(new THREE.BoxGeometry(4, 22, 3)), cristoMat);
+    cBody.position.y = 11;
+    const cArms = new THREE.Mesh(G(new THREE.BoxGeometry(20, 3.4, 3)), cristoMat);
+    cArms.position.y = 18;
+    const cHead = new THREE.Mesh(G(new THREE.SphereGeometry(2.8, 8, 6)), cristoMat);
+    cHead.position.y = 24;
+    cristo.add(cBody, cArms, cHead);
+    cristo.position.set(pxWidth * 0.6, -286, -112); // à frente da colina, legível
+    scene.add(cristo);
+
+    // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
+    const morro = new THREE.Mesh(G(new THREE.BoxGeometry(230, 96, 60)), M(new THREE.MeshLambertMaterial({ color: '#6f8f5f' })));
+    morro.position.set(pxWidth * 0.86, -354 + 48, -148); // topo ~ -258
+    scene.add(morro);
+    const favRnd = seeded(4242);
+    const fav = new THREE.InstancedMesh(
+      G(new THREE.BoxGeometry(1, 1, 1)),
+      M(new THREE.MeshLambertMaterial({ color: '#ffffff' })),
+      40,
+    );
+    const favPal = ['#e8a0a0', '#a0c8e8', '#e8d8a0', '#b8e0b8', '#d8b0e0', '#e8c090'];
+    const fm4 = new THREE.Matrix4();
+    const fcol = new THREE.Color();
+    for (let i = 0; i < 40; i++) {
+      const row = i % 4; // 4 fileiras subindo o morro
+      const w = 10 + favRnd() * 10, h = 8 + favRnd() * 7;
+      fm4.makeScale(w, h, 6);
+      fm4.setPosition(
+        morro.position.x + (favRnd() * 2 - 1) * 100,
+        -344 + row * 19 + h / 2,
+        -114, // na frente da face do morro
+      );
+      fav.setMatrixAt(i, fm4);
+      fcol.set(favPal[i % favPal.length]);
+      fav.setColorAt(i, fcol);
+    }
+    scene.add(fav);
   }
 
   // ---------- props de praia: densidade Metal Slug IV (determinístico) ----------
@@ -403,6 +460,16 @@ export function createScene3D() {
       return -1;
     };
 
+    // Calçadão de Copacabana: faixa de ondas no topo do chão (vista de topo).
+    const paveTex = T(wavePaveTexture());
+    paveTex.repeat.set(Math.ceil((levelW + 400) / 64), 1.5);
+    const paveGeo = G(new THREE.PlaneGeometry(levelW + 400, 24));
+    paveGeo.rotateX(-Math.PI / 2);
+    const pave = new THREE.Mesh(paveGeo, M(new THREE.MeshLambertMaterial({ map: paveTex })));
+    pave.position.set(levelW / 2, -447.8, 0); // 0.2 acima do topo dos tiles (-448)
+    pave.receiveShadow = true;
+    scene.add(pave);
+
     for (let tx = 3; tx < g.w - 3; tx += 2) {
       const ty = groundTop(tx);
       if (ty < 0) continue;
@@ -421,6 +488,8 @@ export function createScene3D() {
         palm.add(trunk, frond);
         palm.position.set(x, y, -16);
         palm.scale.setScalar(0.8 + rnd() * 0.5);
+        palm.userData.phase = rnd() * 6.28;
+        actors.push({ kind: 'palm', mesh: palm }); // balanço do vento no sync
         scene.add(palm);
       } else if (r < 0.24) {
         // guarda-sol de praia: poste + cone listrado
@@ -654,8 +723,10 @@ export function createScene3D() {
           pole.position.set(tx * TILE + 8, -(ty + 1) * TILE + 20, 0);
           pole.castShadow = true;
           const flagGeo = G(new THREE.PlaneGeometry(14, 9));
+          flagGeo.translate(7, 0, 0); // pivô na borda do mastro (ondula no sync)
           const flag = new THREE.Mesh(flagGeo, M(new THREE.MeshBasicMaterial({ color: '#1d9e57', side: THREE.DoubleSide })));
-          flag.position.set(tx * TILE + 16, -(ty + 1) * TILE + 34, 0);
+          flag.position.set(tx * TILE + 9, -(ty + 1) * TILE + 34, 0);
+          goalFlag = flag;
           flagGroup.add(pole, flag);
           scene.add(flagGroup);
         }
