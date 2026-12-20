@@ -301,6 +301,7 @@ export function createScene3D() {
   let seaTexRef = null;   // textura do mar (offset animado)
   let goalFlag = null;    // bandeira do objetivo (ondula)
   const dustPool = [];    // poeira de pouso (pool fixo)
+  let dustCursor = 0;
   let prevOnGround = true, landSquash = 0; // squash de pouso (detecta transição)
   const enemyMeshes = new Map();
   const itemMeshes = new Map();
@@ -909,8 +910,31 @@ export function createScene3D() {
     playerGroup.rotation.z = player.dead
       ? Math.min(1.3, player.deadTimer * 0.06)
       : (player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.frame * 0.4) * 0.05 : 0);
-    // squash de pouso (detecta transição ar->chao)
-    if (!prevOnGround && player.onGround) landSquash = 8;
+    // squash de pouso (detecta transição ar->chao) + poeira do pool
+    while (dustPool.length < 14) {
+      const dmat = M(new THREE.MeshBasicMaterial({
+        map: glowTex, color: '#d8c9a3', transparent: true, depthWrite: false,
+      }));
+      const dmesh = new THREE.Mesh(G(new THREE.PlaneGeometry(10, 10)), dmat);
+      dmesh.visible = false;
+      scene.add(dmesh);
+      dustPool.push({ mesh: dmesh, life: 0, vx: 0, vy: 0 });
+    }
+    if (!prevOnGround && player.onGround) {
+      landSquash = 8;
+      const px = player.x + player.w / 2, py = -(player.y + player.h);
+      for (let i = 0; i < 6; i++) {
+        dustCursor = (dustCursor + 1) % dustPool.length;
+        const d = dustPool[dustCursor];
+        d.life = 20 + (i % 3) * 4;
+        d.vx = (i % 2 ? 1 : -1) * (0.9 + (i % 3) * 0.5);
+        d.vy = 0.5 + (i % 2) * 0.35;
+        d.mesh.visible = true;
+        d.mesh.position.set(px + (i - 2.5) * 3.5, py + 2, 2);
+        d.mesh.material.opacity = 0.7;
+        d.mesh.scale.setScalar(0.6);
+      }
+    }
     prevOnGround = player.onGround;
     if (landSquash > 0) {
       landSquash--;
@@ -1053,7 +1077,29 @@ export function createScene3D() {
       } else if (a.kind === 'ball') {
         a.mesh.position.y = a.y0 + Math.abs(Math.sin(t * 0.006 + a.phase)) * 34;
         a.mesh.rotation.z = t * 0.02;
+      } else if (a.kind === 'palm') {
+        a.mesh.rotation.z = Math.sin(t * 0.0018 + a.mesh.userData.phase) * 0.05;
       }
+    }
+
+    // mar deriva (offset da textura) e bandeira do objetivo ondula
+    if (seaTexRef) seaTexRef.offset.x = (t * 0.000012) % 1;
+    if (goalFlag) {
+      goalFlag.rotation.y = Math.sin(t * 0.004) * 0.45;
+      goalFlag.scale.x = 0.85 + Math.abs(Math.sin(t * 0.004)) * 0.15;
+    }
+
+    // poeira de pouso: expande, sobe devagar e some (pool fixo, sem alloc)
+    for (const d of dustPool) {
+      if (d.life <= 0) continue;
+      d.life--;
+      const k = d.life / 28;
+      d.mesh.position.x += d.vx;
+      d.mesh.position.y += d.vy;
+      d.vy *= 0.92;
+      d.mesh.material.opacity = k * 0.7;
+      d.mesh.scale.setScalar(0.6 + (1 - k) * 1.5);
+      if (d.life <= 0) d.mesh.visible = false;
     }
 
     // flash de tiro (se main.js passar muzzles)
@@ -1138,6 +1184,11 @@ export function createScene3D() {
     muzzleMeshes.length = 0;
     clouds.length = 0;
     actors.length = 0;
+    dustPool.length = 0;
+    dustCursor = 0;
+    goalFlag = null;
+    prevOnGround = true;
+    landSquash = 0;
     playerGroup.clear();
     solidMesh = null;
     flagGroup = null;
