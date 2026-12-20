@@ -23,6 +23,9 @@ python3 -m http.server 8090 --bind 127.0.0.1
 | M | som |
 | Enter | iniciar |
 
+Em telas touch (`pointer: coarse`) aparece um pad virtual (Ⅱ pausa, OK iniciar,
+◀ ▶ andar, R correr, ● atirar, ▲ pular) ligado via `input.setVirtual`.
+
 ## Arquitetura
 
 | Arquivo | Papel |
