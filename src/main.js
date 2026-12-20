@@ -21,6 +21,14 @@ const canvas = document.getElementById('game');
 canvas.width = RENDER_W;
 canvas.height = RENDER_H;
 const ctx = canvas.getContext('2d', { alpha: false });
+
+// Retratos recortados (tools/sprite-cutout.py) para a faixa da title screen.
+const PORT_SLUGS = ['malandro', 'mulata-samba', 'loira-copacabana', 'jogador-futevolei', 'pescador', 'garota-rio'];
+const portraits = PORT_SLUGS.map((s) => {
+  const im = new Image();
+  im.src = `assets/characters/${s}/portrait.png`;
+  return im;
+});
 ctx.imageSmoothingEnabled = false;
 ctx.scale(RENDER_W / VIEW_W, RENDER_H / VIEW_H);
 
@@ -587,14 +595,26 @@ function drawTitle() {
   ctx.fillStyle = '#e9f7d8';
   ctx.fillText('COPACABANA', VIEW_W / 2, 126);
 
+  // Faixa de retratos dos personagens (elogo do recorte, sem alloc por frame).
+  const pTop = 134;
+  const pStep = 38;
+  let pX = VIEW_W / 2 - (portraits.length * pStep) / 2;
+  for (const im of portraits) {
+    if (im.complete && im.naturalWidth > 0) {
+      const pW = (36 * im.naturalWidth) / im.naturalHeight;
+      ctx.drawImage(im, pX, pTop, pW, 36);
+    }
+    pX += pStep;
+  }
+
   ctx.font = 'bold 10px "Courier New", monospace';
   ctx.fillStyle = '#8fe070';
-  if (Math.floor(t * 2) % 2 === 0) ctx.fillText('ENTER PRA JOGAR', VIEW_W / 2, 176);
+  if (Math.floor(t * 2) % 2 === 0) ctx.fillText('ENTER PRA JOGAR', VIEW_W / 2, 186);
 
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.font = '9px "Courier New", monospace';
   ctx.fillText('Setas/WASD andar · Espaço pular · Shift correr · X atirar', VIEW_W / 2, 222);
-  ctx.fillText('P pausa · M som · Arte 100% procedural', VIEW_W / 2, 236);
+  ctx.fillText('P pausa · M som · Toque: pad na tela', VIEW_W / 2, 236);
   ctx.fillStyle = '#ffe9a8';
   ctx.font = 'bold 8px "Courier New", monospace';
   ctx.fillText('Cuidado com o arrastão. Beba sua caipirinha.', VIEW_W / 2, 258);
