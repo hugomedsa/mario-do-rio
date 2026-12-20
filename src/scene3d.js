@@ -422,6 +422,21 @@ export function createScene3D() {
     kiosk(pxWidth * 0.52);
     kiosk(pxWidth * 0.83);
 
+    // Sombrinhas listradas (cone + haste): mesma linguagem visual do banner.
+    const parasolMat = M(new THREE.MeshBasicMaterial({ map: stripeTex, side: THREE.DoubleSide }));
+    const parasol = (x, z) => {
+      const grp = new THREE.Group();
+      const cone = new THREE.Mesh(G(new THREE.ConeGeometry(16, 9, 10, 1, true)), parasolMat);
+      cone.position.y = 30;
+      const pole = new THREE.Mesh(G(new THREE.CylinderGeometry(1.2, 1.2, 30, 6)), kioskWood);
+      pole.position.y = 15;
+      grp.add(cone, pole);
+      grp.position.set(x, -448, z);
+      scene.add(grp);
+    };
+    parasol(pxWidth * 0.3, -14);
+    parasol(pxWidth * 0.64, -16);
+
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
     const morro = new THREE.Mesh(G(new THREE.BoxGeometry(230, 96, 60)), M(new THREE.MeshLambertMaterial({ color: '#6f8f5f' })));
     morro.position.set(pxWidth * 0.86, -354 + 48, -148); // topo ~ -258
