@@ -437,6 +437,31 @@ export function createScene3D() {
     parasol(pxWidth * 0.1, -14);
     parasol(pxWidth * 0.26, -16);
 
+    // Veleiro no horizonte (casco + mastro + vela triangular procedural).
+    const sailTex = T(canvasTex(32, 32, (g) => {
+      g.fillStyle = '#f8f4ea';
+      g.beginPath();
+      g.moveTo(2, 30);
+      g.lineTo(2, 2);
+      g.lineTo(30, 30);
+      g.closePath();
+      g.fill();
+    }));
+    const boat = (x) => {
+      const grp = new THREE.Group();
+      const hull = new THREE.Mesh(G(new THREE.BoxGeometry(56, 9, 16)), M(new THREE.MeshLambertMaterial({ color: '#7a4a28' })));
+      hull.position.y = 4;
+      const mast = new THREE.Mesh(G(new THREE.CylinderGeometry(1, 1, 40, 6)), M(new THREE.MeshLambertMaterial({ color: '#5a3a20' })));
+      mast.position.y = 24;
+      const sail = new THREE.Mesh(G(new THREE.PlaneGeometry(34, 34)), M(new THREE.MeshBasicMaterial({ map: sailTex, transparent: true, side: THREE.DoubleSide })));
+      sail.position.set(-10, 26, 0);
+      grp.add(hull, mast, sail);
+      grp.position.set(x, -356, -124);
+      scene.add(grp);
+    };
+    boat(pxWidth * 0.45);
+    boat(pxWidth * 0.72);
+
     // Morro da favela: casa colorida empilhada na face (instanced, determinístico).
     const morro = new THREE.Mesh(G(new THREE.BoxGeometry(230, 96, 60)), M(new THREE.MeshLambertMaterial({ color: '#6f8f5f' })));
     morro.position.set(pxWidth * 0.86, -354 + 48, -148); // topo ~ -258
