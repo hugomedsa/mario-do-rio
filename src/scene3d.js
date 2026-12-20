@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { TILE, seeded } from './engine.js';
 
 const SKY = '#8fd4f2';
-const SEA = '#3a86c8';
+const SEA = '#0874b8';
 const SAND = '#d4b978';
 const SAND_TOP = '#e8d4a0';
 const BRICK = '#c0653a';
@@ -154,10 +154,10 @@ function wavePaveTexture() {
 // Mar com faixas de ondas (animado via offset no sync).
 function seaTexture() {
   return canvasTex(64, 64, (g) => {
-    g.fillStyle = '#3a86c8';
+    g.fillStyle = '#0874b8'; // mar do banner (#007bb9 amostrado)
     g.fillRect(0, 0, 64, 64);
     const rnd = seeded(66);
-    g.strokeStyle = 'rgba(220,240,255,0.35)';
+    g.strokeStyle = 'rgba(220,240,255,0.45)';
     g.lineWidth = 1.5;
     for (let i = 0; i < 14; i++) {
       const y = rnd() * 64;
@@ -174,9 +174,10 @@ function seaTexture() {
 function skyTexture() {
   return canvasTex(8, 256, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#2a6cd8');
-    grad.addColorStop(0.45, '#7fc4ee');
-    grad.addColorStop(0.72, '#bfe6f6');
+    // tons amostrados do banner: topo #0085fc, horizonte claro
+    grad.addColorStop(0, '#0a84f5');
+    grad.addColorStop(0.45, '#37a2fb');
+    grad.addColorStop(0.72, '#8ccdf2');
     grad.addColorStop(1, '#ffe9c0');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
@@ -230,7 +231,7 @@ export function createScene3D() {
 
   const scene = new THREE.Scene();
   scene.background = skyTexture();
-  scene.fog = new THREE.Fog('#cfe6f4', 600, 1400);
+  scene.fog = new THREE.Fog('#a8d8f0', 600, 1400);
 
   // Enquadra o playfield (mundo y -480..-140): chão embaixo, céu em cima.
   const CAM_Y = -310;
