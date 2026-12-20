@@ -712,6 +712,12 @@ window.__mdr = {
   tileAt(tx, ty) {
     return grid.at(tx, ty);
   },
+  state() {
+    return state;
+  },
+  pxWidth() {
+    return grid.pxWidth;
+  },
   playerPos() {
     return { x: player.x, y: player.y, vy: player.vy, onGround: player.onGround, dead: player.dead, hitCeil: player.hitCeil, ceil: player.ceilTile };
   },
