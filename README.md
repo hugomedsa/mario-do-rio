@@ -55,9 +55,27 @@ fogo/fumaça, água viva). Inventário completo e matriz de verificação em
 `PLAN-fase1-ms4.md`. A oclusão de foreground (`PLAN-fase1-fg.md`) segue
 pendente de aprovação. Fases 2 e 3 não foram alteradas.
 
+## Sprites 2.5D (cartela recortada)
+
+`tools/sprite-cutout.py` recorta a cartela de personagens (12 personagens ×
+6 poses + portrait) num PNG de referência: flood-fill multi-cluster remove o
+fundo, `drop_edge_junk` elimina labels/sombras/gutter, feather + trim por sprite.
+Saída: `assets/characters/<slug>/<pose>.png` (nearest, sRGB, sem mipmaps).
+
+No render 3D (`src/scene3d.js`) os sprites entram como billboards:
+jogador (poses por estado + flip por direção), traficante-morro como inimigo
+e 8 atores de ambiente em z=-10. O boneco articulado em caixas continua como
+fallback: desligue os sprites com `?mdr_sprites=0`.
+
+```sh
+python3 tools/sprite-cutout.py <cartela.png> assets/characters \
+  --contact .artifacts/qa/sprite-cutout/contact.png
+```
+
 ## Regras do repo
 
 - Mudança multi-componente exige `PLAN-*.md` aprovado antes de editar.
-- Um ciclo = um commit convencional + push imediato.
+- Um ciclo = um commit convencional + push imediato (ritmo ~10 min de trabalho local).
 - Nada aloca por frame no hot path; caches memoizados por tema.
-- Sem novos assets: 100% procedural.
+- Cenários seguem 100% procedural; os únicos assets são os sprites gerados
+  por `tools/sprite-cutout.py` (regeneráveis, nunca editados à mão).
